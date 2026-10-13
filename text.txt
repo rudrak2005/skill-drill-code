@@ -1,0 +1,47 @@
+UPDATE — apps/web/components/layout/app-shell.tsx
+Signed-in UI ko actual restored session dikhane ke liye:
+1. getCurrentUser, signOut aur AuthUser ko ../../lib/auth-api se import karo.
+2. currentUser state rakho: AuthUser | null.
+3. useEffect mein getCurrentUser() call karke success par user set karo; unauthenticated response par null set karo. Cleanup flag use karo taaki unmounted component update na ho.
+4. Account dropdown mein placeholder Student ke bajaye currentUser?.displayName ?? "Guest" aur avatar ke liye us naam ka first character show karo.
+5. Account menu ka sign-out action signOut() call kare, user state clear kare, phir /login par navigate kare. Failure par error toast dikhao.
+Route protection automatically sab pages par enable nahi karni. Current root page ek workspace preview hai; future genuinely private pages mein ProtectedRoute explicitly wrap karna.
+
+
+Step 5 — Add the frontend API client
+UPDATE — apps/web/lib/auth-api.ts
+Is file mein authRequest ke options.method type ko update karo, taaki PATCH request support ho. Existing implementation aur auth types ko preserve karna.
+options: {
+  method?: "GET" | "POST" | "PATCH";
+  body?: unknown;
+} = {}
+
+
+Ensure fetch mein method: options.method ?? "POST" already use ho raha hai. credentials: "include" aur cache: "no-store" ko remove mat karna.
+
+
+
+
+UPDATE — apps/web/app/onboarding/page.tsx
+Existing-user login par onboarding complete ho chuka ho, to workspace par redirect karo. restore() ke andar setCompleted(state.completed) ke baad ye logic add karo:
+if (state.completed) {
+  router.replace("/");
+  router.refresh();
+}
+
+
+Isko sirf initial restore() ke andar add karna. finish() ke successful response ke baad redirect automatically nahi karna—user ko completion confirmation aur Continue button dikhna chahiye.
+Also, file ke React imports se unused useMemo remove karna:
+import {
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react";
+
+
+apps/web/components/layout/app-shell.tsx
+Day 3 shell mein jo authRoutes arrays hain, dono mein "/onboarding" add karo:
+"/onboarding",
+
+
+Isse onboarding page workspace sidebar ke bajaye clean, standalone layout use karega.

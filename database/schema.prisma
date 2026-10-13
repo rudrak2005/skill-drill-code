@@ -1,0 +1,525 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../packages/database/src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserStatus {
+  PENDING_VERIFICATION
+  ACTIVE
+  SUSPENDED
+  DELETED
+}
+
+enum OrganizationStatus {
+  ACTIVE
+  SUSPENDED
+  ARCHIVED
+}
+
+enum OrganizationMemberRole {
+  OWNER
+  ADMIN
+  MEMBER
+  RECRUITER
+}
+
+model User {
+  id              String     @id @default(uuid()) @db.Uuid
+  email           String     @unique @db.VarChar(254)
+  passwordHash    String     @db.VarChar(255)
+  displayName     String     @db.VarChar(100)
+  status          UserStatus @default(PENDING_VERIFICATION)
+  emailVerifiedAt DateTime?
+  lastLoginAt     DateTime?
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  profile                 Profile?
+  sessions                Session[]
+  roles                   UserRole[]
+  skills                  UserSkill[]
+  organizationMemberships OrganizationMember[]
+  auditLogs               AuditLog[]               @relation("AuditActor")
+  notifications           Notification[]
+  analyticsEvents         AnalyticsEvent[]
+  emailVerificationTokens EmailVerificationToken[]
+  passwordResetTokens     PasswordResetToken[]
+  authoredProblems        Problem[]                @relation("ProblemAuthor")
+  reviewedProblems Problem[] @relation("ProblemReviewer")
+  problemReviewEvents ProblemReviewEvent[]
+
+  @@index([status, createdAt])
+  @@index([createdAt])
+}
+
+model Profile {
+  id                String  @id @default(uuid()) @db.Uuid
+  userId            String  @unique @db.Uuid
+  bio               String? @db.VarChar(500)
+  avatarUrl         String? @db.VarChar(2048)
+  githubUrl         String? @db.VarChar(2048)
+  linkedinUrl       String? @db.VarChar(2048)
+  websiteUrl        String? @db.VarChar(2048)
+  preferredLanguage String  @default("en") @db.VarChar(16)
+  learningLanguage  String  @default("en") @db.VarChar(16)
+  timezone          String  @default("UTC") @db.VarChar(64)
+  dailyGoalMinutes  Int     @default(30)
+
+  goal                 String?  @db.VarChar(50)
+  target               String?  @db.VarChar(50)
+  experienceLevel      String?  @db.VarChar(30)
+  programmingLanguages String[] @default([])
+  preferredTrack       String?  @db.VarChar(50)
+  learningStyle        String?  @db.VarChar(30)
+  preferredDifficulty  String?  @db.VarChar(20)
+  onboardingStep       Int      @default(0)
+
+  onboardingComplete Boolean  @default(false)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([onboardingComplete])
+}
+
+model Session {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  tokenHash String    @unique @db.VarChar(255)
+  userAgent String?   @db.VarChar(500)
+  ipAddress String?   @db.VarChar(45)
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+  @@index([expiresAt])
+  @@index([revokedAt])
+}
+
+model Role {
+  id          String   @id @default(uuid()) @db.Uuid
+  code        String   @unique @db.VarChar(64)
+  name        String   @db.VarChar(100)
+  description String?  @db.VarChar(500)
+  isSystem    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  users       UserRole[]
+  permissions RolePermission[]
+}
+
+model Permission {
+  id          String   @id @default(uuid()) @db.Uuid
+  code        String   @unique @db.VarChar(100)
+  description String?  @db.VarChar(500)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  roles RolePermission[]
+}
+
+model UserRole {
+  userId     String   @db.Uuid
+  roleId     String   @db.Uuid
+  assignedAt DateTime @default(now())
+  assignedBy String?  @db.Uuid
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([userId, roleId])
+  @@index([roleId])
+}
+
+model RolePermission {
+  roleId       String   @db.Uuid
+  permissionId String   @db.Uuid
+  assignedAt   DateTime @default(now())
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@index([permissionId])
+}
+
+model Skill {
+  id          String   @id @default(uuid()) @db.Uuid
+  slug        String   @unique @db.VarChar(120)
+  name        String   @db.VarChar(120)
+  description String?  @db.VarChar(500)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  users UserSkill[]
+}
+
+model UserSkill {
+  userId        String   @db.Uuid
+  skillId       String   @db.Uuid
+  level         Int      @default(0)
+  evidenceCount Int      @default(0)
+  updatedAt     DateTime @updatedAt
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  skill Skill @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@id([userId, skillId])
+  @@index([skillId, level])
+}
+
+model Topic {
+  id                  String                @id @default(uuid()) @db.Uuid
+  slug                String                @unique @db.VarChar(120)
+  name                String                @db.VarChar(120)
+  description         String?               @db.VarChar(500)
+  createdAt           DateTime              @default(now())
+  updatedAt           DateTime              @updatedAt
+  problemVersionLinks ProblemVersionTopic[]
+}
+
+model Tag {
+  id                  String              @id @default(uuid()) @db.Uuid
+  slug                String              @unique @db.VarChar(120)
+  name                String              @unique @db.VarChar(80)
+  createdAt           DateTime            @default(now())
+  problemVersionLinks ProblemVersionTag[]
+}
+
+model Organization {
+  id        String             @id @default(uuid()) @db.Uuid
+  slug      String             @unique @db.VarChar(120)
+  name      String             @db.VarChar(160)
+  status    OrganizationStatus @default(ACTIVE)
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+
+  members  OrganizationMember[]
+  problems Problem[]
+
+  @@index([status, createdAt])
+}
+
+model OrganizationMember {
+  organizationId String                 @db.Uuid
+  userId         String                 @db.Uuid
+  role           OrganizationMemberRole @default(MEMBER)
+  joinedAt       DateTime               @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([organizationId, userId])
+  @@index([userId, role])
+}
+
+model AuditLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  actorId    String?  @db.Uuid
+  action     String   @db.VarChar(120)
+  targetType String?  @db.VarChar(100)
+  targetId   String?  @db.VarChar(120)
+  ipAddress  String?  @db.VarChar(45)
+  metadata   Json?
+  createdAt  DateTime @default(now())
+
+  actor User? @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([actorId, createdAt])
+  @@index([targetType, targetId])
+  @@index([createdAt])
+}
+
+model Notification {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  category  String    @db.VarChar(80)
+  title     String    @db.VarChar(200)
+  body      String    @db.VarChar(1000)
+  metadata  Json?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt, createdAt])
+}
+
+model AnalyticsEvent {
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String?  @db.Uuid
+  eventName  String   @db.VarChar(120)
+  sessionRef String?  @db.VarChar(120)
+  properties Json?
+  occurredAt DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([eventName, occurredAt])
+  @@index([userId, occurredAt])
+}
+
+model EmailVerificationToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  tokenHash String    @unique @db.VarChar(64)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+  @@index([expiresAt])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  tokenHash String    @unique @db.VarChar(64)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+  @@index([expiresAt])
+}
+
+enum ProblemDifficulty {
+  ROOKIE
+  CORE
+  ELITE
+  APEX
+  QUANTUM
+  MINDBEND
+}
+
+enum ProblemStatus {
+  DRAFT
+  IN_REVIEW
+  PUBLISHED
+  ARCHIVED
+}
+
+enum ProblemVisibility {
+  PRIVATE
+  ORGANIZATION
+  PUBLIC
+}
+
+enum ProblemReviewStatus {
+  NOT_SUBMITTED
+  PENDING
+  APPROVED
+  CHANGES_REQUESTED
+  REJECTED
+}
+
+enum ProblemTestCaseVisibility {
+  SAMPLE
+  HIDDEN
+}
+
+enum ProblemLanguage {
+  CPP
+  PYTHON
+  JAVASCRIPT
+  JAVA
+}
+
+model Problem {
+  id             String  @id @default(uuid()) @db.Uuid
+  slug           String  @unique @db.VarChar(160)
+  authorId       String  @db.Uuid
+  organizationId String? @db.Uuid
+
+  visibility   ProblemVisibility   @default(PRIVATE)
+  status       ProblemStatus       @default(DRAFT)
+  reviewStatus ProblemReviewStatus @default(NOT_SUBMITTED)
+
+  publishedAt DateTime?
+  archivedAt  DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  submittedAt          DateTime?
+  reviewedAt           DateTime?
+  reviewedById         String?   @db.Uuid
+  reviewNote            String?   @db.Text
+  publishedVersionId   String?   @unique @db.Uuid
+
+  author       User             @relation("ProblemAuthor", fields: [authorId], references: [id], onDelete: Restrict)
+  organization Organization?    @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  reviewer User? @relation("ProblemReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+publishedVersion ProblemVersion? @relation("PublishedProblemVersion", fields: [publishedVersionId], references: [id], onDelete: SetNull)
+
+reviewedVersionId String? @unique @db.Uuid
+
+reviewedVersion ProblemVersion? @relation("ReviewedProblemVersion", fields: [reviewedVersionId], references: [id], onDelete: SetNull)
+reviewHistory ProblemReviewEvent[]
+  versions     ProblemVersion[]
+
+  @@index([authorId, status])
+  @@index([organizationId, status])
+  @@index([status, visibility, createdAt])
+  @@index([reviewStatus, createdAt])
+}
+
+model ProblemVersion {
+  id            String @id @default(uuid()) @db.Uuid
+  problemId     String @db.Uuid
+  versionNumber Int
+
+  title        String            @db.VarChar(160)
+  statement    String            @db.Text
+  inputFormat  String            @db.Text
+  outputFormat String            @db.Text
+  difficulty   ProblemDifficulty
+
+  timeLimitMs   Int @default(2000)
+  memoryLimitMb Int @default(256)
+
+  createdAt DateTime @default(now())
+
+  problem Problem @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  reviewedFor Problem? @relation("ReviewedProblemVersion")
+
+  constraints        ProblemConstraint[]
+  examples           ProblemExample[]
+  testCases          ProblemTestCase[]
+  referenceSolutions ProblemReferenceSolution[]
+  hints              ProblemHint[]
+  editorial          ProblemEditorial?
+  topics             ProblemVersionTopic[]
+  tags               ProblemVersionTag[]
+  publishedFor Problem? @relation("PublishedProblemVersion")
+
+  @@unique([problemId, versionNumber])
+  @@index([problemId, createdAt])
+  @@index([difficulty])
+}
+
+model ProblemConstraint {
+  id               String @id @default(uuid()) @db.Uuid
+  problemVersionId String @db.Uuid
+  label            String @db.VarChar(100)
+  description      String @db.Text
+  sortOrder        Int    @default(0)
+
+  problemVersion ProblemVersion @relation(fields: [problemVersionId], references: [id], onDelete: Cascade)
+
+  @@index([problemVersionId, sortOrder])
+}
+
+model ProblemExample {
+  id               String  @id @default(uuid()) @db.Uuid
+  problemVersionId String  @db.Uuid
+  input            String  @db.Text
+  output           String  @db.Text
+  explanation      String? @db.Text
+  sortOrder        Int     @default(0)
+
+  problemVersion ProblemVersion @relation(fields: [problemVersionId], references: [id], onDelete: Cascade)
+
+  @@index([problemVersionId, sortOrder])
+}
+
+model ProblemTestCase {
+  id               String                    @id @default(uuid()) @db.Uuid
+  problemVersionId String                    @db.Uuid
+  input            String                    @db.Text
+  expectedOutput   String                    @db.Text
+  visibility       ProblemTestCaseVisibility @default(HIDDEN)
+  sortOrder        Int                       @default(0)
+
+  problemVersion ProblemVersion @relation(fields: [problemVersionId], references: [id], onDelete: Cascade)
+
+  @@index([problemVersionId, visibility, sortOrder])
+}
+
+model ProblemReferenceSolution {
+  id               String          @id @default(uuid()) @db.Uuid
+  problemVersionId String          @db.Uuid
+  language         ProblemLanguage
+  sourceCode       String          @db.Text
+  timeComplexity   String?         @db.VarChar(100)
+  spaceComplexity  String?         @db.VarChar(100)
+  createdAt        DateTime        @default(now())
+
+  problemVersion ProblemVersion @relation(fields: [problemVersionId], references: [id], onDelete: Cascade)
+
+  @@unique([problemVersionId, language])
+  @@index([problemVersionId])
+}
+
+model ProblemHint {
+  id               String   @id @default(uuid()) @db.Uuid
+  problemVersionId String   @db.Uuid
+  content          String   @db.Text
+  sortOrder        Int      @default(0)
+  createdAt        DateTime @default(now())
+
+  problemVersion ProblemVersion @relation(fields: [problemVersionId], references: [id], onDelete: Cascade)
+
+  @@index([problemVersionId, sortOrder])
+}
+
+model ProblemEditorial {
+  id               String   @id @default(uuid()) @db.Uuid
+  problemVersionId String   @unique @db.Uuid
+  content          String   @db.Text
+  timeComplexity   String?  @db.VarChar(100)
+  spaceComplexity  String?  @db.VarChar(100)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  problemVersion ProblemVersion @relation(fields: [problemVersionId], references: [id], onDelete: Cascade)
+}
+
+model ProblemVersionTopic {
+  problemVersionId String @db.Uuid
+  topicId          String @db.Uuid
+
+  problemVersion ProblemVersion @relation(fields: [problemVersionId], references: [id], onDelete: Cascade)
+  topic          Topic          @relation(fields: [topicId], references: [id], onDelete: Restrict)
+
+  @@unique([problemVersionId, topicId])
+}
+
+model ProblemVersionTag {
+  problemVersionId String @db.Uuid
+  tagId            String @db.Uuid
+
+  problemVersion ProblemVersion @relation(fields: [problemVersionId], references: [id], onDelete: Cascade)
+  tag            Tag            @relation(fields: [tagId], references: [id], onDelete: Restrict)
+
+  @@id([problemVersionId, tagId])
+  @@index([tagId])
+}
+
+model ProblemReviewEvent {
+  id         String              @id @default(uuid()) @db.Uuid
+  problemId  String              @db.Uuid
+  reviewerId String              @db.Uuid
+  decision   ProblemReviewStatus
+  note       String?             @db.Text
+  createdAt  DateTime            @default(now())
+
+  problem  Problem @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  reviewer User    @relation(fields: [reviewerId], references: [id], onDelete: Restrict)
+
+  @@index([problemId, createdAt])
+  @@index([reviewerId, createdAt])
+}

@@ -1,0 +1,148 @@
+import { randomUUID } from "node:crypto";
+import { ConflictException } from "@nestjs/common";
+import { afterAll, beforeAll, describe, expect, it } from "@jest/globals";
+
+import { getPrismaClient } from "@algoarenaai/database";
+import { CreateProblemDraftDto } from "./dto/create-problem-draft.dto.js";
+import { ProblemsService } from "./problems.service.js";
+
+const enabled = process.env.RUN_PROBLEM_SCHEMA_INTEGRATION === "true";
+const databaseSuite = enabled ? describe : describe.skip;
+
+databaseSuite("Problem schema database integration", () => {
+  let prisma: ReturnType<typeof getPrismaClient>;
+  let service: ProblemsService;
+  let authorId: string;
+
+  const createdProblemIds: string[] = [];
+
+  beforeAll(() => {
+    const testDatabaseUrl = process.env.PROBLEM_SCHEMA_TEST_DATABASE_URL;
+    const testAuthorId = process.env.PROBLEM_SCHEMA_TEST_USER_ID;
+
+    if (!testDatabaseUrl || !testAuthorId) {
+      throw new Error(
+        "Integration tests require PROBLEM_SCHEMA_TEST_DATABASE_URL " +
+          "and PROBLEM_SCHEMA_TEST_USER_ID.",
+      );
+    }
+
+    // Set the URL before initializing the Prisma client.
+    process.env.DATABASE_URL = testDatabaseUrl;
+
+    authorId = testAuthorId;
+    prisma = getPrismaClient();
+    service = new ProblemsService();
+  });
+
+  afterAll(async () => {
+    if (createdProblemIds.length > 0) {
+      await prisma.problem.deleteMany({
+        where: { id: { in: createdProblemIds } },
+      });
+    }
+
+    if (prisma) {
+      await prisma.$disconnect();
+    }
+  });
+
+  function validDraft(slug: string): CreateProblemDraftDto {
+    return {
+      slug,
+      title: "Problem Schema Integration",
+      statement:
+        "Given valid input values, calculate and return the expected result.",
+      inputFormat: "The input contains the values required by the problem.",
+      outputFormat: "Print the expected result.",
+      difficulty: "CORE",
+      visibility: "PRIVATE",
+      timeLimitMs: 2000,
+      memoryLimitMb: 256,
+
+      constraints: [
+        {
+          label: "Input",
+          description: "Input must satisfy the problem specification.",
+        },
+      ],
+
+      examples: [
+        {
+          input: "2 3",
+          output: "5",
+          explanation: "The result is the sum of the two values.",
+        },
+      ],
+
+      testCases: [
+        {
+          input: "2 3",
+          expectedOutput: "5",
+          visibility: "SAMPLE",
+        },
+        {
+          input: "10 20",
+          expectedOutput: "30",
+          visibility: "HIDDEN",
+        },
+      ],
+
+      referenceSolutions: [
+        {
+          language: "CPP",
+          sourceCode: "#include <iostream>\nint main() { return 0; }",
+          timeComplexity: "O(1)",
+          spaceComplexity: "O(1)",
+        },
+      ],
+
+      topicIds: [],
+      tagIds: [],
+      hints: [],
+    } as CreateProblemDraftDto;
+  }
+
+  it("persists the initial version and its related records", async () => {
+    const slug = `schema-test-${randomUUID()}`;
+    const created = await service.createDraft(authorId, validDraft(slug));
+
+    createdProblemIds.push(created.id);
+
+    expect(created.status).toBe("DRAFT");
+    expect(created.reviewStatus).toBe("NOT_SUBMITTED");
+    expect(created.initialVersion.versionNumber).toBe(1);
+    expect(created.initialVersion.constraints).toHaveLength(1);
+    expect(created.initialVersion.examples).toHaveLength(1);
+    expect(created.initialVersion.testCases).toHaveLength(2);
+    expect(created.initialVersion.referenceSolutions).toHaveLength(1);
+  });
+
+  it("enforces the unique problem slug constraint", async () => {
+    const slug = `duplicate-test-${randomUUID()}`;
+    const dto = validDraft(slug);
+
+    const created = await service.createDraft(authorId, dto);
+    createdProblemIds.push(created.id);
+
+    await expect(
+      service.createDraft(authorId, dto),
+    ).rejects.toBeInstanceOf(ConflictException);
+  });
+
+  it("does not expose another author's draft", async () => {
+    const slug = `owner-test-${randomUUID()}`;
+    const created = await service.createDraft(
+      authorId,
+      validDraft(slug),
+    );
+
+    createdProblemIds.push(created.id);
+
+    const differentUserId = randomUUID();
+
+    await expect(
+      service.getOwnDraft(differentUserId, created.id),
+    ).rejects.toThrow("Problem draft not found.");
+  });
+});

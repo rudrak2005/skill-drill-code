@@ -1,20 +1,28 @@
 {
-  "name": "algo-anera-ai",
+  "name": "algoarenaai",
   "version": "0.1.0",
   "private": true,
-  "description": "Algo.Anera.Ai - AI-powered competitive programming, learning, assessment and placement platform",
-  "packageManager": "pnpm@10",
+  "description": "AlgoArenaAi production monorepo foundation",
+  "packageManager": "pnpm@10.0.0",
   "scripts": {
     "dev": "pnpm --parallel --filter './apps/*' dev",
-    "build": "pnpm -r build",
-    "lint": "pnpm -r lint",
-    "typecheck": "pnpm -r typecheck",
-    "test": "pnpm -r test",
+    "build": "pnpm --recursive --if-present build",
+    "lint": "pnpm --filter web lint",
+    "typecheck": "pnpm --recursive --if-present typecheck",
+   
+"test": "pnpm --filter api test && pnpm --filter worker test && node --test tests/smoke/*.test.mjs"
+,
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "clean": "pnpm -r clean"
+    "clean": "pnpm --recursive --if-present clean"
   },
   "devDependencies": {
-    "prettier": "^3.0.0"
+    "prettier": "^3.9.9"
+  },
+    "pnpm": {
+    "onlyBuiltDependencies": [
+      "@prisma/engines",
+      "prisma"
+    ]
   }
 }

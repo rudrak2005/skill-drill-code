@@ -1,0 +1,597 @@
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  Inject,
+  Injectable,
+  Logger,
+  UnauthorizedException,
+} from "@nestjs/common";
+import * as argon2 from "argon2";
+import { createHash, randomBytes } from "node:crypto";
+import { getPrismaClient } from "@algoarenaai/database";
+import { EmailDeliveryService } from "./email-delivery.service.js";
+import type {
+  EmailDto,
+  LoginDto,
+  RegisterDto,
+  ResetPasswordDto,
+  TokenDto,
+} from "./dto/auth.dto.js";
+
+const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+const VERIFY_TTL_MS = 24 * 60 * 60 * 1000;
+const RESET_TTL_MS = 30 * 60 * 1000;
+
+const GENERIC_RECOVERY_MESSAGE =
+  "If an eligible account exists, instructions will be sent to its email address.";
+
+type RequestMetadata = {
+  userAgent?: string;
+  ipAddress?: string;
+};
+
+type AuthUserRecord = {
+  id: string;
+  email: string;
+  displayName: string;
+  status: string;
+  emailVerifiedAt: Date | null;
+  roles: Array<{
+    role: {
+      code: string;
+      permissions: Array<{
+        permission: { code: string };
+      }>;
+    };
+  }>;
+};
+
+export type PublicAuthUser = {
+  id: string;
+  email: string;
+  displayName: string;
+  emailVerified: boolean;
+  roles: string[];
+  permissions: string[];
+};
+
+export type IssuedSession = {
+  rawToken: string;
+  expiresAt: Date;
+  user: PublicAuthUser;
+};
+
+function sha256(value: string): string {
+  return createHash("sha256").update(value).digest("hex");
+}
+
+function createOpaqueToken(): string {
+  return randomBytes(32).toString("base64url");
+}
+
+function publicUser(user: AuthUserRecord): PublicAuthUser {
+  const roles = user.roles.map((item) => item.role.code);
+  const permissions = user.roles.flatMap((item) =>
+    item.role.permissions.map((entry) => entry.permission.code),
+  );
+
+  return {
+    id: user.id,
+    email: user.email,
+    displayName: user.displayName,
+    emailVerified: Boolean(user.emailVerifiedAt),
+    roles: [...new Set(roles)],
+    permissions: [...new Set(permissions)],
+  };
+}
+
+function isUniqueConstraintError(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    error.code === "P2002"
+  );
+}
+
+@Injectable()
+export class AuthService {
+  private readonly logger = new Logger(AuthService.name);
+  private readonly prisma = getPrismaClient();
+
+  // Used to avoid a completely different password-verification path when
+  // a login email does not exist. The hash never represents a user account.
+  private readonly dummyPasswordHash = argon2.hash(
+    randomBytes(32).toString("hex"),
+    { type: argon2.argon2id },
+  );
+
+  constructor(
+  @Inject(EmailDeliveryService)
+  private readonly emailDelivery: EmailDeliveryService,
+) {}
+
+  async register(dto: RegisterDto): Promise<{ message: string }> {
+    const email = dto.email.trim().normalize("NFC").toLowerCase();
+    const displayName = dto.displayName.trim().normalize("NFC");
+    const token = createOpaqueToken();
+    const tokenHash = sha256(token);
+    const passwordHash = await argon2.hash(dto.password, {
+      type: argon2.argon2id,
+    });
+
+    try {
+      const user = await this.prisma.$transaction(async (tx) => {
+        const userRole = await tx.role.findUnique({
+          where: { code: "USER" },
+          select: { id: true },
+        });
+
+        if (!userRole) {
+          throw new Error(
+            "Required USER role missing. Run the role/permission seed first.",
+          );
+        }
+
+        return tx.user.create({
+          data: {
+            email,
+            displayName,
+            passwordHash,
+            status: "PENDING_VERIFICATION",
+            profile: { create: {} },
+            roles: {
+              create: {
+                role: { connect: { id: userRole.id } },
+              },
+            },
+            emailVerificationTokens: {
+              create: {
+                tokenHash,
+                expiresAt: new Date(Date.now() + VERIFY_TTL_MS),
+              },
+            },
+          },
+          select: {
+            id: true,
+            email: true,
+            displayName: true,
+          },
+        });
+      });
+
+      try {
+        await this.emailDelivery.sendVerification(
+          user.email,
+          user.displayName,
+          token,
+        );
+      } catch {
+        // Do not expose delivery details or verification tokens to clients.
+        this.logger.warn("Registration completed; verification delivery failed.");
+      }
+    } catch (error) {
+      if (isUniqueConstraintError(error)) {
+        // Avoid disclosing whether an email address already has an account.
+        return {
+          message: "If the address can be registered, verification instructions will be sent.",
+        };
+      }
+
+      throw error;
+    }
+
+    return {
+      message: "If the address can be registered, verification instructions will be sent.",
+    };
+  }
+
+  async verifyEmail(dto: TokenDto): Promise<{ message: string }> {
+    const tokenHash = sha256(dto.token);
+    const now = new Date();
+
+    const tokenRecord = await this.prisma.emailVerificationToken.findUnique({
+      where: { tokenHash },
+      select: {
+        id: true,
+        userId: true,
+        expiresAt: true,
+        usedAt: true,
+      },
+    });
+
+    if (
+      !tokenRecord ||
+      tokenRecord.usedAt ||
+      tokenRecord.expiresAt <= now
+    ) {
+      throw new BadRequestException(
+        "This verification link is invalid or has expired.",
+      );
+    }
+
+    await this.prisma.$transaction(async (tx) => {
+      const claimed = await tx.emailVerificationToken.updateMany({
+        where: {
+          id: tokenRecord.id,
+          usedAt: null,
+          expiresAt: { gt: now },
+        },
+        data: { usedAt: now },
+      });
+
+      if (claimed.count !== 1) {
+        throw new BadRequestException(
+          "This verification link is invalid or has expired.",
+        );
+      }
+
+      const activated = await tx.user.updateMany({
+        where: {
+          id: tokenRecord.userId,
+          status: "PENDING_VERIFICATION",
+        },
+        data: {
+          status: "ACTIVE",
+          emailVerifiedAt: now,
+        },
+      });
+
+      if (activated.count !== 1) {
+        throw new BadRequestException(
+          "This account cannot be verified with this link.",
+        );
+      }
+    });
+
+    return { message: "Email verified. You can now sign in." };
+  }
+
+  async resendVerification(dto: EmailDto): Promise<{ message: string }> {
+    const email = dto.email.trim().normalize("NFC").toLowerCase();
+
+    const user = await this.prisma.user.findUnique({
+      where: { email },
+      select: {
+        id: true,
+        email: true,
+        displayName: true,
+        status: true,
+        emailVerifiedAt: true,
+      },
+    });
+
+    if (
+      !user ||
+      user.status !== "PENDING_VERIFICATION" ||
+      user.emailVerifiedAt
+    ) {
+      return { message: GENERIC_RECOVERY_MESSAGE };
+    }
+
+    const token = createOpaqueToken();
+    const tokenHash = sha256(token);
+    const now = new Date();
+
+    await this.prisma.$transaction(async (tx) => {
+      await tx.emailVerificationToken.updateMany({
+        where: {
+          userId: user.id,
+          usedAt: null,
+        },
+        data: { usedAt: now },
+      });
+
+      await tx.emailVerificationToken.create({
+        data: {
+          userId: user.id,
+          tokenHash,
+          expiresAt: new Date(now.getTime() + VERIFY_TTL_MS),
+        },
+      });
+    });
+
+    try {
+      await this.emailDelivery.sendVerification(
+        user.email,
+        user.displayName,
+        token,
+      );
+    } catch {
+      this.logger.warn("Verification resend delivery failed.");
+    }
+
+    return { message: GENERIC_RECOVERY_MESSAGE };
+  }
+
+  async login(
+    dto: LoginDto,
+    metadata: RequestMetadata,
+  ): Promise<IssuedSession> {
+    const email = dto.email.trim().normalize("NFC").toLowerCase();
+
+    const user = await this.prisma.user.findUnique({
+      where: { email },
+      include: {
+        roles: {
+          include: {
+            role: {
+              include: {
+                permissions: {
+                  include: { permission: true },
+                },
+              },
+            },
+          },
+        },
+      },
+    });
+
+    if (!user) {
+      const dummyHash = await this.dummyPasswordHash;
+      await argon2.verify(dummyHash, dto.password).catch(() => false);
+      throw new UnauthorizedException("Invalid email or password.");
+    }
+
+    const passwordValid = await argon2
+      .verify(user.passwordHash, dto.password)
+      .catch(() => false);
+
+    if (!passwordValid) {
+      throw new UnauthorizedException("Invalid email or password.");
+    }
+
+    if (user.status === "SUSPENDED" || user.status === "DELETED") {
+      throw new ForbiddenException("This account is not available.");
+    }
+
+    if (user.status !== "ACTIVE" || !user.emailVerifiedAt) {
+      throw new ForbiddenException(
+        "Verify your email before signing in.",
+      );
+    }
+
+    return this.issueSession(user, metadata);
+  }
+
+  async refresh(
+    rawToken: string | undefined,
+    metadata: RequestMetadata,
+  ): Promise<IssuedSession> {
+    if (!rawToken) {
+      throw new UnauthorizedException("Session is missing or expired.");
+    }
+
+    const oldHash = sha256(rawToken);
+    const newToken = createOpaqueToken();
+    const newHash = sha256(newToken);
+    const now = new Date();
+    const newExpiry = new Date(now.getTime() + SESSION_TTL_MS);
+
+    const session = await this.prisma.session.findFirst({
+      where: {
+        tokenHash: oldHash,
+        revokedAt: null,
+        expiresAt: { gt: now },
+      },
+      include: {
+        user: {
+          include: {
+            roles: {
+              include: {
+                role: {
+                  include: {
+                    permissions: {
+                      include: { permission: true },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    });
+
+    if (!session) {
+      throw new UnauthorizedException("Session is missing or expired.");
+    }
+
+    if (
+      session.user.status !== "ACTIVE" ||
+      !session.user.emailVerifiedAt
+    ) {
+      throw new UnauthorizedException("Session is no longer valid.");
+    }
+
+    // Conditional update prevents concurrent refreshes from both succeeding.
+    const rotated = await this.prisma.session.updateMany({
+      where: {
+        id: session.id,
+        tokenHash: oldHash,
+        revokedAt: null,
+        expiresAt: { gt: now },
+      },
+      data: {
+        tokenHash: newHash,
+        expiresAt: newExpiry,
+        userAgent: metadata.userAgent?.slice(0, 500) ?? session.userAgent,
+        ipAddress: metadata.ipAddress?.slice(0, 45) ?? session.ipAddress,
+      },
+    });
+
+    if (rotated.count !== 1) {
+      throw new UnauthorizedException("Session is missing or expired.");
+    }
+
+    return {
+      rawToken: newToken,
+      expiresAt: newExpiry,
+      user: publicUser(session.user),
+    };
+  }
+
+  async logout(rawToken: string | undefined): Promise<void> {
+    if (!rawToken) return;
+
+    await this.prisma.session.updateMany({
+      where: {
+        tokenHash: sha256(rawToken),
+        revokedAt: null,
+      },
+      data: { revokedAt: new Date() },
+    });
+  }
+
+  async forgotPassword(dto: EmailDto): Promise<{ message: string }> {
+    const email = dto.email.trim().normalize("NFC").toLowerCase();
+
+    const user = await this.prisma.user.findUnique({
+      where: { email },
+      select: {
+        id: true,
+        email: true,
+        displayName: true,
+        status: true,
+      },
+    });
+
+    if (!user || user.status !== "ACTIVE") {
+      return { message: GENERIC_RECOVERY_MESSAGE };
+    }
+
+    const token = createOpaqueToken();
+    const tokenHash = sha256(token);
+    const now = new Date();
+
+    await this.prisma.$transaction(async (tx) => {
+      await tx.passwordResetToken.updateMany({
+        where: {
+          userId: user.id,
+          usedAt: null,
+        },
+        data: { usedAt: now },
+      });
+
+      await tx.passwordResetToken.create({
+        data: {
+          userId: user.id,
+          tokenHash,
+          expiresAt: new Date(now.getTime() + RESET_TTL_MS),
+        },
+      });
+    });
+
+    try {
+      await this.emailDelivery.sendPasswordReset(
+        user.email,
+        user.displayName,
+        token,
+      );
+    } catch {
+      // Keep the response generic to prevent account enumeration.
+      this.logger.warn("Password reset email delivery failed.");
+    }
+
+    return { message: GENERIC_RECOVERY_MESSAGE };
+  }
+
+  async resetPassword(
+    dto: ResetPasswordDto,
+  ): Promise<{ message: string }> {
+    const tokenHash = sha256(dto.token);
+    const now = new Date();
+
+    const tokenRecord = await this.prisma.passwordResetToken.findUnique({
+      where: { tokenHash },
+      select: {
+        id: true,
+        userId: true,
+        expiresAt: true,
+        usedAt: true,
+      },
+    });
+
+    if (
+      !tokenRecord ||
+      tokenRecord.usedAt ||
+      tokenRecord.expiresAt <= now
+    ) {
+      throw new BadRequestException(
+        "This password reset link is invalid or has expired.",
+      );
+    }
+
+    const passwordHash = await argon2.hash(dto.newPassword, {
+      type: argon2.argon2id,
+    });
+
+    await this.prisma.$transaction(async (tx) => {
+      const claimed = await tx.passwordResetToken.updateMany({
+        where: {
+          id: tokenRecord.id,
+          usedAt: null,
+          expiresAt: { gt: now },
+        },
+        data: { usedAt: now },
+      });
+
+      if (claimed.count !== 1) {
+        throw new BadRequestException(
+          "This password reset link is invalid or has expired.",
+        );
+      }
+
+      await tx.user.update({
+        where: { id: tokenRecord.userId },
+        data: { passwordHash },
+      });
+
+      // A reset password invalidates every existing browser session.
+      await tx.session.updateMany({
+        where: {
+          userId: tokenRecord.userId,
+          revokedAt: null,
+        },
+        data: { revokedAt: now },
+      });
+
+      await tx.passwordResetToken.updateMany({
+        where: {
+          userId: tokenRecord.userId,
+          usedAt: null,
+        },
+        data: { usedAt: now },
+      });
+    });
+
+    return {
+      message: "Password updated. Please sign in with your new password.",
+    };
+  }
+
+  private async issueSession(
+    user: AuthUserRecord,
+    metadata: RequestMetadata,
+  ): Promise<IssuedSession> {
+    const rawToken = createOpaqueToken();
+    const expiresAt = new Date(Date.now() + SESSION_TTL_MS);
+
+    await this.prisma.session.create({
+      data: {
+        userId: user.id,
+        tokenHash: sha256(rawToken),
+        expiresAt,
+        userAgent: metadata.userAgent?.slice(0, 500),
+        ipAddress: metadata.ipAddress?.slice(0, 45),
+      },
+    });
+
+    return {
+      rawToken,
+      expiresAt,
+      user: publicUser(user),
+    };
+  }
+}
