@@ -1,19 +1,52 @@
-
 # Environment secrets
 .env
 .env.*
 !.env.example
 !.env.*.example
+*.key
+*.pem
 
 # Dependencies
 node_modules/
 **/node_modules/
 
-# Build output
+# Build & generated output
 .next/
 **/.next/
 dist/
+**/dist/
+out/
 coverage/
-
-# Generated TypeScript files
 *.tsbuildinfo
+test-results/
+playwright-report/
+blob-report/
+
+# Logs & OS files
+*.log
+logs/
+.DS_Store
+Thumbs.db
+
+# Internal docs, roadmaps, and AI/agent markdown files (do not upload to GitHub)
+CLAUDE.md
+**/CLAUDE.md
+AGENTS.md
+**/AGENTS.md
+AlgoArenaAi-Production-Roadmap*.md
+DAY1-APPLY.md
+docs-day1.md
+docs/ai/
+
+# Postman local workspace & skills
+.postman/
+postman/
+
+# Temporary repair scripts, patches, notes, and backups
+Day23Patch/
+Repair-*.ps1
+repair-*.ps1
+day4-repair.sh
+text.txt
+*.bak
+**/*.bak

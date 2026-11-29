@@ -1,0 +1,190 @@
+"use client";
+
+import type { ReactNode } from "react";
+
+function renderInline(text: string): ReactNode[] {
+  const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
+  return parts.map((part, idx) => {
+    if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
+      return (
+        <strong key={idx} className="font-semibold text-foreground">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    if (part.startsWith("`") && part.endsWith("`") && part.length > 2) {
+      return (
+        <code
+          key={idx}
+          className="rounded bg-surface-muted px-1.5 py-0.5 font-mono text-[0.85em] text-foreground"
+        >
+          {part.slice(1, -1)}
+        </code>
+      );
+    }
+    return <span key={idx}>{part}</span>;
+  });
+}
+
+type Block =
+  | { type: "diagram"; content: string }
+  | { type: "code"; lang: string; content: string }
+  | { type: "heading"; level: number; text: string }
+  | { type: "list"; ordered: boolean; items: string[] }
+  | { type: "paragraph"; text: string };
+
+function parseBlocks(markdown: string): Block[] {
+  const lines = markdown.replace(/\r\n/g, "\n").split("\n");
+  const blocks: Block[] = [];
+  let i = 0;
+
+  while (i < lines.length) {
+    const line = lines[i];
+    const trimmed = line.trim();
+
+    if (!trimmed) {
+      i += 1;
+      continue;
+    }
+
+    if (trimmed.startsWith("```")) {
+      const lang = trimmed.slice(3).trim().toLowerCase();
+      const body: string[] = [];
+      i += 1;
+      while (i < lines.length && !lines[i].trim().startsWith("```")) {
+        body.push(lines[i]);
+        i += 1;
+      }
+      i += 1;
+      if (lang === "diagram") {
+        blocks.push({ type: "diagram", content: body.join("\n") });
+      } else {
+        blocks.push({ type: "code", lang, content: body.join("\n") });
+      }
+      continue;
+    }
+
+    const headingMatch = trimmed.match(/^(#{1,4})\s+(.+)$/);
+    if (headingMatch) {
+      blocks.push({
+        type: "heading",
+        level: headingMatch[1].length,
+        text: headingMatch[2],
+      });
+      i += 1;
+      continue;
+    }
+
+    if (/^[-*]\s+/.test(trimmed)) {
+      const items: string[] = [];
+      while (i < lines.length && /^[-*]\s+/.test(lines[i].trim())) {
+        items.push(lines[i].trim().replace(/^[-*]\s+/, ""));
+        i += 1;
+      }
+      blocks.push({ type: "list", ordered: false, items });
+      continue;
+    }
+
+    if (/^\d+\.\s+/.test(trimmed)) {
+      const items: string[] = [];
+      while (i < lines.length && /^\d+\.\s+/.test(lines[i].trim())) {
+        items.push(lines[i].trim().replace(/^\d+\.\s+/, ""));
+        i += 1;
+      }
+      blocks.push({ type: "list", ordered: true, items });
+      continue;
+    }
+
+    const paraLines: string[] = [];
+    while (
+      i < lines.length &&
+      lines[i].trim() !== "" &&
+      !lines[i].trim().startsWith("```") &&
+      !/^#{1,4}\s+/.test(lines[i].trim()) &&
+      !/^[-*]\s+/.test(lines[i].trim()) &&
+      !/^\d+\.\s+/.test(lines[i].trim())
+    ) {
+      paraLines.push(lines[i].trim());
+      i += 1;
+    }
+    blocks.push({ type: "paragraph", text: paraLines.join(" ") });
+  }
+
+  return blocks;
+}
+
+export function ProblemStatementRenderer({ content }: { content: string }) {
+  const blocks = parseBlocks(content);
+
+  return (
+    <div className="space-y-4 text-sm leading-7 text-foreground">
+      {blocks.map((block, index) => {
+        if (block.type === "heading") {
+          return (
+            <h3
+              key={index}
+              className="pt-2 text-base font-semibold tracking-tight text-foreground"
+            >
+              {renderInline(block.text)}
+            </h3>
+          );
+        }
+
+        if (block.type === "diagram") {
+          return (
+            <div
+              key={index}
+              className="overflow-hidden rounded-xl border border-accent/25 bg-surface-muted/70"
+            >
+              <div className="flex items-center justify-between border-b border-border/70 bg-surface-muted px-3.5 py-2">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-accent">
+                  Visual Diagram
+                </span>
+              </div>
+              <pre className="overflow-x-auto p-4 font-mono text-xs leading-6 text-foreground sm:text-[13px]">
+                {block.content}
+              </pre>
+            </div>
+          );
+        }
+
+        if (block.type === "code") {
+          return (
+            <pre
+              key={index}
+              className="overflow-x-auto rounded-xl border border-border bg-surface-muted p-4 font-mono text-xs leading-6 text-foreground"
+            >
+              {block.content}
+            </pre>
+          );
+        }
+
+        if (block.type === "list") {
+          const Tag = block.ordered ? "ol" : "ul";
+          return (
+            <Tag
+              key={index}
+              className={
+                block.ordered
+                  ? "list-decimal space-y-1.5 pl-5 text-foreground"
+                  : "list-disc space-y-1.5 pl-5 text-foreground"
+              }
+            >
+              {block.items.map((item, itemIdx) => (
+                <li key={itemIdx} className="leading-7">
+                  {renderInline(item)}
+                </li>
+              ))}
+            </Tag>
+          );
+        }
+
+        return (
+          <p key={index} className="leading-7 text-foreground">
+            {renderInline(block.text)}
+          </p>
+        );
+      })}
+    </div>
+  );
+}

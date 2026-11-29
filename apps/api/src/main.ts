@@ -1,6 +1,9 @@
+import dotenv from "dotenv";
+import { resolve } from "node:path";
 
 import { HttpAdapterHost, NestFactory } from "@nestjs/core";
 import cookieParser from "cookie-parser";
+import helmet from "helmet";
 import { AppModule } from "./app.module.js";
 
 import { requestIdMiddleware } from "./common/middleware/request-id.middleware.js";
@@ -9,6 +12,15 @@ import { ApiResponseInterceptor } from "./common/interceptors/api-response.inter
 import { ApiExceptionFilter } from "./common/filters/api-exception.filter.js";
 import { createApiValidationPipe } from "./common/pipes/api-validation.pipe.js";
 
+dotenv.config({
+  path: resolve(process.cwd(), "../../.env"),
+  override: false,
+});
+
+dotenv.config({
+  path: resolve(process.cwd(), ".env"),
+  override: false,
+});
 function normalizeOrigin(value: string): string | null {
   try {
     return new URL(value.trim()).origin;
@@ -25,17 +37,28 @@ async function bootstrap(): Promise<void> {
   const structuredLogger = new StructuredLogger();
   app.useLogger(structuredLogger);
 
-  // Parse cookies for authentication and session handling.
+  app.use(helmet());
   app.use(cookieParser());
 
-  // Read frontend origins from environment variables.
+  const nodeEnv = process.env.NODE_ENV ?? "development";
+  const isDevelopment = nodeEnv === "development";
+
+  const configuredWebOrigin =
+    process.env.WEB_ORIGIN ??
+    (isDevelopment ? "http://localhost:3000" : "");
+
   const configuredOrigins: string[] = [
-    ...(process.env.WEB_ORIGIN ?? "http://localhost:3000").split(","),
+    ...configuredWebOrigin.split(","),
     ...(process.env.APP_ORIGIN ?? "").split(","),
+    ...(isDevelopment
+      ? [
+          "http://localhost:3000",
+          "http://127.0.0.1:3000",
+        ]
+      : []),
   ];
 
-  // Normalize and deduplicate allowed origins.
-  const allowedOrigins: string[] = [
+  const allowedOrigins = [
     ...new Set(
       configuredOrigins
         .map((origin) => origin.trim())
@@ -45,8 +68,6 @@ async function bootstrap(): Promise<void> {
     ),
   ];
 
-  // Configure CORS exactly once.
-  // Using a static origin list avoids implicit-any callback parameters.
   app.enableCors({
     origin: allowedOrigins,
     credentials: true,
@@ -65,14 +86,13 @@ async function bootstrap(): Promise<void> {
       "Authorization",
       "X-Request-Id",
       "X-CSRF-Token",
+      "Idempotency-Key",
     ],
     optionsSuccessStatus: 204,
   });
 
-  // Keep exactly one global API prefix.
   app.setGlobalPrefix("api/v1");
 
-  // Request IDs must exist before controllers, interceptors and filters.
   app.use(requestIdMiddleware);
 
   app.useGlobalPipes(createApiValidationPipe());
@@ -88,7 +108,9 @@ async function bootstrap(): Promise<void> {
   const port = Number(process.env.PORT ?? "4000");
 
   if (!Number.isInteger(port) || port < 1 || port > 65535) {
-    throw new Error("PORT must be an integer between 1 and 65535.");
+    throw new Error(
+      "PORT must be an integer between 1 and 65535.",
+    );
   }
 
   const host = process.env.HOST ?? "0.0.0.0";

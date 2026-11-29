@@ -1,0 +1,409 @@
+"use client";
+
+import Link from "next/link";
+import { useMemo, useState } from "react";
+import type { ProblemDifficulty, ProblemSummary } from "../../lib/problems-api";
+
+const DIFFICULTY_ORDER: Record<ProblemDifficulty, number> = {
+  ROOKIE: 1,
+  CORE: 2,
+  ELITE: 3,
+  APEX: 4,
+  QUANTUM: 5,
+  MINDBEND: 6,
+};
+
+const TOPIC_STEP_PRIORITY: Array<[string, number]> = [
+  ["array", 1],
+  ["hashing", 2],
+  ["two pointer", 3],
+  ["sliding window", 4],
+  ["string", 5],
+  ["linked list", 6],
+  ["stack", 7],
+  ["queue", 8],
+  ["binary search", 9],
+  ["search", 10],
+  ["sort", 11],
+  ["recursion", 12],
+  ["math", 13],
+  ["heap", 14],
+  ["greedy", 15],
+  ["bit", 16],
+  ["tree", 17],
+  ["trie", 18],
+  ["segment", 19],
+  ["graph", 20],
+  ["shortest path", 21],
+  ["dp", 22],
+  ["dynamic programming", 23],
+  ["game", 24],
+  ["design", 25],
+];
+
+function getTopicOrder(topicName: string): number {
+  const lower = topicName.toLowerCase();
+  for (const [kw, rank] of TOPIC_STEP_PRIORITY) {
+    if (lower.includes(kw)) return rank;
+  }
+  return 99;
+}
+
+function displayDifficulty(value: string): string {
+  return value.charAt(0) + value.slice(1).toLowerCase();
+}
+
+function extractProblemCode(slug: string, fallbackIndex: number): string {
+  const m = slug.match(/^([a-z]-\d{2})-/i);
+  if (m) return m[1].toUpperCase();
+  return `#${String(fallbackIndex).padStart(2, "0")}`;
+}
+
+function chunkIntoColumns<T>(items: T[], maxRows = 3): T[][] {
+  const cols: T[][] = [];
+  for (let i = 0; i < items.length; i += maxRows) {
+    cols.push(items.slice(i, i + maxRows));
+  }
+  return cols;
+}
+
+const MAX_VERTICAL_TOPICS = 3;
+
+export function TopicFlowBoard({
+  problems,
+  solvedSlugs,
+}: {
+  problems: ProblemSummary[];
+  solvedSlugs: Set<string>;
+}) {
+  const [selectedTopic, setSelectedTopic] = useState<string>("ALL");
+  const [topicPage, setTopicPage] = useState(1);
+
+  const topicGroups = useMemo(() => {
+    const map = new Map<string, ProblemSummary[]>();
+    for (const prob of problems) {
+      const topicName = prob.topics[0]?.name ?? "General Algorithms";
+      const list = map.get(topicName) ?? [];
+      list.push(prob);
+      map.set(topicName, list);
+    }
+
+    return Array.from(map.entries())
+      .map(([topic, items]) => ({
+        topic,
+        order: getTopicOrder(topic),
+        items: [...items].sort(
+          (a, b) =>
+            (DIFFICULTY_ORDER[a.difficulty] ?? 99) -
+            (DIFFICULTY_ORDER[b.difficulty] ?? 99) ||
+            a.slug.localeCompare(b.slug),
+        ),
+      }))
+      .sort((a, b) => a.order - b.order || a.topic.localeCompare(b.topic));
+  }, [problems]);
+
+  const filteredGroups =
+    selectedTopic === "ALL"
+      ? topicGroups
+      : topicGroups.filter((g) => g.topic === selectedTopic);
+
+  const totalTopicPages = Math.max(
+    1,
+    Math.ceil(filteredGroups.length / MAX_VERTICAL_TOPICS),
+  );
+  const safePage = Math.min(topicPage, totalTopicPages);
+  const visibleGroups = filteredGroups.slice(
+    (safePage - 1) * MAX_VERTICAL_TOPICS,
+    safePage * MAX_VERTICAL_TOPICS,
+  );
+
+  return (
+    <div className="space-y-4">
+      {/* Compact Topic Step Pills */}
+      <div className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-border bg-surface p-3">
+        <button
+          type="button"
+          onClick={() => {
+            setSelectedTopic("ALL");
+            setTopicPage(1);
+          }}
+          className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${selectedTopic === "ALL"
+            ? "bg-accent text-accent-foreground"
+            : "border border-border bg-surface-muted text-muted hover:text-foreground"
+            }`}
+        >
+          All Topics ({topicGroups.length})
+        </button>
+        {topicGroups.map((g, i) => (
+          <button
+            key={g.topic}
+            type="button"
+            onClick={() => {
+              setSelectedTopic(selectedTopic === g.topic ? "ALL" : g.topic);
+              setTopicPage(1);
+            }}
+            className={`rounded-lg px-2.5 py-1 text-[11px] font-medium transition ${selectedTopic === g.topic
+              ? "bg-accent text-accent-foreground font-semibold"
+              : "border border-border bg-surface-muted text-muted hover:border-accent/40 hover:text-foreground"
+              }`}
+          >
+            {String(i + 1).padStart(2, "0")} · {g.topic} ({g.items.length})
+          </button>
+        ))}
+      </div>
+
+      {/* Roadmap Canvas (Max 3 Topic Rows, Max 3 Questions Vertically per Column + Horizontal Scroll) */}
+      <div className="relative overflow-hidden rounded-3xl border border-border bg-surface p-4 shadow-sm sm:p-5">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-30"
+          style={{
+            backgroundImage:
+              "radial-gradient(rgba(59,130,246,0.18) 1px, transparent 1px)",
+            backgroundSize: "20px 20px",
+          }}
+        />
+
+        <div className="relative z-10 space-y-4">
+          {visibleGroups.map((group) => {
+            const globalStepIndex =
+              topicGroups.findIndex((g) => g.topic === group.topic) + 1;
+            const solvedCount = group.items.filter((p) =>
+              solvedSlugs.has(p.slug),
+            ).length;
+            const columns = chunkIntoColumns(group.items, 3);
+
+            return (
+              <div
+                key={group.topic}
+                className="flex flex-col gap-3 rounded-2xl border border-border bg-background/90 p-3 lg:flex-row lg:items-center lg:gap-0"
+              >
+                {/* Left: Topic Step Node */}
+                <div className="flex shrink-0 items-center lg:w-44">
+                  <div className="w-full rounded-xl border-2 border-accent/60 bg-surface p-2 shadow-2xs">
+                    <div className="flex items-center justify-between gap-1.5">
+                      <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-accent font-mono text-[9px] font-bold text-accent-foreground">
+                        {String(globalStepIndex).padStart(2, "0")}
+                      </span>
+                      <span className="font-mono text-[10px] font-semibold text-muted">
+                        {solvedCount}/{group.items.length}
+                      </span>
+                    </div>
+                    <h3 className="mt-1 truncate text-xs font-bold text-foreground">
+                      {group.topic}
+                    </h3>
+                  </div>
+
+                  {/* Connector arrow from Topic Node into Column 1 */}
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 28 16"
+                    className="hidden h-4 w-7 shrink-0 text-accent lg:block"
+                    fill="none"
+                  >
+                    <circle cx="2" cy="8" r="2" className="fill-accent" />
+                    <line
+                      x1="4"
+                      y1="8"
+                      x2="23"
+                      y2="8"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                    />
+                    <polyline
+                      points="18,4 24,8 18,12"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </div>
+
+                {/* Right: Horizontal Scrollable Columns (Max 3 boxes vertically per column) */}
+                <div className="min-w-0 flex-1 overflow-x-auto pb-1.5">
+                  <div className="flex w-max flex-nowrap items-stretch">
+                    {columns.map((colItems, colIdx) => {
+                      const hasNextCol = colIdx < columns.length - 1;
+                      const isReverseSnake = colIdx % 2 === 1;
+                      const displayCol = isReverseSnake
+                        ? [...colItems].reverse()
+                        : colItems;
+
+                      return (
+                        <div
+                          key={`${group.topic}-col-${colIdx}`}
+                          className="flex shrink-0 items-center"
+                        >
+                          {/* Vertical column of max 3 compact question boxes */}
+                          <div className="flex flex-col items-center">
+                            {displayCol.map((problem, rowIdx) => {
+                              const globalIdx = isReverseSnake
+                                ? colIdx * 3 + (colItems.length - 1 - rowIdx)
+                                : colIdx * 3 + rowIdx;
+                              const isSolved = solvedSlugs.has(problem.slug);
+                              const code = extractProblemCode(
+                                problem.slug,
+                                globalIdx + 1,
+                              );
+                              const hasVertNext = rowIdx < displayCol.length - 1;
+
+                              return (
+                                <div
+                                  key={problem.id}
+                                  className="flex flex-col items-center"
+                                >
+                                  <Link
+                                    href={`/problems/${encodeURIComponent(problem.slug)}`}
+                                    className={`group flex w-[132px] flex-col justify-between rounded-lg border bg-surface p-1.5 transition hover:-translate-y-0.5 hover:border-accent hover:shadow-xs ${isSolved
+                                      ? "border-emerald-500/50"
+                                      : "border-border"
+                                      }`}
+                                  >
+                                    <div className="flex items-center justify-between gap-1">
+                                      <span className="rounded bg-accent-soft px-1 py-0.5 font-mono text-[8px] font-bold text-accent">
+                                        {code}
+                                      </span>
+                                      <div className="flex items-center gap-0.5">
+                                        {isSolved && (
+                                          <span className="rounded-full bg-emerald-500/15 px-1 text-[8px] font-bold text-emerald-700 dark:text-emerald-300">
+                                            ✓
+                                          </span>
+                                        )}
+                                        <span className="rounded border border-border bg-surface-muted px-1 py-0.5 text-[8px] font-medium text-muted">
+                                          {displayDifficulty(problem.difficulty)}
+                                        </span>
+                                      </div>
+                                    </div>
+
+                                    <p
+                                      title={problem.title}
+                                      className="mt-1 truncate text-[10px] font-semibold text-foreground group-hover:text-accent"
+                                    >
+                                      {problem.title}
+                                    </p>
+
+                                    <div className="mt-0.5 flex items-center justify-between text-[8px] text-muted">
+                                      <span>Step {globalIdx + 1}</span>
+                                      <span className="font-semibold text-accent">
+                                        Solve →
+                                      </span>
+                                    </div>
+                                  </Link>
+
+                                  {/* Vertical flow arrow between boxes in same column */}
+                                  {hasVertNext && (
+                                    <svg
+                                      aria-hidden="true"
+                                      viewBox="0 0 16 18"
+                                      className="my-0.5 h-4 w-4 shrink-0 text-accent/75"
+                                      fill="none"
+                                    >
+                                      <line
+                                        x1="8"
+                                        y1="1"
+                                        x2="8"
+                                        y2="14"
+                                        stroke="currentColor"
+                                        strokeWidth="1.6"
+                                      />
+                                      {isReverseSnake ? (
+                                        <polyline
+                                          points="4,5 8,1 12,5"
+                                          stroke="currentColor"
+                                          strokeWidth="1.6"
+                                          strokeLinecap="round"
+                                          strokeLinejoin="round"
+                                        />
+                                      ) : (
+                                        <polyline
+                                          points="4,10 8,14 12,10"
+                                          stroke="currentColor"
+                                          strokeWidth="1.6"
+                                          strokeLinecap="round"
+                                          strokeLinejoin="round"
+                                        />
+                                      )}
+                                    </svg>
+                                  )}
+                                </div>
+                              );
+                            })}
+                          </div>
+
+                          {/* Horizontal snake connector to next column */}
+                          {hasNextCol && (
+                            <div
+                              className={`mx-1.5 flex shrink-0 self-stretch ${isReverseSnake ? "items-start pt-5" : "items-end pb-5"
+                                }`}
+                            >
+                              <svg
+                                aria-hidden="true"
+                                viewBox="0 0 28 16"
+                                className="h-4 w-7 text-accent/80"
+                                fill="none"
+                              >
+                                <circle cx="2" cy="8" r="2" className="fill-accent" />
+                                <line
+                                  x1="4"
+                                  y1="8"
+                                  x2="23"
+                                  y2="8"
+                                  stroke="currentColor"
+                                  strokeWidth="1.8"
+                                />
+                                <polyline
+                                  points="18,4 24,8 18,12"
+                                  stroke="currentColor"
+                                  strokeWidth="1.8"
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                />
+                              </svg>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Vertical Topic Pagination (Max 3 topics per view) */}
+        {totalTopicPages > 1 && (
+          <div className="relative z-10 mt-5 flex items-center justify-between border-t border-border pt-3.5 text-xs text-muted">
+            <span>
+              Showing {visibleGroups.length} of {filteredGroups.length} topics (max 3 rows)
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={safePage <= 1}
+                onClick={() => setTopicPage((p) => Math.max(1, p - 1))}
+                className="rounded-lg border border-border bg-background px-3 py-1 font-medium text-foreground transition hover:bg-surface-muted disabled:opacity-40"
+              >
+                ← Prev Topics
+              </button>
+              <span className="font-mono text-[11px]">
+                {safePage} / {totalTopicPages}
+              </span>
+              <button
+                type="button"
+                disabled={safePage >= totalTopicPages}
+                onClick={() =>
+                  setTopicPage((p) => Math.min(totalTopicPages, p + 1))
+                }
+                className="rounded-lg border border-border bg-background px-3 py-1 font-medium text-foreground transition hover:bg-surface-muted disabled:opacity-40"
+              >
+                Next Topics →
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

@@ -37,6 +37,7 @@ type AuthUserRecord = {
   displayName: string;
   status: string;
   emailVerifiedAt: Date | null;
+  profile?: { username: string | null } | null;
   roles: Array<{
     role: {
       code: string;
@@ -51,6 +52,7 @@ export type PublicAuthUser = {
   id: string;
   email: string;
   displayName: string;
+  username: string | null;
   emailVerified: boolean;
   roles: string[];
   permissions: string[];
@@ -80,6 +82,7 @@ function publicUser(user: AuthUserRecord): PublicAuthUser {
     id: user.id,
     email: user.email,
     displayName: user.displayName,
+    username: user.profile?.username ?? null,
     emailVerified: Boolean(user.emailVerifiedAt),
     roles: [...new Set(roles)],
     permissions: [...new Set(permissions)],
@@ -115,6 +118,52 @@ export class AuthService {
   async register(dto: RegisterDto): Promise<{ message: string }> {
     const email = dto.email.trim().normalize("NFC").toLowerCase();
     const displayName = dto.displayName.trim().normalize("NFC");
+    const requestedUsername = dto.username
+      ?.trim()
+      .replace(/^@+/, "")
+      .normalize("NFC")
+      .toLowerCase();
+
+    if (requestedUsername) {
+      const existingHandle = await this.prisma.profile.findUnique({
+        where: { username: requestedUsername },
+        select: { id: true },
+      });
+      if (existingHandle) {
+        throw new ConflictException("That username is already taken.");
+      }
+    }
+
+    const firstWord = (displayName.trim().split(/\s+/)[0] ?? "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, "");
+    const fullClean = displayName.toLowerCase().replace(/[^a-z0-9]/g, "");
+    const namePrefix =
+      (firstWord.length >= 3 ? firstWord : fullClean).slice(0, 6) || "coder";
+
+    const emailLocal = (email.split("@")[0] ?? "").toLowerCase();
+    const emailDigits = emailLocal.replace(/[^0-9]/g, "");
+    let threeDigits = emailDigits.slice(0, 3);
+    if (threeDigits.length < 3) {
+      let hash = 0;
+      for (let i = 0; i < email.length; i += 1) {
+        hash = (hash * 31 + email.charCodeAt(i)) % 900;
+      }
+      threeDigits = String(100 + hash);
+    }
+
+    const combinedBase = `${namePrefix}${threeDigits}`;
+    let finalUsername = requestedUsername ?? combinedBase;
+    if (!requestedUsername) {
+      const taken = await this.prisma.profile.findUnique({
+        where: { username: finalUsername },
+        select: { id: true },
+      });
+      if (taken) {
+        finalUsername = `${namePrefix}${Math.floor(100 + (randomBytes(2).readUInt16BE(0) % 900))}`;
+      }
+    }
+
     const token = createOpaqueToken();
     const tokenHash = sha256(token);
     const passwordHash = await argon2.hash(dto.password, {
@@ -140,7 +189,7 @@ export class AuthService {
             displayName,
             passwordHash,
             status: "PENDING_VERIFICATION",
-            profile: { create: {} },
+            profile: { create: { username: finalUsername } },
             roles: {
               create: {
                 role: { connect: { id: userRole.id } },
@@ -309,24 +358,48 @@ export class AuthService {
     dto: LoginDto,
     metadata: RequestMetadata,
   ): Promise<IssuedSession> {
-    const email = dto.email.trim().normalize("NFC").toLowerCase();
+    const rawIdentifier = (dto.identifier ?? dto.email ?? "")
+      .trim()
+      .normalize("NFC")
+      .toLowerCase();
 
-    const user = await this.prisma.user.findUnique({
-      where: { email },
-      include: {
-        roles: {
-          include: {
-            role: {
-              include: {
-                permissions: {
-                  include: { permission: true },
-                },
+    if (!rawIdentifier) {
+      throw new BadRequestException("Email or username is required.");
+    }
+
+    const isEmailLookup =
+      rawIdentifier.includes("@") && !rawIdentifier.startsWith("@");
+
+    const userInclude = {
+      profile: {
+        select: { username: true },
+      },
+      roles: {
+        include: {
+          role: {
+            include: {
+              permissions: {
+                include: { permission: true },
               },
             },
           },
         },
       },
-    });
+    } as const;
+
+    const user = isEmailLookup
+      ? await this.prisma.user.findUnique({
+          where: { email: rawIdentifier },
+          include: userInclude,
+        })
+      : await this.prisma.user.findFirst({
+          where: {
+            profile: {
+              username: rawIdentifier.replace(/^@+/, ""),
+            },
+          },
+          include: userInclude,
+        });
 
     if (!user) {
       const dummyHash = await this.dummyPasswordHash;
@@ -378,6 +451,9 @@ export class AuthService {
       include: {
         user: {
           include: {
+            profile: {
+              select: { username: true },
+            },
             roles: {
               include: {
                 role: {

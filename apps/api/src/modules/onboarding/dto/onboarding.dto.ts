@@ -64,7 +64,7 @@ export const LEARNING_STYLES = [
   "balanced",
 ] as const;
 
-// These must match AlgoArenaAI's product-native difficulty labels.
+// These must match SkillDrillCode's product-native difficulty labels.
 export const PRODUCT_DIFFICULTIES = [
   "Rookie",
   "Core",

@@ -1,0 +1,732 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
+
+const API_BASE_URL = (
+  process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:4000/api/v1"
+).replace(/\/+$/, "");
+
+interface ChallengeSummary {
+  id: string;
+  slug: string;
+  title: string;
+  difficulty: string;
+  topic: string;
+  description: string;
+  orderSensitive: boolean;
+  solved: boolean;
+}
+
+interface TableColumnMeta {
+  name: string;
+  type: string;
+  key?: string;
+}
+
+interface TableSchemaMeta {
+  name: string;
+  columns: TableColumnMeta[];
+  sampleRows: Array<Record<string, unknown>>;
+}
+
+interface ChallengeDetail {
+  id: string;
+  slug: string;
+  title: string;
+  difficulty: string;
+  topic: string;
+  description: string;
+  orderSensitive: boolean;
+  performanceHint?: string | null;
+  tables: TableSchemaMeta[];
+  solved: boolean;
+}
+
+interface SubmissionRecord {
+  id: string;
+  verdict: string;
+  executionTimeMs: number;
+  rowCount: number;
+  performanceRating?: string | null;
+  querySql: string;
+  errorMessage?: string | null;
+  createdAt: string;
+}
+
+interface QueryPlanStep {
+  id: number;
+  parent: number;
+  detail: string;
+}
+
+interface PerformanceAnalysis {
+  executionTimeMs: number;
+  rating: "OPTIMAL" | "GOOD" | "NEEDS_OPTIMIZATION";
+  usesIndex: boolean;
+  hasFullTableScan: boolean;
+  notes: string[];
+  queryPlan: QueryPlanStep[];
+}
+
+interface QueryExecutionResponse {
+  mode: "RUN" | "SUBMIT";
+  verdict?: string;
+  validationMessage?: string;
+  success: boolean;
+  columns: string[];
+  rows: Array<Record<string, unknown>>;
+  rowCount: number;
+  truncated: boolean;
+  performance: PerformanceAnalysis;
+  errorMessage?: string;
+}
+
+function displayDifficulty(value?: string): string {
+  if (!value) return "";
+  return value.charAt(0) + value.slice(1).toLowerCase();
+}
+
+function formatCell(val: unknown): string {
+  if (val === null || val === undefined) return "NULL";
+  return String(val);
+}
+
+export function SqlWorkspaceClient() {
+  const [challenges, setChallenges] = useState<ChallengeSummary[]>([]);
+  const [selectedSlug, setSelectedSlug] = useState<string>("");
+  const [challengeDetail, setChallengeDetail] = useState<ChallengeDetail | null>(null);
+  const [submissions, setSubmissions] = useState<SubmissionRecord[]>([]);
+  const [querySql, setQuerySql] = useState<string>("");
+
+  const [loadingList, setLoadingList] = useState(true);
+  const [loadingDetail, setLoadingDetail] = useState(false);
+  const [executing, setExecuting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const [executionResult, setExecutionResult] = useState<QueryExecutionResponse | null>(null);
+  const [activeTab, setActiveTab] = useState<"results" | "performance" | "submissions">("results");
+
+  const loadChallenges = useCallback(async () => {
+    setLoadingList(true);
+    setError(null);
+    try {
+      const res = await fetch(`${API_BASE_URL}/sql-workspace/challenges`, {
+        credentials: "include",
+        cache: "no-store",
+      });
+      if (!res.ok) {
+        if (res.status === 401) {
+          throw new Error("Please log in to use the SQL Workspace.");
+        }
+        throw new Error(`Failed to load SQL challenges (${res.status})`);
+      }
+      const raw = await res.json();
+      const payload = raw?.data ?? raw;
+      const list = (payload?.challenges ?? []) as ChallengeSummary[];
+      setChallenges(list);
+      if (list.length > 0 && !selectedSlug) {
+        setSelectedSlug(list[0].slug);
+      }
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Unable to load SQL challenges.");
+    } finally {
+      setLoadingList(false);
+    }
+  }, [selectedSlug]);
+
+  const loadChallengeDetail = useCallback(async (slug: string) => {
+    if (!slug) return;
+    setLoadingDetail(true);
+    setExecutionResult(null);
+    setActiveTab("results");
+    try {
+      const res = await fetch(`${API_BASE_URL}/sql-workspace/challenges/${encodeURIComponent(slug)}`, {
+        credentials: "include",
+        cache: "no-store",
+      });
+      if (!res.ok) {
+        throw new Error(`Failed to load challenge details (${res.status})`);
+      }
+      const raw = await res.json();
+      const payload = raw?.data ?? raw;
+      const detail = payload?.challenge as ChallengeDetail;
+      const subs = (payload?.recentSubmissions ?? []) as SubmissionRecord[];
+
+      setChallengeDetail(detail);
+      setSubmissions(subs);
+
+      if (subs.length > 0) {
+        setQuerySql(subs[0].querySql);
+      } else if (detail?.tables?.length > 0) {
+        setQuerySql(`SELECT *\nFROM ${detail.tables[0].name}\nLIMIT 10;`);
+      } else {
+        setQuerySql("SELECT 1;");
+      }
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Failed to load challenge.");
+    } finally {
+      setLoadingDetail(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadChallenges();
+  }, [loadChallenges]);
+
+  useEffect(() => {
+    if (selectedSlug) {
+      void loadChallengeDetail(selectedSlug);
+    }
+  }, [selectedSlug, loadChallengeDetail]);
+
+  const executeQuery = async (mode: "run" | "submit") => {
+    if (!selectedSlug || executing) return;
+    setExecuting(true);
+    setActiveTab("results");
+
+    try {
+      const res = await fetch(
+        `${API_BASE_URL}/sql-workspace/challenges/${encodeURIComponent(selectedSlug)}/${mode}`,
+        {
+          method: "POST",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ querySql }),
+        }
+      );
+
+      if (!res.ok) {
+        throw new Error(`Execution request failed (${res.status})`);
+      }
+
+      const raw = await res.json();
+      const result = (raw?.data ?? raw) as QueryExecutionResponse;
+      setExecutionResult(result);
+
+      if (mode === "submit") {
+        // Refresh challenge detail & list to update solved badge & submission history
+        void loadChallengeDetailSilent(selectedSlug);
+      }
+    } catch (err: unknown) {
+      setExecutionResult({
+        mode: mode === "submit" ? "SUBMIT" : "RUN",
+        success: false,
+        columns: [],
+        rows: [],
+        rowCount: 0,
+        truncated: false,
+        performance: {
+          executionTimeMs: 0,
+          rating: "NEEDS_OPTIMIZATION",
+          usesIndex: false,
+          hasFullTableScan: false,
+          notes: [],
+          queryPlan: [],
+        },
+        errorMessage: err instanceof Error ? err.message : "Execution failed.",
+      });
+    } finally {
+      setExecuting(false);
+    }
+  };
+
+  const loadChallengeDetailSilent = async (slug: string) => {
+    try {
+      const [detailRes, listRes] = await Promise.all([
+        fetch(`${API_BASE_URL}/sql-workspace/challenges/${encodeURIComponent(slug)}`, {
+          credentials: "include",
+          cache: "no-store",
+        }),
+        fetch(`${API_BASE_URL}/sql-workspace/challenges`, {
+          credentials: "include",
+          cache: "no-store",
+        }),
+      ]);
+      if (detailRes.ok) {
+        const raw = await detailRes.json();
+        const payload = raw?.data ?? raw;
+        if (payload?.challenge) setChallengeDetail(payload.challenge);
+        if (payload?.recentSubmissions) setSubmissions(payload.recentSubmissions);
+      }
+      if (listRes.ok) {
+        const raw = await listRes.json();
+        const payload = raw?.data ?? raw;
+        if (payload?.challenges) setChallenges(payload.challenges);
+      }
+    } catch {
+      // ignore silent refresh error
+    }
+  };
+
+  if (loadingList) {
+    return (
+      <main className="mx-auto max-w-6xl space-y-6">
+        <div className="h-8 w-56 animate-pulse rounded-lg bg-surface-muted" />
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <div className="h-96 animate-pulse rounded-2xl border border-border bg-surface lg:col-span-5" />
+          <div className="h-96 animate-pulse rounded-2xl border border-border bg-surface lg:col-span-7" />
+        </div>
+      </main>
+    );
+  }
+
+  if (error) {
+    return (
+      <main className="mx-auto max-w-6xl space-y-4">
+        <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+          SQL Workspace
+        </h1>
+        <div role="alert" className="rounded-2xl border border-red-500/30 bg-red-500/5 p-6">
+          <p className="font-semibold text-foreground">Unable to load SQL Workspace</p>
+          <p className="mt-2 text-sm text-muted">{error}</p>
+          {error.toLowerCase().includes("log in") ? (
+            <Link
+              href="/login"
+              className="mt-4 inline-flex rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-white"
+            >
+              Log in
+            </Link>
+          ) : (
+            <button
+              onClick={() => void loadChallenges()}
+              className="mt-4 inline-flex rounded-xl border border-border bg-surface px-4 py-2 text-sm font-semibold hover:bg-surface-muted"
+            >
+              Try again
+            </button>
+          )}
+        </div>
+      </main>
+    );
+  }
+
+  return (
+    <main className="mx-auto max-w-6xl space-y-6">
+      {/* Header & Challenge Selector */}
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+            SQL Workspace
+          </h1>
+          <p className="mt-1 text-sm text-muted">
+            Write and validate SQL queries against isolated sandbox schemas with query plan inspection.
+          </p>
+        </div>
+
+        <div className="w-full sm:w-80">
+          <label className="block text-xs font-semibold text-muted mb-1.5">
+            Select challenge
+          </label>
+          <select
+            value={selectedSlug}
+            onChange={(e) => setSelectedSlug(e.target.value)}
+            className="h-10 w-full rounded-xl border border-border bg-surface px-3 text-sm text-foreground outline-none focus:border-accent focus:ring-2 focus:ring-accent/15"
+          >
+            {challenges.map((c) => (
+              <option key={c.slug} value={c.slug}>
+                {c.solved ? "✓ " : ""}
+                {c.title} ({displayDifficulty(c.difficulty)})
+              </option>
+            ))}
+          </select>
+        </div>
+      </header>
+
+      {/* Main Split Workspace */}
+      {loadingDetail || !challengeDetail ? (
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <div className="h-96 animate-pulse rounded-2xl border border-border bg-surface lg:col-span-5" />
+          <div className="h-96 animate-pulse rounded-2xl border border-border bg-surface lg:col-span-7" />
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
+          {/* Left Panel: Problem Description & Schema Explorer */}
+          <div className="space-y-5 lg:col-span-5">
+            <section className="rounded-2xl border border-border bg-surface p-5 shadow-sm">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex rounded-full border border-border bg-surface-muted px-2.5 py-0.5 text-xs font-medium text-muted">
+                  {displayDifficulty(challengeDetail.difficulty)}
+                </span>
+                <span className="inline-flex rounded-full border border-border bg-surface-muted px-2.5 py-0.5 text-xs font-medium text-muted">
+                  {challengeDetail.topic}
+                </span>
+                {challengeDetail.solved && (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                    ✓ Solved
+                  </span>
+                )}
+              </div>
+
+              <h2 className="mt-3 text-lg font-semibold text-foreground">
+                {challengeDetail.title}
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-muted">
+                {challengeDetail.description}
+              </p>
+
+              {challengeDetail.performanceHint && (
+                <div className="mt-4 rounded-xl border border-border bg-surface-muted/60 p-3 text-xs text-muted">
+                  <strong className="font-semibold text-foreground">Performance hint:</strong>{" "}
+                  {challengeDetail.performanceHint}
+                </div>
+              )}
+            </section>
+
+            {/* Schema Explorer */}
+            <section className="rounded-2xl border border-border bg-surface p-5 shadow-sm space-y-4">
+              <div>
+                <h3 className="text-sm font-semibold text-foreground">Sandbox schema & sample data</h3>
+                <p className="text-xs text-muted">Tables available in your isolated database</p>
+              </div>
+
+              <div className="space-y-4">
+                {challengeDetail.tables.map((table) => (
+                  <div key={table.name} className="rounded-xl border border-border bg-background/50 p-3.5">
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="code-font text-xs font-semibold text-foreground">
+                        {table.name}
+                      </span>
+                      <span className="text-xs text-muted">
+                        {table.columns.length} columns
+                      </span>
+                    </div>
+
+                    <div className="flex flex-wrap gap-1.5 mb-3">
+                      {table.columns.map((col) => (
+                        <span
+                          key={col.name}
+                          className="rounded-md border border-border bg-surface-muted px-2 py-0.5 text-xs text-muted"
+                        >
+                          <span className="code-font text-foreground">{col.name}</span>{" "}
+                          <span className="text-[11px]">({col.type}{col.key ? `, ${col.key}` : ""})</span>
+                        </span>
+                      ))}
+                    </div>
+
+                    {table.sampleRows && table.sampleRows.length > 0 && (
+                      <div className="overflow-x-auto rounded-lg border border-border">
+                        <table className="w-full text-left text-xs">
+                          <thead className="border-b border-border bg-surface-muted text-muted">
+                            <tr>
+                              {Object.keys(table.sampleRows[0]).map((col) => (
+                                <th key={col} className="code-font px-2.5 py-1.5 font-medium">
+                                  {col}
+                                </th>
+                              ))}
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-border bg-surface">
+                            {table.sampleRows.map((row, idx) => (
+                              <tr key={idx}>
+                                {Object.values(row).map((val, cIdx) => (
+                                  <td key={cIdx} className="code-font px-2.5 py-1 text-foreground whitespace-nowrap">
+                                    {formatCell(val)}
+                                  </td>
+                                ))}
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </section>
+          </div>
+
+          {/* Right Panel: SQL Editor & Results */}
+          <div className="space-y-5 lg:col-span-7">
+            {/* Query Editor */}
+            <section className="rounded-2xl border border-border bg-surface p-5 shadow-sm">
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="text-sm font-semibold text-foreground">SQL query editor</h3>
+                <span className="text-xs text-muted">Read-only sandbox (SELECT / WITH)</span>
+              </div>
+
+              <textarea
+                value={querySql}
+                onChange={(e) => setQuerySql(e.target.value)}
+                rows={8}
+                spellCheck={false}
+                placeholder="Write your SQL query here..."
+                className="code-font w-full rounded-xl border border-border bg-background p-3.5 text-sm text-foreground outline-none transition placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent/15"
+              />
+
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                <p className="text-xs text-muted">
+                  {challengeDetail.orderSensitive
+                    ? "Row order matters for this challenge."
+                    : "Row order is flexible for this challenge."}
+                </p>
+
+                <div className="flex items-center gap-2.5">
+                  <button
+                    type="button"
+                    disabled={executing}
+                    onClick={() => void executeQuery("run")}
+                    className="rounded-xl border border-border bg-surface px-4 py-2 text-sm font-medium text-foreground transition hover:bg-surface-muted disabled:opacity-50"
+                  >
+                    {executing ? "Running…" : "Run query"}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={executing}
+                    onClick={() => void executeQuery("submit")}
+                    className="rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-white transition hover:brightness-110 disabled:opacity-50"
+                  >
+                    {executing ? "Submitting…" : "Submit"}
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            {/* Results & Validation Panel */}
+            <section className="rounded-2xl border border-border bg-surface p-5 shadow-sm">
+              {/* Tabs */}
+              <div className="flex items-center gap-4 border-b border-border pb-3">
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("results")}
+                  className={`text-sm font-semibold transition ${
+                    activeTab === "results" ? "text-accent" : "text-muted hover:text-foreground"
+                  }`}
+                >
+                  Result set
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("performance")}
+                  className={`text-sm font-semibold transition ${
+                    activeTab === "performance" ? "text-accent" : "text-muted hover:text-foreground"
+                  }`}
+                >
+                  Query plan & performance
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("submissions")}
+                  className={`text-sm font-semibold transition ${
+                    activeTab === "submissions" ? "text-accent" : "text-muted hover:text-foreground"
+                  }`}
+                >
+                  Submissions ({submissions.length})
+                </button>
+              </div>
+
+              <div className="mt-4">
+                {activeTab === "results" && (
+                  <>
+                    {!executionResult ? (
+                      <p className="py-8 text-center text-sm text-muted">
+                        Run or submit your SQL query to inspect results.
+                      </p>
+                    ) : (
+                      <div className="space-y-4">
+                        {/* Status / Verdict Banner */}
+                        {executionResult.mode === "SUBMIT" && (
+                          <div
+                            className={`rounded-xl border p-3.5 text-sm ${
+                              executionResult.verdict === "ACCEPTED"
+                                ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                                : "border-red-500/30 bg-red-500/5 text-foreground"
+                            }`}
+                          >
+                            <div className="flex items-center justify-between">
+                              <span className="font-semibold">
+                                {executionResult.verdict === "ACCEPTED"
+                                  ? "✓ Accepted"
+                                  : executionResult.verdict === "WRONG_ANSWER"
+                                  ? "Wrong answer"
+                                  : executionResult.verdict === "SECURITY_BLOCKED"
+                                  ? "Blocked by sandbox policy"
+                                  : "Runtime error"}
+                              </span>
+                              <span className="text-xs">
+                                {executionResult.performance.executionTimeMs} ms · {executionResult.rowCount} rows
+                              </span>
+                            </div>
+                            {executionResult.validationMessage && (
+                              <p className="mt-1 text-xs opacity-90">{executionResult.validationMessage}</p>
+                            )}
+                          </div>
+                        )}
+
+                        {executionResult.mode === "RUN" && (
+                          <div
+                            className={`rounded-xl border p-3 text-xs ${
+                              executionResult.success
+                                ? "border-border bg-surface-muted/60 text-muted"
+                                : "border-red-500/30 bg-red-500/5 text-foreground"
+                            }`}
+                          >
+                            {executionResult.success ? (
+                              <span>
+                                Executed in <strong className="text-foreground">{executionResult.performance.executionTimeMs} ms</strong> ·{" "}
+                                <strong className="text-foreground">{executionResult.rowCount}</strong> rows returned
+                                {executionResult.truncated ? " (showing first 500)" : ""}
+                              </span>
+                            ) : (
+                              <span>
+                                <strong className="font-semibold">Error:</strong> {executionResult.errorMessage}
+                              </span>
+                            )}
+                          </div>
+                        )}
+
+                        {/* Result Data Table */}
+                        {executionResult.success && executionResult.rows.length > 0 && (
+                          <div className="overflow-x-auto rounded-xl border border-border">
+                            <table className="w-full text-left text-xs">
+                              <thead className="border-b border-border bg-surface-muted text-muted">
+                                <tr>
+                                  {executionResult.columns.map((col) => (
+                                    <th key={col} className="code-font px-3 py-2 font-semibold">
+                                      {col}
+                                    </th>
+                                  ))}
+                                </tr>
+                              </thead>
+                              <tbody className="divide-y divide-border bg-background/40">
+                                {executionResult.rows.map((row, rIdx) => (
+                                  <tr key={rIdx} className="hover:bg-surface-muted/40">
+                                    {executionResult.columns.map((col) => (
+                                      <td key={col} className="code-font px-3 py-2 text-foreground whitespace-nowrap">
+                                        {formatCell(row[col])}
+                                      </td>
+                                    ))}
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        )}
+
+                        {executionResult.success && executionResult.rows.length === 0 && (
+                          <p className="py-4 text-center text-xs text-muted">
+                            Query returned 0 rows.
+                          </p>
+                        )}
+                      </div>
+                    )}
+                  </>
+                )}
+
+                {activeTab === "performance" && (
+                  <>
+                    {!executionResult ? (
+                      <p className="py-8 text-center text-sm text-muted">
+                        Execute a query first to view its execution plan and performance metrics.
+                      </p>
+                    ) : (
+                      <div className="space-y-4">
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                          <div className="rounded-xl border border-border bg-background/50 p-3">
+                            <p className="text-xs text-muted">Execution time</p>
+                            <p className="mt-1 text-lg font-bold tabular-nums text-foreground">
+                              {executionResult.performance.executionTimeMs} ms
+                            </p>
+                          </div>
+                          <div className="rounded-xl border border-border bg-background/50 p-3">
+                            <p className="text-xs text-muted">Performance rating</p>
+                            <p className="mt-1 text-sm font-semibold text-foreground">
+                              {executionResult.performance.rating.replace(/_/g, " ")}
+                            </p>
+                          </div>
+                          <div className="rounded-xl border border-border bg-background/50 p-3">
+                            <p className="text-xs text-muted">Index utilization</p>
+                            <p className="mt-1 text-sm font-semibold text-foreground">
+                              {executionResult.performance.usesIndex
+                                ? "Index search used"
+                                : executionResult.performance.hasFullTableScan
+                                ? "Full table scan"
+                                : "Standard scan"}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="space-y-1.5">
+                          <h4 className="text-xs font-semibold text-foreground">Analysis notes</h4>
+                          <ul className="space-y-1 text-xs text-muted">
+                            {executionResult.performance.notes.map((note, idx) => (
+                              <li key={idx}>• {note}</li>
+                            ))}
+                          </ul>
+                        </div>
+
+                        {executionResult.performance.queryPlan.length > 0 && (
+                          <div className="space-y-2">
+                            <h4 className="text-xs font-semibold text-foreground">EXPLAIN QUERY PLAN</h4>
+                            <div className="rounded-xl border border-border bg-background/60 p-3 space-y-1">
+                              {executionResult.performance.queryPlan.map((step, idx) => (
+                                <div key={idx} className="code-font text-xs text-foreground">
+                                  {step.detail}
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </>
+                )}
+
+                {activeTab === "submissions" && (
+                  <>
+                    {submissions.length === 0 ? (
+                      <p className="py-8 text-center text-sm text-muted">
+                        No submissions recorded for this challenge yet.
+                      </p>
+                    ) : (
+                      <div className="space-y-2.5">
+                        {submissions.map((sub) => (
+                          <div
+                            key={sub.id}
+                            className="flex flex-col gap-2 rounded-xl border border-border bg-background/50 p-3.5 sm:flex-row sm:items-center sm:justify-between"
+                          >
+                            <div>
+                              <div className="flex items-center gap-2">
+                                <span
+                                  className={`text-xs font-semibold ${
+                                    sub.verdict === "ACCEPTED"
+                                      ? "text-emerald-700 dark:text-emerald-300"
+                                      : "text-foreground"
+                                  }`}
+                                >
+                                  {sub.verdict === "ACCEPTED" ? "✓ Accepted" : sub.verdict.replace(/_/g, " ")}
+                                </span>
+                                <span className="text-xs text-muted">
+                                  {sub.executionTimeMs} ms · {sub.rowCount} rows
+                                </span>
+                                {sub.performanceRating && (
+                                  <span className="rounded-full border border-border bg-surface-muted px-2 py-0.5 text-[11px] text-muted">
+                                    {sub.performanceRating}
+                                  </span>
+                                )}
+                              </div>
+                              {sub.errorMessage && (
+                                <p className="mt-1 text-xs text-muted">{sub.errorMessage}</p>
+                              )}
+                            </div>
+
+                            <button
+                              type="button"
+                              onClick={() => setQuerySql(sub.querySql)}
+                              className="rounded-lg border border-border px-2.5 py-1 text-xs font-medium text-foreground transition hover:bg-surface-muted"
+                            >
+                              Load query
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
+            </section>
+          </div>
+        </div>
+      )}
+    </main>
+  );
+}

@@ -1,0 +1,777 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import type { PublicProblem } from "../../../lib/problems-api";
+import { AiHintsPanel } from "./ai-hints-panel";
+import { AiExplanationPanel } from "./ai-explanation-panel";
+import { AiTranslationPanel } from "./ai-translation-panel";
+import { AiCodeReviewPanel } from "./ai-code-review-panel";
+import { AiOptimizationReviewPanel } from "./ai-optimization-review-panel";
+import { ThinkBeforeCode } from "./think-before-code";
+
+const API_BASE_URL = (
+  process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:4000/api/v1"
+).replace(/\/+$/, "");
+
+const STARTER_CODE = {
+  CPP: `#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    // Write your solution here
+
+    return 0;
+}`,
+  PYTHON: `def solve():
+    # Write your solution here
+    pass
+
+
+if __name__ == "__main__":
+    solve()
+`,
+  JAVASCRIPT: `function solve(input) {
+  // Write your solution here
+  return "";
+}
+
+const fs = require("fs");
+const input = fs.readFileSync(0, "utf8");
+process.stdout.write(String(solve(input)));
+`,
+  JAVA: `import java.io.*;
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) throws Exception {
+        BufferedReader br = new BufferedReader(
+            new InputStreamReader(System.in)
+        );
+
+        // Write your solution here
+    }
+}`,
+} as const;
+
+type LanguageKey = keyof typeof STARTER_CODE;
+type Operation = "run" | "submit";
+
+type RunResponse = {
+  verdict?: string;
+  status?: string;
+  output?: string;
+  stderr?: string;
+  compileOutput?: string;
+  message?: string;
+  executionTimeMs?: number | null;
+  memoryKb?: number | null;
+};
+
+type SubmitResponse = {
+  submissionId?: string;
+  verdict?: string;
+  passedTestCases?: number;
+  totalTestCases?: number;
+  executionTimeMs?: number | null;
+  memoryKb?: number | null;
+  compileOutput?: string;
+  runtimeError?: string;
+};
+
+type ExecutionResult = RunResponse & SubmitResponse;
+
+type ExecutionJobResponse = {
+  jobId: string;
+  problemSlug: string;
+  kind: "RUN" | "SUBMIT";
+  status: "QUEUED" | "PROCESSING" | "COMPLETED" | "FAILED" | string;
+  attempts: number;
+  maxAttempts: number;
+  result: ExecutionResult | null;
+  errorMessage: string | null;
+  statusUrl?: string;
+};
+
+type OutputState = {
+  mode: "idle" | "running" | "success" | "error";
+  operation?: Operation;
+  title?: string;
+  detail?: string;
+  verdict?: string;
+  stdout?: string;
+  stderr?: string;
+  compileOutput?: string;
+  executionTimeMs?: number | null;
+  memoryKb?: number | null;
+  passedTestCases?: number;
+  totalTestCases?: number;
+  submissionId?: string;
+  jobId?: string;
+  jobStatus?: string;
+};
+
+interface WorkspaceProps {
+  problem: PublicProblem;
+}
+
+const LANGUAGE_LABELS: Record<LanguageKey, string> = {
+  CPP: "C++",
+  PYTHON: "Python",
+  JAVASCRIPT: "JavaScript",
+  JAVA: "Java",
+};
+
+const POLL_INTERVAL_MS = 3_500;
+const MAX_POLL_DURATION_MS = 120_000;
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+function parseApiPayload<T>(payload: unknown): T {
+  if (!isRecord(payload)) {
+    throw new Error("Backend ne invalid response return kiya.");
+  }
+
+  const result = "data" in payload ? payload.data : payload;
+  if (!isRecord(result)) {
+    throw new Error("Backend response mein result missing hai.");
+  }
+
+  return result as T;
+}
+
+async function requestApi<T>(
+  path: string,
+  init: RequestInit,
+): Promise<T> {
+  let response: Response;
+
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, {
+      ...init,
+      credentials: "include",
+      headers: {
+        ...(init.body ? { "Content-Type": "application/json" } : {}),
+        ...init.headers,
+      },
+    });
+  } catch {
+    throw new Error(
+      "Backend se connect nahi ho pa raha. Check karo ki API localhost:4000 par running hai.",
+    );
+  }
+
+  const payload: unknown = await response.json().catch(() => undefined);
+
+  if (!response.ok) {
+    if (response.status === 401) {
+      throw new Error("Login session expire ho gaya hai. Dobara login karke try karo.");
+    }
+
+    const data = isRecord(payload) ? payload : undefined;
+    const message = data?.message;
+
+    if (Array.isArray(message)) {
+      throw new Error(message.filter(Boolean).join("; "));
+    }
+    if (typeof message === "string" && message.trim()) {
+      throw new Error(message);
+    }
+    throw new Error(`Request failed (${response.status}).`);
+  }
+
+  return parseApiPayload<T>(payload);
+}
+
+function postApi<T>(
+  path: string,
+  body: Record<string, unknown>,
+  extraHeaders: Record<string, string> = {},
+): Promise<T> {
+  return requestApi<T>(path, {
+    method: "POST",
+    headers: { ...extraHeaders },
+    body: JSON.stringify(body),
+  });
+}
+
+function getApi<T>(path: string): Promise<T> {
+  return requestApi<T>(path, { method: "GET" });
+}
+
+function delay(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function formatVerdict(verdict?: string): string {
+  if (!verdict) return "Unknown";
+  return verdict
+    .split("_")
+    .map((part) => part.charAt(0) + part.slice(1).toLowerCase())
+    .join(" ");
+}
+
+function formatElapsedTime(totalSeconds: number): string {
+  const seconds = Math.max(0, Math.round(totalSeconds));
+  if (seconds < 60) return `${seconds}s`;
+  const minutes = Math.floor(seconds / 60);
+  const remainder = seconds % 60;
+  if (minutes < 60) return remainder ? `${minutes}m ${remainder}s` : `${minutes}m`;
+  const hours = Math.floor(minutes / 60);
+  const remainingMinutes = minutes % 60;
+  return remainingMinutes ? `${hours}h ${remainingMinutes}m` : `${hours}h`;
+}
+
+function errorText(error: unknown): string {
+  return error instanceof Error ? error.message : "Unexpected error. Please try again.";
+}
+
+export function ProblemWorkspace({ problem }: WorkspaceProps) {
+  const [language, setLanguage] = useState<LanguageKey>("CPP");
+  const [code, setCode] = useState<string>(STARTER_CODE.CPP);
+  const [activeToolTab, setActiveToolTab] = useState<
+    "workspace" | "plan" | "hints" | "explain" | "translate" | "review" | "optimize"
+  >("workspace");
+  const [customInput, setCustomInput] = useState(problem.examples[0]?.input ?? "");
+  const [selectedExample, setSelectedExample] = useState(
+    problem.examples.length > 0 ? "sample-0" : "custom",
+  );
+  const [output, setOutput] = useState<OutputState>({ mode: "idle" });
+  const [busy, setBusy] = useState<Operation | null>(null);
+  const [copyMessage, setCopyMessage] = useState("");
+  const [solveSessionId, setSolveSessionId] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    setSolveSessionId(null);
+    void postApi<{ sessionId: string }>(
+      `/problems/${encodeURIComponent(problem.slug)}/solve-sessions`,
+      {},
+    )
+      .then((session) => {
+        if (active && session.sessionId) setSolveSessionId(session.sessionId);
+      })
+      .catch(() => {
+        // Solve-time analytics are optional; a tracking failure must not block the coding workspace.
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [problem.slug]);
+
+  function changeLanguage(nextLanguage: LanguageKey) {
+    setLanguage(nextLanguage);
+    setCode(STARTER_CODE[nextLanguage]);
+    setOutput({ mode: "idle" });
+    setCopyMessage("");
+  }
+
+  function resetCode() {
+    setCode(STARTER_CODE[language]);
+    setOutput({ mode: "idle" });
+    setCopyMessage("");
+  }
+
+  async function copyCode() {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopyMessage("Code copied.");
+    } catch {
+      setCopyMessage("Clipboard unavailable. Select the code and copy it manually.");
+    }
+  }
+
+  function validateCode(): boolean {
+    if (!code.trim()) {
+      setOutput({
+        mode: "error",
+        title: "Code is empty",
+        detail: "Editor mein apna solution likho aur phir try karo.",
+      });
+      return false;
+    }
+    if (code.length > 50_000) {
+      setOutput({
+        mode: "error",
+        title: "Code is too long",
+        detail: "Maximum allowed source code size is 50,000 characters.",
+      });
+      return false;
+    }
+    if (customInput.length > 20_000) {
+      setOutput({
+        mode: "error",
+        title: "Input is too long",
+        detail: "Maximum allowed custom input size is 20,000 characters.",
+      });
+      return false;
+    }
+    return true;
+  }
+
+  async function createJobAndWait(operation: Operation): Promise<ExecutionJobResponse> {
+    const kind = operation === "run" ? "RUN" : "SUBMIT";
+    const idempotencyKey = crypto.randomUUID();
+    const slugPath = encodeURIComponent(problem.slug);
+
+    const contestSlug = typeof window !== "undefined"
+      ? new URLSearchParams(window.location.search).get("contest")
+      : null;
+    const jobsPath = operation === "submit" && contestSlug
+      ? `/contests/${encodeURIComponent(contestSlug)}/problems/${slugPath}/jobs`
+      : `/problems/${slugPath}/jobs`;
+    let job = await postApi<ExecutionJobResponse>(
+      jobsPath,
+      {
+        kind,
+        language,
+        sourceCode: code,
+        stdin: operation === "run" ? customInput : "",
+      },
+      { "Idempotency-Key": idempotencyKey },
+    );
+
+    setOutput({
+      mode: "running",
+      operation,
+      title: job.status === "PROCESSING" ? "Processing your code..." : "Code queued...",
+      detail: "Execution job queue mein hai. Result aane tak status automatically refresh hoga.",
+      jobId: job.jobId,
+      jobStatus: job.status,
+    });
+
+    const deadline = Date.now() + MAX_POLL_DURATION_MS;
+    while (job.status !== "COMPLETED" && job.status !== "FAILED") {
+      if (Date.now() >= deadline) {
+        throw new Error(
+          `Execution abhi bhi ${job.status.toLowerCase()} hai. Job ID: ${job.jobId}. Thodi der baad dobara status check karo.`,
+        );
+      }
+
+      await delay(POLL_INTERVAL_MS);
+      job = await getApi<ExecutionJobResponse>(
+        `/execution-jobs/${encodeURIComponent(job.jobId)}`,
+      );
+
+      if (job.status !== "COMPLETED" && job.status !== "FAILED") {
+        setOutput({
+          mode: "running",
+          operation,
+          title: job.status === "PROCESSING" ? "Processing your code..." : "Code queued...",
+          detail: `Status: ${job.status}. Queue worker result ka wait ho raha hai.`,
+          jobId: job.jobId,
+          jobStatus: job.status,
+        });
+      }
+    }
+
+    return job;
+  }
+
+  async function execute(operation: Operation) {
+    if (busy || !validateCode()) return;
+
+    setBusy(operation);
+    setOutput({
+      mode: "running",
+      operation,
+      title: operation === "run" ? "Queueing code..." : "Queueing submission...",
+      detail: "Execution request backend ko bheji ja rahi hai.",
+    });
+
+    try {
+      const job = await createJobAndWait(operation);
+
+      if (job.status === "FAILED") {
+        setOutput({
+          mode: "error",
+          operation,
+          title: "Execution job failed",
+          detail: job.errorMessage || "Worker execution complete nahi kar saka.",
+          jobId: job.jobId,
+          jobStatus: job.status,
+        });
+        return;
+      }
+
+      const result = job.result;
+      if (!result) {
+        setOutput({
+          mode: "error",
+          operation,
+          title: "Result missing",
+          detail: "Job complete hua, lekin backend ne execution result return nahi kiya.",
+          jobId: job.jobId,
+          jobStatus: job.status,
+        });
+        return;
+      }
+
+      const successful = result.verdict === "ACCEPTED";
+      if (operation === "run") {
+        const runResult = result as RunResponse;
+        setOutput({
+          mode: successful ? "success" : "error",
+          operation,
+          title: successful ? "Execution completed" : formatVerdict(runResult.verdict),
+          verdict: runResult.verdict,
+          detail: runResult.message || runResult.status || "Execution finished.",
+          stdout: runResult.output ?? "",
+          stderr: runResult.stderr ?? "",
+          compileOutput: runResult.compileOutput ?? "",
+          executionTimeMs: runResult.executionTimeMs,
+          memoryKb: runResult.memoryKb,
+          jobId: job.jobId,
+          jobStatus: job.status,
+        });
+      } else {
+        const submitResult = result as SubmitResponse;
+        setOutput({
+          mode: successful ? "success" : "error",
+          operation,
+          title: formatVerdict(submitResult.verdict),
+          verdict: submitResult.verdict,
+          detail: "Submission check complete.",
+          compileOutput: submitResult.compileOutput ?? "",
+          stderr: submitResult.runtimeError ?? "",
+          passedTestCases: submitResult.passedTestCases,
+          totalTestCases: submitResult.totalTestCases,
+          executionTimeMs: submitResult.executionTimeMs,
+          memoryKb: submitResult.memoryKb,
+          submissionId: submitResult.submissionId,
+          jobId: job.jobId,
+          jobStatus: job.status,
+        });
+
+        window.dispatchEvent(
+          new CustomEvent("algoarenaai:submission-completed", {
+            detail: {
+              slug: problem.slug,
+              submissionId: submitResult.submissionId,
+            },
+          }),
+        );
+        if (successful && submitResult.submissionId && solveSessionId) {
+          try {
+            const timing = await postApi<{ solveTimeSeconds: number }>(
+              `/problems/${encodeURIComponent(problem.slug)}/solve-sessions/${encodeURIComponent(solveSessionId)}/complete`,
+              { submissionId: submitResult.submissionId },
+            );
+            setSolveSessionId(null);
+            setOutput((current) => {
+              if (current.operation !== "submit" || current.submissionId !== submitResult.submissionId) {
+                return current;
+              }
+              return {
+                ...current,
+                detail: `${current.detail ?? "Submission accepted."} Tracked solve time: ${formatElapsedTime(timing.solveTimeSeconds)}.`,
+              };
+            });
+          } catch {
+            // The Accepted verdict stays successful even if optional analytics cannot be saved.
+          }
+        }
+      }
+    } catch (error) {
+      setOutput({
+        mode: "error",
+        operation,
+        title: operation === "run" ? "Run request failed" : "Submission failed",
+        detail: errorText(error),
+      });
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  const badgeText =
+    output.mode === "idle"
+      ? "Not run"
+      : output.mode === "running"
+        ? output.jobStatus || "In progress"
+        : output.title ?? "Completed";
+
+  const badgeClass =
+    output.mode === "success"
+      ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+      : output.mode === "error"
+        ? "border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-300"
+        : output.mode === "running"
+          ? "border-blue-500/30 bg-blue-500/10 text-blue-700 dark:text-blue-300"
+          : "border-border bg-surface-muted text-muted";
+
+  return (
+    <section aria-labelledby="workspace-heading" className="space-y-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
+            Practice workspace
+          </p>
+          <h2 id="workspace-heading" className="mt-1 text-2xl font-semibold tracking-tight">
+            Write your solution
+          </h2>
+        </div>
+        <span className="inline-flex w-fit items-center gap-2 rounded-full border border-border bg-surface px-3 py-1.5 text-xs font-medium text-muted">
+          <span
+            className={`size-2 rounded-full ${busy ? "animate-pulse bg-blue-500" : "bg-emerald-500"}`}
+            aria-hidden="true"
+          />
+          Queue execution
+        </span>
+      </div>
+
+      <nav
+        aria-label="Workspace tools and AI assistants"
+        className="flex gap-1.5 overflow-x-auto rounded-xl border border-border bg-surface p-1.5"
+      >
+        {(
+          [
+            ["workspace", "Code & Run"],
+            ["plan", "Plan Before Code"],
+            ["hints", "AI Hints"],
+            ["explain", "AI Explain"],
+            ["translate", "AI Translate"],
+            ["review", "AI Code Review"],
+            ["optimize", "AI Optimize"],
+          ] as const
+        ).map(([tabId, label]) => (
+          <button
+            key={tabId}
+            type="button"
+            onClick={() => setActiveToolTab(tabId)}
+            className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+              activeToolTab === tabId
+                ? "bg-accent text-accent-foreground"
+                : "text-muted hover:bg-surface-muted hover:text-foreground"
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </nav>
+
+      {activeToolTab === "plan" && <ThinkBeforeCode problemSlug={problem.slug} />}
+      {activeToolTab === "hints" && <AiHintsPanel problem={problem} language={language} code={code} />}
+      {activeToolTab === "explain" && <AiExplanationPanel problem={problem} language={language} code={code} />}
+      {activeToolTab === "translate" && <AiTranslationPanel problem={problem} />}
+      {activeToolTab === "review" && <AiCodeReviewPanel problem={problem} language={language} code={code} />}
+      {activeToolTab === "optimize" && <AiOptimizationReviewPanel problem={problem} language={language} code={code} />}
+
+      {activeToolTab === "workspace" && (
+        <>
+          <div className="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,0.9fr)]">
+        <section className="min-w-0 overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-surface-muted/60 p-3">
+            <div className="flex items-center gap-3">
+              <label htmlFor="workspace-language" className="text-xs font-semibold text-muted">
+                Language
+              </label>
+              <select
+                id="workspace-language"
+                value={language}
+                disabled={busy !== null}
+                onChange={(event) => changeLanguage(event.target.value as LanguageKey)}
+                className="h-9 rounded-lg border border-border bg-background px-3 text-sm font-medium text-foreground outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                {Object.entries(LANGUAGE_LABELS).map(([value, label]) => (
+                  <option key={value} value={value}>{label}</option>
+                ))}
+              </select>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => void copyCode()}
+                className="rounded-lg border border-border px-3 py-2 text-xs font-medium transition hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                Copy code
+              </button>
+              <button
+                type="button"
+                onClick={resetCode}
+                disabled={busy !== null}
+                className="rounded-lg border border-border px-3 py-2 text-xs font-medium transition hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                Reset
+              </button>
+            </div>
+          </div>
+
+          <div className="border-b border-border bg-[#111827] px-4 py-3 text-xs text-slate-300">
+            <span className="font-semibold text-slate-100">main</span>
+            <span className="ml-2 text-slate-400">{LANGUAGE_LABELS[language]}</span>
+          </div>
+          <label htmlFor="workspace-code" className="sr-only">
+            Write your {LANGUAGE_LABELS[language]} solution
+          </label>
+          <textarea
+            id="workspace-code"
+            value={code}
+            onChange={(event) => {
+              setCode(event.target.value);
+              setCopyMessage("");
+              setOutput({ mode: "idle" });
+            }}
+            disabled={busy !== null}
+            spellCheck={false}
+            autoCapitalize="off"
+            autoCorrect="off"
+            autoComplete="off"
+            aria-describedby="workspace-editor-help"
+            className="block min-h-[420px] w-full resize-y bg-[#111827] p-4 font-mono text-[13px] leading-6 text-slate-100 outline-none selection:bg-blue-500/40 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent disabled:opacity-80"
+          />
+          <p id="workspace-editor-help" className="border-t border-border bg-surface-muted/40 px-4 py-3 text-xs leading-5 text-muted">
+            Your edited code remains in the editor while you work on this problem.
+          </p>
+          {copyMessage && <p role="status" className="px-4 py-2 text-xs text-muted">{copyMessage}</p>}
+        </section>
+
+        <div className="flex min-w-0 flex-col gap-4">
+          <section className="overflow-hidden rounded-2xl border border-border bg-surface">
+            <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
+              <h3 className="text-sm font-semibold">Custom input</h3>
+              <label htmlFor="workspace-example" className="sr-only">Choose a sample input</label>
+              <select
+                id="workspace-example"
+                value={selectedExample}
+                disabled={busy !== null}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  setSelectedExample(value);
+                  if (value.startsWith("sample-")) {
+                    const index = Number(value.slice("sample-".length));
+                    const example = problem.examples[index];
+                    if (example) setCustomInput(example.input);
+                  }
+                  setOutput({ mode: "idle" });
+                }}
+                className="max-w-[170px] rounded-lg border border-border bg-background px-2 py-2 text-xs outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                <option value="custom">Custom input</option>
+                {problem.examples.map((example, index) => (
+                  <option key={`sample-${index}`} value={`sample-${index}`}>Sample {index + 1}</option>
+                ))}
+              </select>
+            </div>
+            <label htmlFor="workspace-input" className="sr-only">Custom program input</label>
+            <textarea
+              id="workspace-input"
+              value={customInput}
+              disabled={busy !== null}
+              onChange={(event) => {
+                setCustomInput(event.target.value);
+                setSelectedExample("custom");
+                setOutput({ mode: "idle" });
+              }}
+              spellCheck={false}
+              placeholder="Enter your program input here..."
+              className="block min-h-[145px] w-full resize-y bg-background p-4 font-mono text-sm leading-6 outline-none placeholder:text-muted focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent disabled:opacity-80"
+            />
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-surface-muted/40 px-4 py-3">
+              <span className="text-xs text-muted">{customInput.length} characters</span>
+              <button
+                type="button"
+                onClick={() => void execute("run")}
+                disabled={busy !== null}
+                className="inline-flex items-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-white transition hover:brightness-110 disabled:cursor-wait disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+              >
+                <span aria-hidden="true">▶</span>
+                {busy === "run" ? "Running..." : "Run code"}
+              </button>
+            </div>
+          </section>
+
+          <section aria-labelledby="workspace-output-heading" className="min-w-0 overflow-hidden rounded-2xl border border-border bg-surface">
+            <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
+              <h3 id="workspace-output-heading" className="text-sm font-semibold">
+                {output.operation === "submit" ? "Submission result" : "Output"}
+              </h3>
+              <span className={`max-w-[65%] truncate rounded-full border px-2.5 py-1 text-[11px] font-medium ${badgeClass}`}>
+                {badgeText}
+              </span>
+            </div>
+            <div aria-live="polite" aria-busy={output.mode === "running"} className="min-h-[170px] space-y-3 p-4">
+              {output.mode === "idle" ? (
+                <div className="flex min-h-[135px] flex-col items-center justify-center text-center">
+                  <span className="grid size-10 place-items-center rounded-xl bg-surface-muted text-muted" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className="size-5">
+                      <path d="M8 5 3 12l5 7" />
+                      <path d="m16 5 5 7-5 7" />
+                      <path d="m14 4-4 16" />
+                    </svg>
+                  </span>
+                  <p className="mt-3 text-sm font-medium">Output will appear here</p>
+                  <p className="mt-1 max-w-xs text-xs leading-5 text-muted">Run your code to view its output or errors.</p>
+                </div>
+              ) : (
+                <>
+                  {output.title && (
+                    <p className={`text-sm font-semibold ${output.mode === "error" ? "text-red-600 dark:text-red-400" : output.mode === "success" ? "text-emerald-700 dark:text-emerald-300" : "text-blue-600 dark:text-blue-300"}`}>
+                      {output.title}
+                    </p>
+                  )}
+                  {output.detail && <p className="whitespace-pre-wrap break-words text-xs leading-5 text-muted">{output.detail}</p>}
+                  {output.jobId && (
+                    <p className="break-all text-xs text-muted">Execution Job ID: {output.jobId}</p>
+                  )}
+                  {output.operation === "submit" && output.passedTestCases !== undefined && output.totalTestCases !== undefined && (
+                    <p className="text-sm">Test cases passed: <strong>{output.passedTestCases} / {output.totalTestCases}</strong></p>
+                  )}
+                  {output.submissionId && <p className="break-all text-xs text-muted">Submission ID: {output.submissionId}</p>}
+                  {output.operation === "run" && output.stdout !== undefined && (
+                    <div className="space-y-1">
+                      <p className="text-xs font-semibold text-muted">Program output</p>
+                      <pre className="whitespace-pre-wrap break-words rounded-lg bg-background p-3 font-mono text-xs leading-5">{output.stdout || "(No output produced.)"}</pre>
+                    </div>
+                  )}
+                  {output.compileOutput && (
+                    <div className="space-y-1">
+                      <p className="text-xs font-semibold text-red-600 dark:text-red-400">Compilation output</p>
+                      <pre className="whitespace-pre-wrap break-words rounded-lg bg-background p-3 font-mono text-xs leading-5">{output.compileOutput}</pre>
+                    </div>
+                  )}
+                  {output.stderr && (
+                    <div className="space-y-1">
+                      <p className="text-xs font-semibold text-red-600 dark:text-red-400">Runtime error</p>
+                      <pre className="whitespace-pre-wrap break-words rounded-lg bg-background p-3 font-mono text-xs leading-5">{output.stderr}</pre>
+                    </div>
+                  )}
+                  {(output.executionTimeMs != null || output.memoryKb != null) && (
+                    <div className="flex flex-wrap gap-4 border-t border-border pt-3 text-xs text-muted">
+                      {output.executionTimeMs != null && <span>Execution: {output.executionTimeMs} ms</span>}
+                      {output.memoryKb != null && <span>Memory: {output.memoryKb} KB</span>}
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+          </section>
+
+          <section className="rounded-2xl border border-border bg-surface-muted/50 p-4">
+            <p className="text-sm font-semibold">Submission</p>
+            <p className="mt-1 text-xs leading-5 text-muted">
+              Submit your solution to evaluate it against the published problem&apos;s test cases.
+            </p>
+            <button
+              type="button"
+              onClick={() => void execute("submit")}
+              disabled={busy !== null}
+              className="mt-3 w-full rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-white transition hover:brightness-110 disabled:cursor-wait disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+            >
+              {busy === "submit" ? "Submitting..." : "Submit solution"}
+            </button>
+          </section>
+        </div>
+      </div>
+
+      <p className="text-xs leading-5 text-muted">Your code is stored locally in this editor and is not automatically saved as a draft.</p>
+        </>
+      )}
+    </section>
+  );
+}

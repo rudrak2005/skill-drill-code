@@ -6,7 +6,7 @@ export default function Loading() {
         role="status"
         aria-live="polite"
       >
-        Loading AlgoArenaAi…
+        Loading SkillDrillCode…
       </div>
     </div>
   );

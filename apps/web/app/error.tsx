@@ -13,7 +13,7 @@ export default function GlobalError({
           Application error
         </p>
         <h1 className="mt-3 text-2xl font-semibold text-[var(--foreground)]">
-          AlgoArenaAi hit an unexpected state.
+          SkillDrillCode hit an unexpected state.
         </h1>
         <p className="mt-3 text-sm leading-6 text-[var(--muted)]">
           The error boundary is active. Retrying the current route is safe.

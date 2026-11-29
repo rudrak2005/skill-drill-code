@@ -23,7 +23,7 @@ process.on("SIGTERM", () => shutdown("SIGTERM"));
 
 server.listen(config.port, config.host, () => {
   console.log(
-    `[api] AlgoArenaAi API listening on http://${config.host}:${config.port}`,
+    `[api] SkillDrillCode API listening on http://${config.host}:${config.port}`,
   );
   console.log(`[api] health: /api/v1/health`);
 });

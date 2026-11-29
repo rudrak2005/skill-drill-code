@@ -4,14 +4,18 @@ import {
   Inject,
   ServiceUnavailableException,
 } from "@nestjs/common";
+
 import { DatabaseService } from "../../database/database.service.js";
+import { ExecutionQueueService } from "../problems/execution-queue.service.js";
 
 @Controller("health")
 export class HealthController {
-constructor(
-  @Inject(DatabaseService)
-  private readonly database: DatabaseService,
-) {}
+  constructor(
+    @Inject(DatabaseService)
+    private readonly database: DatabaseService,
+    @Inject(ExecutionQueueService)
+    private readonly executionQueue: ExecutionQueueService,
+  ) {}
 
   @Get()
   liveness() {
@@ -25,22 +29,20 @@ constructor(
   async readiness() {
     try {
       await this.database.checkConnection();
+      const executionQueue = await this.executionQueue.getHealth();
 
       return {
         service: "api",
         status: "ok",
         dependencies: {
           database: "ok",
+          executionQueue,
         },
       };
     } catch (error) {
       if (process.env.NODE_ENV !== "production") {
-        console.error("[health] Readiness database check failed:", {
+        console.error("[health] Readiness dependency check failed:", {
           name: error instanceof Error ? error.name : "UnknownError",
-          message:
-            error instanceof Error
-              ? error.message
-              : "Unknown database readiness error",
         });
       }
 

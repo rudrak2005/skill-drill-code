@@ -191,6 +191,7 @@ export type TopicWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"Topic"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Topic"> | Date | string
   problemVersionLinks?: Prisma.ProblemVersionTopicListRelationFilter
+  userMasteries?: Prisma.UserTopicMasteryListRelationFilter
 }
 
 export type TopicOrderByWithRelationInput = {
@@ -201,6 +202,7 @@ export type TopicOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   problemVersionLinks?: Prisma.ProblemVersionTopicOrderByRelationAggregateInput
+  userMasteries?: Prisma.UserTopicMasteryOrderByRelationAggregateInput
 }
 
 export type TopicWhereUniqueInput = Prisma.AtLeast<{
@@ -214,6 +216,7 @@ export type TopicWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"Topic"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Topic"> | Date | string
   problemVersionLinks?: Prisma.ProblemVersionTopicListRelationFilter
+  userMasteries?: Prisma.UserTopicMasteryListRelationFilter
 }, "id" | "slug">
 
 export type TopicOrderByWithAggregationInput = {
@@ -248,6 +251,7 @@ export type TopicCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   problemVersionLinks?: Prisma.ProblemVersionTopicCreateNestedManyWithoutTopicInput
+  userMasteries?: Prisma.UserTopicMasteryCreateNestedManyWithoutTopicInput
 }
 
 export type TopicUncheckedCreateInput = {
@@ -258,6 +262,7 @@ export type TopicUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   problemVersionLinks?: Prisma.ProblemVersionTopicUncheckedCreateNestedManyWithoutTopicInput
+  userMasteries?: Prisma.UserTopicMasteryUncheckedCreateNestedManyWithoutTopicInput
 }
 
 export type TopicUpdateInput = {
@@ -268,6 +273,7 @@ export type TopicUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   problemVersionLinks?: Prisma.ProblemVersionTopicUpdateManyWithoutTopicNestedInput
+  userMasteries?: Prisma.UserTopicMasteryUpdateManyWithoutTopicNestedInput
 }
 
 export type TopicUncheckedUpdateInput = {
@@ -278,6 +284,7 @@ export type TopicUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   problemVersionLinks?: Prisma.ProblemVersionTopicUncheckedUpdateManyWithoutTopicNestedInput
+  userMasteries?: Prisma.UserTopicMasteryUncheckedUpdateManyWithoutTopicNestedInput
 }
 
 export type TopicCreateManyInput = {
@@ -353,6 +360,20 @@ export type TopicUpdateOneRequiredWithoutProblemVersionLinksNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.TopicUpdateToOneWithWhereWithoutProblemVersionLinksInput, Prisma.TopicUpdateWithoutProblemVersionLinksInput>, Prisma.TopicUncheckedUpdateWithoutProblemVersionLinksInput>
 }
 
+export type TopicCreateNestedOneWithoutUserMasteriesInput = {
+  create?: Prisma.XOR<Prisma.TopicCreateWithoutUserMasteriesInput, Prisma.TopicUncheckedCreateWithoutUserMasteriesInput>
+  connectOrCreate?: Prisma.TopicCreateOrConnectWithoutUserMasteriesInput
+  connect?: Prisma.TopicWhereUniqueInput
+}
+
+export type TopicUpdateOneRequiredWithoutUserMasteriesNestedInput = {
+  create?: Prisma.XOR<Prisma.TopicCreateWithoutUserMasteriesInput, Prisma.TopicUncheckedCreateWithoutUserMasteriesInput>
+  connectOrCreate?: Prisma.TopicCreateOrConnectWithoutUserMasteriesInput
+  upsert?: Prisma.TopicUpsertWithoutUserMasteriesInput
+  connect?: Prisma.TopicWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TopicUpdateToOneWithWhereWithoutUserMasteriesInput, Prisma.TopicUpdateWithoutUserMasteriesInput>, Prisma.TopicUncheckedUpdateWithoutUserMasteriesInput>
+}
+
 export type TopicCreateWithoutProblemVersionLinksInput = {
   id?: string
   slug: string
@@ -360,6 +381,7 @@ export type TopicCreateWithoutProblemVersionLinksInput = {
   description?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  userMasteries?: Prisma.UserTopicMasteryCreateNestedManyWithoutTopicInput
 }
 
 export type TopicUncheckedCreateWithoutProblemVersionLinksInput = {
@@ -369,6 +391,7 @@ export type TopicUncheckedCreateWithoutProblemVersionLinksInput = {
   description?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  userMasteries?: Prisma.UserTopicMasteryUncheckedCreateNestedManyWithoutTopicInput
 }
 
 export type TopicCreateOrConnectWithoutProblemVersionLinksInput = {
@@ -394,6 +417,7 @@ export type TopicUpdateWithoutProblemVersionLinksInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  userMasteries?: Prisma.UserTopicMasteryUpdateManyWithoutTopicNestedInput
 }
 
 export type TopicUncheckedUpdateWithoutProblemVersionLinksInput = {
@@ -403,6 +427,63 @@ export type TopicUncheckedUpdateWithoutProblemVersionLinksInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  userMasteries?: Prisma.UserTopicMasteryUncheckedUpdateManyWithoutTopicNestedInput
+}
+
+export type TopicCreateWithoutUserMasteriesInput = {
+  id?: string
+  slug: string
+  name: string
+  description?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  problemVersionLinks?: Prisma.ProblemVersionTopicCreateNestedManyWithoutTopicInput
+}
+
+export type TopicUncheckedCreateWithoutUserMasteriesInput = {
+  id?: string
+  slug: string
+  name: string
+  description?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  problemVersionLinks?: Prisma.ProblemVersionTopicUncheckedCreateNestedManyWithoutTopicInput
+}
+
+export type TopicCreateOrConnectWithoutUserMasteriesInput = {
+  where: Prisma.TopicWhereUniqueInput
+  create: Prisma.XOR<Prisma.TopicCreateWithoutUserMasteriesInput, Prisma.TopicUncheckedCreateWithoutUserMasteriesInput>
+}
+
+export type TopicUpsertWithoutUserMasteriesInput = {
+  update: Prisma.XOR<Prisma.TopicUpdateWithoutUserMasteriesInput, Prisma.TopicUncheckedUpdateWithoutUserMasteriesInput>
+  create: Prisma.XOR<Prisma.TopicCreateWithoutUserMasteriesInput, Prisma.TopicUncheckedCreateWithoutUserMasteriesInput>
+  where?: Prisma.TopicWhereInput
+}
+
+export type TopicUpdateToOneWithWhereWithoutUserMasteriesInput = {
+  where?: Prisma.TopicWhereInput
+  data: Prisma.XOR<Prisma.TopicUpdateWithoutUserMasteriesInput, Prisma.TopicUncheckedUpdateWithoutUserMasteriesInput>
+}
+
+export type TopicUpdateWithoutUserMasteriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  problemVersionLinks?: Prisma.ProblemVersionTopicUpdateManyWithoutTopicNestedInput
+}
+
+export type TopicUncheckedUpdateWithoutUserMasteriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  problemVersionLinks?: Prisma.ProblemVersionTopicUncheckedUpdateManyWithoutTopicNestedInput
 }
 
 
@@ -412,10 +493,12 @@ export type TopicUncheckedUpdateWithoutProblemVersionLinksInput = {
 
 export type TopicCountOutputType = {
   problemVersionLinks: number
+  userMasteries: number
 }
 
 export type TopicCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   problemVersionLinks?: boolean | TopicCountOutputTypeCountProblemVersionLinksArgs
+  userMasteries?: boolean | TopicCountOutputTypeCountUserMasteriesArgs
 }
 
 /**
@@ -435,6 +518,13 @@ export type TopicCountOutputTypeCountProblemVersionLinksArgs<ExtArgs extends run
   where?: Prisma.ProblemVersionTopicWhereInput
 }
 
+/**
+ * TopicCountOutputType without action
+ */
+export type TopicCountOutputTypeCountUserMasteriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.UserTopicMasteryWhereInput
+}
+
 
 export type TopicSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -444,6 +534,7 @@ export type TopicSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   createdAt?: boolean
   updatedAt?: boolean
   problemVersionLinks?: boolean | Prisma.Topic$problemVersionLinksArgs<ExtArgs>
+  userMasteries?: boolean | Prisma.Topic$userMasteriesArgs<ExtArgs>
   _count?: boolean | Prisma.TopicCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["topic"]>
 
@@ -477,6 +568,7 @@ export type TopicSelectScalar = {
 export type TopicOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "slug" | "name" | "description" | "createdAt" | "updatedAt", ExtArgs["result"]["topic"]>
 export type TopicInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   problemVersionLinks?: boolean | Prisma.Topic$problemVersionLinksArgs<ExtArgs>
+  userMasteries?: boolean | Prisma.Topic$userMasteriesArgs<ExtArgs>
   _count?: boolean | Prisma.TopicCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type TopicIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -486,6 +578,7 @@ export type $TopicPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   name: "Topic"
   objects: {
     problemVersionLinks: Prisma.$ProblemVersionTopicPayload<ExtArgs>[]
+    userMasteries: Prisma.$UserTopicMasteryPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -889,6 +982,7 @@ readonly fields: TopicFieldRefs;
 export interface Prisma__TopicClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   problemVersionLinks<T extends Prisma.Topic$problemVersionLinksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Topic$problemVersionLinksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProblemVersionTopicPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  userMasteries<T extends Prisma.Topic$userMasteriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Topic$userMasteriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserTopicMasteryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1338,6 +1432,30 @@ export type Topic$problemVersionLinksArgs<ExtArgs extends runtime.Types.Extensio
   take?: number
   skip?: number
   distinct?: Prisma.ProblemVersionTopicScalarFieldEnum | Prisma.ProblemVersionTopicScalarFieldEnum[]
+}
+
+/**
+ * Topic.userMasteries
+ */
+export type Topic$userMasteriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the UserTopicMastery
+   */
+  select?: Prisma.UserTopicMasterySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the UserTopicMastery
+   */
+  omit?: Prisma.UserTopicMasteryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserTopicMasteryInclude<ExtArgs> | null
+  where?: Prisma.UserTopicMasteryWhereInput
+  orderBy?: Prisma.UserTopicMasteryOrderByWithRelationInput | Prisma.UserTopicMasteryOrderByWithRelationInput[]
+  cursor?: Prisma.UserTopicMasteryWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.UserTopicMasteryScalarFieldEnum | Prisma.UserTopicMasteryScalarFieldEnum[]
 }
 
 /**

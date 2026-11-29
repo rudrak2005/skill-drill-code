@@ -4,7 +4,7 @@ import { createContext, useContext, useMemo, type ReactNode } from "react";
 import { webEnv } from "@/lib/env";
 
 type RuntimeContextValue = {
-  productName: "AlgoArenaAi";
+  productName: "SkillDrillCode";
   apiBaseUrl: string;
 };
 
@@ -13,7 +13,7 @@ const RuntimeContext = createContext<RuntimeContextValue | null>(null);
 export function AppProviders({ children }: { children: ReactNode }) {
   const value = useMemo<RuntimeContextValue>(
     () => ({
-      productName: "AlgoArenaAi",
+      productName: "SkillDrillCode",
       apiBaseUrl: webEnv.apiBaseUrl,
     }),
     [],

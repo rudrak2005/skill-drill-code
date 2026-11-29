@@ -62,6 +62,9 @@ export class AuthenticationGuard implements CanActivate {
       include: {
         user: {
           include: {
+            profile: {
+              select: { username: true },
+            },
             roles: {
               include: {
                 role: {
@@ -95,6 +98,7 @@ export class AuthenticationGuard implements CanActivate {
       id: session.user.id,
       email: session.user.email,
       displayName: session.user.displayName,
+      username: session.user.profile?.username ?? null,
       emailVerified: true,
       roles: [...new Set(roles)],
       permissions: [...new Set(permissions)],

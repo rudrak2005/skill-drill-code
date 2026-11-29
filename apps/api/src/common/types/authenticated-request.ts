@@ -4,6 +4,7 @@ export type AuthenticatedUser = {
   id: string;
   email: string;
   displayName: string;
+  username: string | null;
   emailVerified: boolean;
   roles: string[];
   permissions: string[];

@@ -34,7 +34,7 @@ import {
 const STEPS = [
   {
     title: "Set your goal",
-    description: "What would you like AlgoArenaAI to help you achieve?",
+    description: "What would you like SkillDrillCode to help you achieve?",
   },
   {
     title: "Your experience",
@@ -188,7 +188,7 @@ function OnboardingContent() {
         );
         setCompleted(state.completed);
         if (state.completed) {
-  router.replace("/");
+  router.replace("/home");
   router.refresh();
 }
       } catch (caught) {
@@ -375,7 +375,7 @@ function OnboardingContent() {
           <Button
             className="mt-6"
             onClick={() => {
-              router.replace("/");
+              router.replace("/home");
               router.refresh();
             }}
           >
@@ -395,7 +395,7 @@ function OnboardingContent() {
             <Icon name="code" size={21} />
           </span>
           <span className="text-lg font-bold tracking-tight">
-            AlgoArenaAI
+            SkillDrillCode
           </span>
         </Link>
 

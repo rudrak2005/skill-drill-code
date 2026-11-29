@@ -66,11 +66,11 @@ export class EmailDeliveryService implements OnModuleInit {
 
     await this.send({
       to: email,
-      subject: "Verify your AlgoArenaAI account",
+      subject: "Verify your SkillDrillCode account",
       text: `Hello ${displayName}, verify your account using this link: ${link}`,
       html: `
         <p>Hello ${escapeHtml(displayName)},</p>
-        <p>Verify your AlgoArenaAI account to finish registration.</p>
+        <p>Verify your SkillDrillCode account to finish registration.</p>
         <p><a href="${escapeHtml(link)}">Verify email address</a></p>
         <p>This link expires in 24 hours. If you did not create this account,
         you can ignore this message.</p>
@@ -89,11 +89,11 @@ export class EmailDeliveryService implements OnModuleInit {
 
     await this.send({
       to: email,
-      subject: "Reset your AlgoArenaAI password",
+      subject: "Reset your SkillDrillCode password",
       text: `Hello ${displayName}, reset your password using this link: ${link}`,
       html: `
         <p>Hello ${escapeHtml(displayName)},</p>
-        <p>A password reset was requested for your AlgoArenaAI account.</p>
+        <p>A password reset was requested for your SkillDrillCode account.</p>
         <p><a href="${escapeHtml(link)}">Reset password</a></p>
         <p>This link expires in 30 minutes. If you did not request a reset,
         ignore this message.</p>

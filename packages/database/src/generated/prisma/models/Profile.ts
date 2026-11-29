@@ -27,11 +27,13 @@ export type AggregateProfile = {
 }
 
 export type ProfileAvgAggregateOutputType = {
+  weeklyProblemTarget: number | null
   dailyGoalMinutes: number | null
   onboardingStep: number | null
 }
 
 export type ProfileSumAggregateOutputType = {
+  weeklyProblemTarget: number | null
   dailyGoalMinutes: number | null
   onboardingStep: number | null
 }
@@ -39,11 +41,29 @@ export type ProfileSumAggregateOutputType = {
 export type ProfileMinAggregateOutputType = {
   id: string | null
   userId: string | null
+  username: string | null
   bio: string | null
   avatarUrl: string | null
+  college: string | null
+  location: string | null
+  headlineRole: string | null
   githubUrl: string | null
   linkedinUrl: string | null
   websiteUrl: string | null
+  isPublic: boolean | null
+  showActivity: boolean | null
+  showContests: boolean | null
+  showAchievements: boolean | null
+  showSocialLinks: boolean | null
+  showBookmarks: boolean | null
+  showCommunityActivity: boolean | null
+  showFollowers: boolean | null
+  themeMode: string | null
+  reducedMotion: boolean | null
+  uiDensity: string | null
+  defaultEditorLanguage: string | null
+  weeklyProblemTarget: number | null
+  practiceMode: string | null
   preferredLanguage: string | null
   learningLanguage: string | null
   timezone: string | null
@@ -63,11 +83,29 @@ export type ProfileMinAggregateOutputType = {
 export type ProfileMaxAggregateOutputType = {
   id: string | null
   userId: string | null
+  username: string | null
   bio: string | null
   avatarUrl: string | null
+  college: string | null
+  location: string | null
+  headlineRole: string | null
   githubUrl: string | null
   linkedinUrl: string | null
   websiteUrl: string | null
+  isPublic: boolean | null
+  showActivity: boolean | null
+  showContests: boolean | null
+  showAchievements: boolean | null
+  showSocialLinks: boolean | null
+  showBookmarks: boolean | null
+  showCommunityActivity: boolean | null
+  showFollowers: boolean | null
+  themeMode: string | null
+  reducedMotion: boolean | null
+  uiDensity: string | null
+  defaultEditorLanguage: string | null
+  weeklyProblemTarget: number | null
+  practiceMode: string | null
   preferredLanguage: string | null
   learningLanguage: string | null
   timezone: string | null
@@ -87,11 +125,31 @@ export type ProfileMaxAggregateOutputType = {
 export type ProfileCountAggregateOutputType = {
   id: number
   userId: number
+  username: number
   bio: number
   avatarUrl: number
+  college: number
+  location: number
+  headlineRole: number
   githubUrl: number
   linkedinUrl: number
   websiteUrl: number
+  otherLinksJson: number
+  isPublic: number
+  showActivity: number
+  showContests: number
+  showAchievements: number
+  showSocialLinks: number
+  showBookmarks: number
+  showCommunityActivity: number
+  showFollowers: number
+  themeMode: number
+  reducedMotion: number
+  uiDensity: number
+  defaultEditorLanguage: number
+  preferredTopics: number
+  weeklyProblemTarget: number
+  practiceMode: number
   preferredLanguage: number
   learningLanguage: number
   timezone: number
@@ -112,11 +170,13 @@ export type ProfileCountAggregateOutputType = {
 
 
 export type ProfileAvgAggregateInputType = {
+  weeklyProblemTarget?: true
   dailyGoalMinutes?: true
   onboardingStep?: true
 }
 
 export type ProfileSumAggregateInputType = {
+  weeklyProblemTarget?: true
   dailyGoalMinutes?: true
   onboardingStep?: true
 }
@@ -124,11 +184,29 @@ export type ProfileSumAggregateInputType = {
 export type ProfileMinAggregateInputType = {
   id?: true
   userId?: true
+  username?: true
   bio?: true
   avatarUrl?: true
+  college?: true
+  location?: true
+  headlineRole?: true
   githubUrl?: true
   linkedinUrl?: true
   websiteUrl?: true
+  isPublic?: true
+  showActivity?: true
+  showContests?: true
+  showAchievements?: true
+  showSocialLinks?: true
+  showBookmarks?: true
+  showCommunityActivity?: true
+  showFollowers?: true
+  themeMode?: true
+  reducedMotion?: true
+  uiDensity?: true
+  defaultEditorLanguage?: true
+  weeklyProblemTarget?: true
+  practiceMode?: true
   preferredLanguage?: true
   learningLanguage?: true
   timezone?: true
@@ -148,11 +226,29 @@ export type ProfileMinAggregateInputType = {
 export type ProfileMaxAggregateInputType = {
   id?: true
   userId?: true
+  username?: true
   bio?: true
   avatarUrl?: true
+  college?: true
+  location?: true
+  headlineRole?: true
   githubUrl?: true
   linkedinUrl?: true
   websiteUrl?: true
+  isPublic?: true
+  showActivity?: true
+  showContests?: true
+  showAchievements?: true
+  showSocialLinks?: true
+  showBookmarks?: true
+  showCommunityActivity?: true
+  showFollowers?: true
+  themeMode?: true
+  reducedMotion?: true
+  uiDensity?: true
+  defaultEditorLanguage?: true
+  weeklyProblemTarget?: true
+  practiceMode?: true
   preferredLanguage?: true
   learningLanguage?: true
   timezone?: true
@@ -172,11 +268,31 @@ export type ProfileMaxAggregateInputType = {
 export type ProfileCountAggregateInputType = {
   id?: true
   userId?: true
+  username?: true
   bio?: true
   avatarUrl?: true
+  college?: true
+  location?: true
+  headlineRole?: true
   githubUrl?: true
   linkedinUrl?: true
   websiteUrl?: true
+  otherLinksJson?: true
+  isPublic?: true
+  showActivity?: true
+  showContests?: true
+  showAchievements?: true
+  showSocialLinks?: true
+  showBookmarks?: true
+  showCommunityActivity?: true
+  showFollowers?: true
+  themeMode?: true
+  reducedMotion?: true
+  uiDensity?: true
+  defaultEditorLanguage?: true
+  preferredTopics?: true
+  weeklyProblemTarget?: true
+  practiceMode?: true
   preferredLanguage?: true
   learningLanguage?: true
   timezone?: true
@@ -284,11 +400,31 @@ export type ProfileGroupByArgs<ExtArgs extends runtime.Types.Extensions.Internal
 export type ProfileGroupByOutputType = {
   id: string
   userId: string
+  username: string | null
   bio: string | null
   avatarUrl: string | null
+  college: string | null
+  location: string | null
+  headlineRole: string | null
   githubUrl: string | null
   linkedinUrl: string | null
   websiteUrl: string | null
+  otherLinksJson: runtime.JsonValue | null
+  isPublic: boolean
+  showActivity: boolean
+  showContests: boolean
+  showAchievements: boolean
+  showSocialLinks: boolean
+  showBookmarks: boolean
+  showCommunityActivity: boolean
+  showFollowers: boolean
+  themeMode: string
+  reducedMotion: boolean
+  uiDensity: string
+  defaultEditorLanguage: string
+  preferredTopics: string[]
+  weeklyProblemTarget: number
+  practiceMode: string
   preferredLanguage: string
   learningLanguage: string
   timezone: string
@@ -332,11 +468,31 @@ export type ProfileWhereInput = {
   NOT?: Prisma.ProfileWhereInput | Prisma.ProfileWhereInput[]
   id?: Prisma.UuidFilter<"Profile"> | string
   userId?: Prisma.UuidFilter<"Profile"> | string
+  username?: Prisma.StringNullableFilter<"Profile"> | string | null
   bio?: Prisma.StringNullableFilter<"Profile"> | string | null
   avatarUrl?: Prisma.StringNullableFilter<"Profile"> | string | null
+  college?: Prisma.StringNullableFilter<"Profile"> | string | null
+  location?: Prisma.StringNullableFilter<"Profile"> | string | null
+  headlineRole?: Prisma.StringNullableFilter<"Profile"> | string | null
   githubUrl?: Prisma.StringNullableFilter<"Profile"> | string | null
   linkedinUrl?: Prisma.StringNullableFilter<"Profile"> | string | null
   websiteUrl?: Prisma.StringNullableFilter<"Profile"> | string | null
+  otherLinksJson?: Prisma.JsonNullableFilter<"Profile">
+  isPublic?: Prisma.BoolFilter<"Profile"> | boolean
+  showActivity?: Prisma.BoolFilter<"Profile"> | boolean
+  showContests?: Prisma.BoolFilter<"Profile"> | boolean
+  showAchievements?: Prisma.BoolFilter<"Profile"> | boolean
+  showSocialLinks?: Prisma.BoolFilter<"Profile"> | boolean
+  showBookmarks?: Prisma.BoolFilter<"Profile"> | boolean
+  showCommunityActivity?: Prisma.BoolFilter<"Profile"> | boolean
+  showFollowers?: Prisma.BoolFilter<"Profile"> | boolean
+  themeMode?: Prisma.StringFilter<"Profile"> | string
+  reducedMotion?: Prisma.BoolFilter<"Profile"> | boolean
+  uiDensity?: Prisma.StringFilter<"Profile"> | string
+  defaultEditorLanguage?: Prisma.StringFilter<"Profile"> | string
+  preferredTopics?: Prisma.StringNullableListFilter<"Profile">
+  weeklyProblemTarget?: Prisma.IntFilter<"Profile"> | number
+  practiceMode?: Prisma.StringFilter<"Profile"> | string
   preferredLanguage?: Prisma.StringFilter<"Profile"> | string
   learningLanguage?: Prisma.StringFilter<"Profile"> | string
   timezone?: Prisma.StringFilter<"Profile"> | string
@@ -358,11 +514,31 @@ export type ProfileWhereInput = {
 export type ProfileOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  username?: Prisma.SortOrderInput | Prisma.SortOrder
   bio?: Prisma.SortOrderInput | Prisma.SortOrder
   avatarUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  college?: Prisma.SortOrderInput | Prisma.SortOrder
+  location?: Prisma.SortOrderInput | Prisma.SortOrder
+  headlineRole?: Prisma.SortOrderInput | Prisma.SortOrder
   githubUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   linkedinUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   websiteUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  otherLinksJson?: Prisma.SortOrderInput | Prisma.SortOrder
+  isPublic?: Prisma.SortOrder
+  showActivity?: Prisma.SortOrder
+  showContests?: Prisma.SortOrder
+  showAchievements?: Prisma.SortOrder
+  showSocialLinks?: Prisma.SortOrder
+  showBookmarks?: Prisma.SortOrder
+  showCommunityActivity?: Prisma.SortOrder
+  showFollowers?: Prisma.SortOrder
+  themeMode?: Prisma.SortOrder
+  reducedMotion?: Prisma.SortOrder
+  uiDensity?: Prisma.SortOrder
+  defaultEditorLanguage?: Prisma.SortOrder
+  preferredTopics?: Prisma.SortOrder
+  weeklyProblemTarget?: Prisma.SortOrder
+  practiceMode?: Prisma.SortOrder
   preferredLanguage?: Prisma.SortOrder
   learningLanguage?: Prisma.SortOrder
   timezone?: Prisma.SortOrder
@@ -384,14 +560,34 @@ export type ProfileOrderByWithRelationInput = {
 export type ProfileWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   userId?: string
+  username?: string
   AND?: Prisma.ProfileWhereInput | Prisma.ProfileWhereInput[]
   OR?: Prisma.ProfileWhereInput[]
   NOT?: Prisma.ProfileWhereInput | Prisma.ProfileWhereInput[]
   bio?: Prisma.StringNullableFilter<"Profile"> | string | null
   avatarUrl?: Prisma.StringNullableFilter<"Profile"> | string | null
+  college?: Prisma.StringNullableFilter<"Profile"> | string | null
+  location?: Prisma.StringNullableFilter<"Profile"> | string | null
+  headlineRole?: Prisma.StringNullableFilter<"Profile"> | string | null
   githubUrl?: Prisma.StringNullableFilter<"Profile"> | string | null
   linkedinUrl?: Prisma.StringNullableFilter<"Profile"> | string | null
   websiteUrl?: Prisma.StringNullableFilter<"Profile"> | string | null
+  otherLinksJson?: Prisma.JsonNullableFilter<"Profile">
+  isPublic?: Prisma.BoolFilter<"Profile"> | boolean
+  showActivity?: Prisma.BoolFilter<"Profile"> | boolean
+  showContests?: Prisma.BoolFilter<"Profile"> | boolean
+  showAchievements?: Prisma.BoolFilter<"Profile"> | boolean
+  showSocialLinks?: Prisma.BoolFilter<"Profile"> | boolean
+  showBookmarks?: Prisma.BoolFilter<"Profile"> | boolean
+  showCommunityActivity?: Prisma.BoolFilter<"Profile"> | boolean
+  showFollowers?: Prisma.BoolFilter<"Profile"> | boolean
+  themeMode?: Prisma.StringFilter<"Profile"> | string
+  reducedMotion?: Prisma.BoolFilter<"Profile"> | boolean
+  uiDensity?: Prisma.StringFilter<"Profile"> | string
+  defaultEditorLanguage?: Prisma.StringFilter<"Profile"> | string
+  preferredTopics?: Prisma.StringNullableListFilter<"Profile">
+  weeklyProblemTarget?: Prisma.IntFilter<"Profile"> | number
+  practiceMode?: Prisma.StringFilter<"Profile"> | string
   preferredLanguage?: Prisma.StringFilter<"Profile"> | string
   learningLanguage?: Prisma.StringFilter<"Profile"> | string
   timezone?: Prisma.StringFilter<"Profile"> | string
@@ -408,16 +604,36 @@ export type ProfileWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"Profile"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Profile"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
-}, "id" | "userId">
+}, "id" | "userId" | "username">
 
 export type ProfileOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  username?: Prisma.SortOrderInput | Prisma.SortOrder
   bio?: Prisma.SortOrderInput | Prisma.SortOrder
   avatarUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  college?: Prisma.SortOrderInput | Prisma.SortOrder
+  location?: Prisma.SortOrderInput | Prisma.SortOrder
+  headlineRole?: Prisma.SortOrderInput | Prisma.SortOrder
   githubUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   linkedinUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   websiteUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  otherLinksJson?: Prisma.SortOrderInput | Prisma.SortOrder
+  isPublic?: Prisma.SortOrder
+  showActivity?: Prisma.SortOrder
+  showContests?: Prisma.SortOrder
+  showAchievements?: Prisma.SortOrder
+  showSocialLinks?: Prisma.SortOrder
+  showBookmarks?: Prisma.SortOrder
+  showCommunityActivity?: Prisma.SortOrder
+  showFollowers?: Prisma.SortOrder
+  themeMode?: Prisma.SortOrder
+  reducedMotion?: Prisma.SortOrder
+  uiDensity?: Prisma.SortOrder
+  defaultEditorLanguage?: Prisma.SortOrder
+  preferredTopics?: Prisma.SortOrder
+  weeklyProblemTarget?: Prisma.SortOrder
+  practiceMode?: Prisma.SortOrder
   preferredLanguage?: Prisma.SortOrder
   learningLanguage?: Prisma.SortOrder
   timezone?: Prisma.SortOrder
@@ -446,11 +662,31 @@ export type ProfileScalarWhereWithAggregatesInput = {
   NOT?: Prisma.ProfileScalarWhereWithAggregatesInput | Prisma.ProfileScalarWhereWithAggregatesInput[]
   id?: Prisma.UuidWithAggregatesFilter<"Profile"> | string
   userId?: Prisma.UuidWithAggregatesFilter<"Profile"> | string
+  username?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   bio?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   avatarUrl?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
+  college?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
+  location?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
+  headlineRole?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   githubUrl?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   linkedinUrl?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   websiteUrl?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
+  otherLinksJson?: Prisma.JsonNullableWithAggregatesFilter<"Profile">
+  isPublic?: Prisma.BoolWithAggregatesFilter<"Profile"> | boolean
+  showActivity?: Prisma.BoolWithAggregatesFilter<"Profile"> | boolean
+  showContests?: Prisma.BoolWithAggregatesFilter<"Profile"> | boolean
+  showAchievements?: Prisma.BoolWithAggregatesFilter<"Profile"> | boolean
+  showSocialLinks?: Prisma.BoolWithAggregatesFilter<"Profile"> | boolean
+  showBookmarks?: Prisma.BoolWithAggregatesFilter<"Profile"> | boolean
+  showCommunityActivity?: Prisma.BoolWithAggregatesFilter<"Profile"> | boolean
+  showFollowers?: Prisma.BoolWithAggregatesFilter<"Profile"> | boolean
+  themeMode?: Prisma.StringWithAggregatesFilter<"Profile"> | string
+  reducedMotion?: Prisma.BoolWithAggregatesFilter<"Profile"> | boolean
+  uiDensity?: Prisma.StringWithAggregatesFilter<"Profile"> | string
+  defaultEditorLanguage?: Prisma.StringWithAggregatesFilter<"Profile"> | string
+  preferredTopics?: Prisma.StringNullableListFilter<"Profile">
+  weeklyProblemTarget?: Prisma.IntWithAggregatesFilter<"Profile"> | number
+  practiceMode?: Prisma.StringWithAggregatesFilter<"Profile"> | string
   preferredLanguage?: Prisma.StringWithAggregatesFilter<"Profile"> | string
   learningLanguage?: Prisma.StringWithAggregatesFilter<"Profile"> | string
   timezone?: Prisma.StringWithAggregatesFilter<"Profile"> | string
@@ -470,11 +706,31 @@ export type ProfileScalarWhereWithAggregatesInput = {
 
 export type ProfileCreateInput = {
   id?: string
+  username?: string | null
   bio?: string | null
   avatarUrl?: string | null
+  college?: string | null
+  location?: string | null
+  headlineRole?: string | null
   githubUrl?: string | null
   linkedinUrl?: string | null
   websiteUrl?: string | null
+  otherLinksJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  isPublic?: boolean
+  showActivity?: boolean
+  showContests?: boolean
+  showAchievements?: boolean
+  showSocialLinks?: boolean
+  showBookmarks?: boolean
+  showCommunityActivity?: boolean
+  showFollowers?: boolean
+  themeMode?: string
+  reducedMotion?: boolean
+  uiDensity?: string
+  defaultEditorLanguage?: string
+  preferredTopics?: Prisma.ProfileCreatepreferredTopicsInput | string[]
+  weeklyProblemTarget?: number
+  practiceMode?: string
   preferredLanguage?: string
   learningLanguage?: string
   timezone?: string
@@ -496,11 +752,31 @@ export type ProfileCreateInput = {
 export type ProfileUncheckedCreateInput = {
   id?: string
   userId: string
+  username?: string | null
   bio?: string | null
   avatarUrl?: string | null
+  college?: string | null
+  location?: string | null
+  headlineRole?: string | null
   githubUrl?: string | null
   linkedinUrl?: string | null
   websiteUrl?: string | null
+  otherLinksJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  isPublic?: boolean
+  showActivity?: boolean
+  showContests?: boolean
+  showAchievements?: boolean
+  showSocialLinks?: boolean
+  showBookmarks?: boolean
+  showCommunityActivity?: boolean
+  showFollowers?: boolean
+  themeMode?: string
+  reducedMotion?: boolean
+  uiDensity?: string
+  defaultEditorLanguage?: string
+  preferredTopics?: Prisma.ProfileCreatepreferredTopicsInput | string[]
+  weeklyProblemTarget?: number
+  practiceMode?: string
   preferredLanguage?: string
   learningLanguage?: string
   timezone?: string
@@ -520,11 +796,31 @@ export type ProfileUncheckedCreateInput = {
 
 export type ProfileUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  college?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headlineRole?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   githubUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   linkedinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  otherLinksJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showActivity?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showContests?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showAchievements?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSocialLinks?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showBookmarks?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showCommunityActivity?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showFollowers?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  themeMode?: Prisma.StringFieldUpdateOperationsInput | string
+  reducedMotion?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  uiDensity?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultEditorLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  preferredTopics?: Prisma.ProfileUpdatepreferredTopicsInput | string[]
+  weeklyProblemTarget?: Prisma.IntFieldUpdateOperationsInput | number
+  practiceMode?: Prisma.StringFieldUpdateOperationsInput | string
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
   learningLanguage?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
@@ -546,11 +842,31 @@ export type ProfileUpdateInput = {
 export type ProfileUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  college?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headlineRole?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   githubUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   linkedinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  otherLinksJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showActivity?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showContests?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showAchievements?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSocialLinks?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showBookmarks?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showCommunityActivity?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showFollowers?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  themeMode?: Prisma.StringFieldUpdateOperationsInput | string
+  reducedMotion?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  uiDensity?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultEditorLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  preferredTopics?: Prisma.ProfileUpdatepreferredTopicsInput | string[]
+  weeklyProblemTarget?: Prisma.IntFieldUpdateOperationsInput | number
+  practiceMode?: Prisma.StringFieldUpdateOperationsInput | string
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
   learningLanguage?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
@@ -571,11 +887,31 @@ export type ProfileUncheckedUpdateInput = {
 export type ProfileCreateManyInput = {
   id?: string
   userId: string
+  username?: string | null
   bio?: string | null
   avatarUrl?: string | null
+  college?: string | null
+  location?: string | null
+  headlineRole?: string | null
   githubUrl?: string | null
   linkedinUrl?: string | null
   websiteUrl?: string | null
+  otherLinksJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  isPublic?: boolean
+  showActivity?: boolean
+  showContests?: boolean
+  showAchievements?: boolean
+  showSocialLinks?: boolean
+  showBookmarks?: boolean
+  showCommunityActivity?: boolean
+  showFollowers?: boolean
+  themeMode?: string
+  reducedMotion?: boolean
+  uiDensity?: string
+  defaultEditorLanguage?: string
+  preferredTopics?: Prisma.ProfileCreatepreferredTopicsInput | string[]
+  weeklyProblemTarget?: number
+  practiceMode?: string
   preferredLanguage?: string
   learningLanguage?: string
   timezone?: string
@@ -595,11 +931,31 @@ export type ProfileCreateManyInput = {
 
 export type ProfileUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  college?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headlineRole?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   githubUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   linkedinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  otherLinksJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showActivity?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showContests?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showAchievements?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSocialLinks?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showBookmarks?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showCommunityActivity?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showFollowers?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  themeMode?: Prisma.StringFieldUpdateOperationsInput | string
+  reducedMotion?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  uiDensity?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultEditorLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  preferredTopics?: Prisma.ProfileUpdatepreferredTopicsInput | string[]
+  weeklyProblemTarget?: Prisma.IntFieldUpdateOperationsInput | number
+  practiceMode?: Prisma.StringFieldUpdateOperationsInput | string
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
   learningLanguage?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
@@ -620,11 +976,31 @@ export type ProfileUpdateManyMutationInput = {
 export type ProfileUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  college?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headlineRole?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   githubUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   linkedinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  otherLinksJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showActivity?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showContests?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showAchievements?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSocialLinks?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showBookmarks?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showCommunityActivity?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showFollowers?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  themeMode?: Prisma.StringFieldUpdateOperationsInput | string
+  reducedMotion?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  uiDensity?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultEditorLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  preferredTopics?: Prisma.ProfileUpdatepreferredTopicsInput | string[]
+  weeklyProblemTarget?: Prisma.IntFieldUpdateOperationsInput | number
+  practiceMode?: Prisma.StringFieldUpdateOperationsInput | string
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
   learningLanguage?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
@@ -658,11 +1034,31 @@ export type StringNullableListFilter<$PrismaModel = never> = {
 export type ProfileCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  username?: Prisma.SortOrder
   bio?: Prisma.SortOrder
   avatarUrl?: Prisma.SortOrder
+  college?: Prisma.SortOrder
+  location?: Prisma.SortOrder
+  headlineRole?: Prisma.SortOrder
   githubUrl?: Prisma.SortOrder
   linkedinUrl?: Prisma.SortOrder
   websiteUrl?: Prisma.SortOrder
+  otherLinksJson?: Prisma.SortOrder
+  isPublic?: Prisma.SortOrder
+  showActivity?: Prisma.SortOrder
+  showContests?: Prisma.SortOrder
+  showAchievements?: Prisma.SortOrder
+  showSocialLinks?: Prisma.SortOrder
+  showBookmarks?: Prisma.SortOrder
+  showCommunityActivity?: Prisma.SortOrder
+  showFollowers?: Prisma.SortOrder
+  themeMode?: Prisma.SortOrder
+  reducedMotion?: Prisma.SortOrder
+  uiDensity?: Prisma.SortOrder
+  defaultEditorLanguage?: Prisma.SortOrder
+  preferredTopics?: Prisma.SortOrder
+  weeklyProblemTarget?: Prisma.SortOrder
+  practiceMode?: Prisma.SortOrder
   preferredLanguage?: Prisma.SortOrder
   learningLanguage?: Prisma.SortOrder
   timezone?: Prisma.SortOrder
@@ -681,6 +1077,7 @@ export type ProfileCountOrderByAggregateInput = {
 }
 
 export type ProfileAvgOrderByAggregateInput = {
+  weeklyProblemTarget?: Prisma.SortOrder
   dailyGoalMinutes?: Prisma.SortOrder
   onboardingStep?: Prisma.SortOrder
 }
@@ -688,11 +1085,29 @@ export type ProfileAvgOrderByAggregateInput = {
 export type ProfileMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  username?: Prisma.SortOrder
   bio?: Prisma.SortOrder
   avatarUrl?: Prisma.SortOrder
+  college?: Prisma.SortOrder
+  location?: Prisma.SortOrder
+  headlineRole?: Prisma.SortOrder
   githubUrl?: Prisma.SortOrder
   linkedinUrl?: Prisma.SortOrder
   websiteUrl?: Prisma.SortOrder
+  isPublic?: Prisma.SortOrder
+  showActivity?: Prisma.SortOrder
+  showContests?: Prisma.SortOrder
+  showAchievements?: Prisma.SortOrder
+  showSocialLinks?: Prisma.SortOrder
+  showBookmarks?: Prisma.SortOrder
+  showCommunityActivity?: Prisma.SortOrder
+  showFollowers?: Prisma.SortOrder
+  themeMode?: Prisma.SortOrder
+  reducedMotion?: Prisma.SortOrder
+  uiDensity?: Prisma.SortOrder
+  defaultEditorLanguage?: Prisma.SortOrder
+  weeklyProblemTarget?: Prisma.SortOrder
+  practiceMode?: Prisma.SortOrder
   preferredLanguage?: Prisma.SortOrder
   learningLanguage?: Prisma.SortOrder
   timezone?: Prisma.SortOrder
@@ -712,11 +1127,29 @@ export type ProfileMaxOrderByAggregateInput = {
 export type ProfileMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  username?: Prisma.SortOrder
   bio?: Prisma.SortOrder
   avatarUrl?: Prisma.SortOrder
+  college?: Prisma.SortOrder
+  location?: Prisma.SortOrder
+  headlineRole?: Prisma.SortOrder
   githubUrl?: Prisma.SortOrder
   linkedinUrl?: Prisma.SortOrder
   websiteUrl?: Prisma.SortOrder
+  isPublic?: Prisma.SortOrder
+  showActivity?: Prisma.SortOrder
+  showContests?: Prisma.SortOrder
+  showAchievements?: Prisma.SortOrder
+  showSocialLinks?: Prisma.SortOrder
+  showBookmarks?: Prisma.SortOrder
+  showCommunityActivity?: Prisma.SortOrder
+  showFollowers?: Prisma.SortOrder
+  themeMode?: Prisma.SortOrder
+  reducedMotion?: Prisma.SortOrder
+  uiDensity?: Prisma.SortOrder
+  defaultEditorLanguage?: Prisma.SortOrder
+  weeklyProblemTarget?: Prisma.SortOrder
+  practiceMode?: Prisma.SortOrder
   preferredLanguage?: Prisma.SortOrder
   learningLanguage?: Prisma.SortOrder
   timezone?: Prisma.SortOrder
@@ -734,6 +1167,7 @@ export type ProfileMinOrderByAggregateInput = {
 }
 
 export type ProfileSumOrderByAggregateInput = {
+  weeklyProblemTarget?: Prisma.SortOrder
   dailyGoalMinutes?: Prisma.SortOrder
   onboardingStep?: Prisma.SortOrder
 }
@@ -770,12 +1204,25 @@ export type ProfileUncheckedUpdateOneWithoutUserNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ProfileUpdateToOneWithWhereWithoutUserInput, Prisma.ProfileUpdateWithoutUserInput>, Prisma.ProfileUncheckedUpdateWithoutUserInput>
 }
 
+export type ProfileCreatepreferredTopicsInput = {
+  set: string[]
+}
+
 export type ProfileCreateprogrammingLanguagesInput = {
   set: string[]
 }
 
 export type NullableStringFieldUpdateOperationsInput = {
   set?: string | null
+}
+
+export type BoolFieldUpdateOperationsInput = {
+  set?: boolean
+}
+
+export type ProfileUpdatepreferredTopicsInput = {
+  set?: string[]
+  push?: string | string[]
 }
 
 export type IntFieldUpdateOperationsInput = {
@@ -791,17 +1238,33 @@ export type ProfileUpdateprogrammingLanguagesInput = {
   push?: string | string[]
 }
 
-export type BoolFieldUpdateOperationsInput = {
-  set?: boolean
-}
-
 export type ProfileCreateWithoutUserInput = {
   id?: string
+  username?: string | null
   bio?: string | null
   avatarUrl?: string | null
+  college?: string | null
+  location?: string | null
+  headlineRole?: string | null
   githubUrl?: string | null
   linkedinUrl?: string | null
   websiteUrl?: string | null
+  otherLinksJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  isPublic?: boolean
+  showActivity?: boolean
+  showContests?: boolean
+  showAchievements?: boolean
+  showSocialLinks?: boolean
+  showBookmarks?: boolean
+  showCommunityActivity?: boolean
+  showFollowers?: boolean
+  themeMode?: string
+  reducedMotion?: boolean
+  uiDensity?: string
+  defaultEditorLanguage?: string
+  preferredTopics?: Prisma.ProfileCreatepreferredTopicsInput | string[]
+  weeklyProblemTarget?: number
+  practiceMode?: string
   preferredLanguage?: string
   learningLanguage?: string
   timezone?: string
@@ -821,11 +1284,31 @@ export type ProfileCreateWithoutUserInput = {
 
 export type ProfileUncheckedCreateWithoutUserInput = {
   id?: string
+  username?: string | null
   bio?: string | null
   avatarUrl?: string | null
+  college?: string | null
+  location?: string | null
+  headlineRole?: string | null
   githubUrl?: string | null
   linkedinUrl?: string | null
   websiteUrl?: string | null
+  otherLinksJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  isPublic?: boolean
+  showActivity?: boolean
+  showContests?: boolean
+  showAchievements?: boolean
+  showSocialLinks?: boolean
+  showBookmarks?: boolean
+  showCommunityActivity?: boolean
+  showFollowers?: boolean
+  themeMode?: string
+  reducedMotion?: boolean
+  uiDensity?: string
+  defaultEditorLanguage?: string
+  preferredTopics?: Prisma.ProfileCreatepreferredTopicsInput | string[]
+  weeklyProblemTarget?: number
+  practiceMode?: string
   preferredLanguage?: string
   learningLanguage?: string
   timezone?: string
@@ -861,11 +1344,31 @@ export type ProfileUpdateToOneWithWhereWithoutUserInput = {
 
 export type ProfileUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  college?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headlineRole?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   githubUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   linkedinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  otherLinksJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showActivity?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showContests?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showAchievements?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSocialLinks?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showBookmarks?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showCommunityActivity?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showFollowers?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  themeMode?: Prisma.StringFieldUpdateOperationsInput | string
+  reducedMotion?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  uiDensity?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultEditorLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  preferredTopics?: Prisma.ProfileUpdatepreferredTopicsInput | string[]
+  weeklyProblemTarget?: Prisma.IntFieldUpdateOperationsInput | number
+  practiceMode?: Prisma.StringFieldUpdateOperationsInput | string
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
   learningLanguage?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
@@ -885,11 +1388,31 @@ export type ProfileUpdateWithoutUserInput = {
 
 export type ProfileUncheckedUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  college?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headlineRole?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   githubUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   linkedinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  otherLinksJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showActivity?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showContests?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showAchievements?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showSocialLinks?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showBookmarks?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showCommunityActivity?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showFollowers?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  themeMode?: Prisma.StringFieldUpdateOperationsInput | string
+  reducedMotion?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  uiDensity?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultEditorLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  preferredTopics?: Prisma.ProfileUpdatepreferredTopicsInput | string[]
+  weeklyProblemTarget?: Prisma.IntFieldUpdateOperationsInput | number
+  practiceMode?: Prisma.StringFieldUpdateOperationsInput | string
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
   learningLanguage?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
@@ -912,11 +1435,31 @@ export type ProfileUncheckedUpdateWithoutUserInput = {
 export type ProfileSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   userId?: boolean
+  username?: boolean
   bio?: boolean
   avatarUrl?: boolean
+  college?: boolean
+  location?: boolean
+  headlineRole?: boolean
   githubUrl?: boolean
   linkedinUrl?: boolean
   websiteUrl?: boolean
+  otherLinksJson?: boolean
+  isPublic?: boolean
+  showActivity?: boolean
+  showContests?: boolean
+  showAchievements?: boolean
+  showSocialLinks?: boolean
+  showBookmarks?: boolean
+  showCommunityActivity?: boolean
+  showFollowers?: boolean
+  themeMode?: boolean
+  reducedMotion?: boolean
+  uiDensity?: boolean
+  defaultEditorLanguage?: boolean
+  preferredTopics?: boolean
+  weeklyProblemTarget?: boolean
+  practiceMode?: boolean
   preferredLanguage?: boolean
   learningLanguage?: boolean
   timezone?: boolean
@@ -938,11 +1481,31 @@ export type ProfileSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
 export type ProfileSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   userId?: boolean
+  username?: boolean
   bio?: boolean
   avatarUrl?: boolean
+  college?: boolean
+  location?: boolean
+  headlineRole?: boolean
   githubUrl?: boolean
   linkedinUrl?: boolean
   websiteUrl?: boolean
+  otherLinksJson?: boolean
+  isPublic?: boolean
+  showActivity?: boolean
+  showContests?: boolean
+  showAchievements?: boolean
+  showSocialLinks?: boolean
+  showBookmarks?: boolean
+  showCommunityActivity?: boolean
+  showFollowers?: boolean
+  themeMode?: boolean
+  reducedMotion?: boolean
+  uiDensity?: boolean
+  defaultEditorLanguage?: boolean
+  preferredTopics?: boolean
+  weeklyProblemTarget?: boolean
+  practiceMode?: boolean
   preferredLanguage?: boolean
   learningLanguage?: boolean
   timezone?: boolean
@@ -964,11 +1527,31 @@ export type ProfileSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
 export type ProfileSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   userId?: boolean
+  username?: boolean
   bio?: boolean
   avatarUrl?: boolean
+  college?: boolean
+  location?: boolean
+  headlineRole?: boolean
   githubUrl?: boolean
   linkedinUrl?: boolean
   websiteUrl?: boolean
+  otherLinksJson?: boolean
+  isPublic?: boolean
+  showActivity?: boolean
+  showContests?: boolean
+  showAchievements?: boolean
+  showSocialLinks?: boolean
+  showBookmarks?: boolean
+  showCommunityActivity?: boolean
+  showFollowers?: boolean
+  themeMode?: boolean
+  reducedMotion?: boolean
+  uiDensity?: boolean
+  defaultEditorLanguage?: boolean
+  preferredTopics?: boolean
+  weeklyProblemTarget?: boolean
+  practiceMode?: boolean
   preferredLanguage?: boolean
   learningLanguage?: boolean
   timezone?: boolean
@@ -990,11 +1573,31 @@ export type ProfileSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
 export type ProfileSelectScalar = {
   id?: boolean
   userId?: boolean
+  username?: boolean
   bio?: boolean
   avatarUrl?: boolean
+  college?: boolean
+  location?: boolean
+  headlineRole?: boolean
   githubUrl?: boolean
   linkedinUrl?: boolean
   websiteUrl?: boolean
+  otherLinksJson?: boolean
+  isPublic?: boolean
+  showActivity?: boolean
+  showContests?: boolean
+  showAchievements?: boolean
+  showSocialLinks?: boolean
+  showBookmarks?: boolean
+  showCommunityActivity?: boolean
+  showFollowers?: boolean
+  themeMode?: boolean
+  reducedMotion?: boolean
+  uiDensity?: boolean
+  defaultEditorLanguage?: boolean
+  preferredTopics?: boolean
+  weeklyProblemTarget?: boolean
+  practiceMode?: boolean
   preferredLanguage?: boolean
   learningLanguage?: boolean
   timezone?: boolean
@@ -1012,7 +1615,7 @@ export type ProfileSelectScalar = {
   updatedAt?: boolean
 }
 
-export type ProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "bio" | "avatarUrl" | "githubUrl" | "linkedinUrl" | "websiteUrl" | "preferredLanguage" | "learningLanguage" | "timezone" | "dailyGoalMinutes" | "goal" | "target" | "experienceLevel" | "programmingLanguages" | "preferredTrack" | "learningStyle" | "preferredDifficulty" | "onboardingStep" | "onboardingComplete" | "createdAt" | "updatedAt", ExtArgs["result"]["profile"]>
+export type ProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "username" | "bio" | "avatarUrl" | "college" | "location" | "headlineRole" | "githubUrl" | "linkedinUrl" | "websiteUrl" | "otherLinksJson" | "isPublic" | "showActivity" | "showContests" | "showAchievements" | "showSocialLinks" | "showBookmarks" | "showCommunityActivity" | "showFollowers" | "themeMode" | "reducedMotion" | "uiDensity" | "defaultEditorLanguage" | "preferredTopics" | "weeklyProblemTarget" | "practiceMode" | "preferredLanguage" | "learningLanguage" | "timezone" | "dailyGoalMinutes" | "goal" | "target" | "experienceLevel" | "programmingLanguages" | "preferredTrack" | "learningStyle" | "preferredDifficulty" | "onboardingStep" | "onboardingComplete" | "createdAt" | "updatedAt", ExtArgs["result"]["profile"]>
 export type ProfileInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
@@ -1031,11 +1634,31 @@ export type $ProfilePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     userId: string
+    username: string | null
     bio: string | null
     avatarUrl: string | null
+    college: string | null
+    location: string | null
+    headlineRole: string | null
     githubUrl: string | null
     linkedinUrl: string | null
     websiteUrl: string | null
+    otherLinksJson: runtime.JsonValue | null
+    isPublic: boolean
+    showActivity: boolean
+    showContests: boolean
+    showAchievements: boolean
+    showSocialLinks: boolean
+    showBookmarks: boolean
+    showCommunityActivity: boolean
+    showFollowers: boolean
+    themeMode: string
+    reducedMotion: boolean
+    uiDensity: string
+    defaultEditorLanguage: string
+    preferredTopics: string[]
+    weeklyProblemTarget: number
+    practiceMode: string
     preferredLanguage: string
     learningLanguage: string
     timezone: string
@@ -1477,11 +2100,31 @@ export interface Prisma__ProfileClient<T, Null = never, ExtArgs extends runtime.
 export interface ProfileFieldRefs {
   readonly id: Prisma.FieldRef<"Profile", 'String'>
   readonly userId: Prisma.FieldRef<"Profile", 'String'>
+  readonly username: Prisma.FieldRef<"Profile", 'String'>
   readonly bio: Prisma.FieldRef<"Profile", 'String'>
   readonly avatarUrl: Prisma.FieldRef<"Profile", 'String'>
+  readonly college: Prisma.FieldRef<"Profile", 'String'>
+  readonly location: Prisma.FieldRef<"Profile", 'String'>
+  readonly headlineRole: Prisma.FieldRef<"Profile", 'String'>
   readonly githubUrl: Prisma.FieldRef<"Profile", 'String'>
   readonly linkedinUrl: Prisma.FieldRef<"Profile", 'String'>
   readonly websiteUrl: Prisma.FieldRef<"Profile", 'String'>
+  readonly otherLinksJson: Prisma.FieldRef<"Profile", 'Json'>
+  readonly isPublic: Prisma.FieldRef<"Profile", 'Boolean'>
+  readonly showActivity: Prisma.FieldRef<"Profile", 'Boolean'>
+  readonly showContests: Prisma.FieldRef<"Profile", 'Boolean'>
+  readonly showAchievements: Prisma.FieldRef<"Profile", 'Boolean'>
+  readonly showSocialLinks: Prisma.FieldRef<"Profile", 'Boolean'>
+  readonly showBookmarks: Prisma.FieldRef<"Profile", 'Boolean'>
+  readonly showCommunityActivity: Prisma.FieldRef<"Profile", 'Boolean'>
+  readonly showFollowers: Prisma.FieldRef<"Profile", 'Boolean'>
+  readonly themeMode: Prisma.FieldRef<"Profile", 'String'>
+  readonly reducedMotion: Prisma.FieldRef<"Profile", 'Boolean'>
+  readonly uiDensity: Prisma.FieldRef<"Profile", 'String'>
+  readonly defaultEditorLanguage: Prisma.FieldRef<"Profile", 'String'>
+  readonly preferredTopics: Prisma.FieldRef<"Profile", 'String[]'>
+  readonly weeklyProblemTarget: Prisma.FieldRef<"Profile", 'Int'>
+  readonly practiceMode: Prisma.FieldRef<"Profile", 'String'>
   readonly preferredLanguage: Prisma.FieldRef<"Profile", 'String'>
   readonly learningLanguage: Prisma.FieldRef<"Profile", 'String'>
   readonly timezone: Prisma.FieldRef<"Profile", 'String'>

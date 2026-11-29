@@ -46,22 +46,23 @@
   --control-radius: 12px;
 
   --focus-ring: rgba(53, 104, 212, 0.5);
+  --bg-glow: rgba(255, 255, 255, 0.8);
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --background: #0e1219;
-  --foreground: #f0f3f8;
+  --background: #131924;
+  --foreground: #f2f5fa;
 
-  --surface: rgba(24, 30, 40, 0.9);
-  --surface-solid: #181e28;
-  --surface-muted: #222a37;
+  --surface: rgba(25, 32, 44, 0.96);
+  --surface-solid: #1b2230;
+  --surface-muted: #242d3e;
 
-  --border: #303a49;
-  --border-strong: #465366;
+  --border: #364154;
+  --border-strong: #4d5b72;
 
-  --muted: #a1adbd;
+  --muted: #aeb9c9;
   --accent: #8baaff;
   --accent-foreground: #101828;
   --accent-soft: #243452;
@@ -71,6 +72,7 @@
   --danger: #ff8b91;
 
   --focus-ring: rgba(139, 170, 255, 0.55);
+  --bg-glow: rgba(255, 255, 255, 0.34);
 }
 
 * {
@@ -89,7 +91,7 @@ body {
   background:
     radial-gradient(
       ellipse at 15% 0%,
-      rgba(255, 255, 255, 0.8),
+      var(--bg-glow),
       transparent 48%
     ),
     var(--background);

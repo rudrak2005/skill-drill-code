@@ -35,7 +35,7 @@ export default function HomePage() {
             Build the arena before building the battle.
           </h1>
           <p className="mt-7 max-w-2xl text-base leading-7 text-[var(--muted)] sm:text-lg">
-            AlgoArenaAi starts with a production-oriented monorepo, a real web
+            SkillDrillCode starts with a production-oriented monorepo, a real web
             shell, a versioned API boundary, and a worker boundary that can grow
             without forcing premature microservices.
           </p>

@@ -285,6 +285,14 @@ export type ProblemWhereInput = {
   reviewedVersion?: Prisma.XOR<Prisma.ProblemVersionNullableScalarRelationFilter, Prisma.ProblemVersionWhereInput> | null
   reviewHistory?: Prisma.ProblemReviewEventListRelationFilter
   versions?: Prisma.ProblemVersionListRelationFilter
+  submissions?: Prisma.ProblemSubmissionListRelationFilter
+  xpEvents?: Prisma.XpEventListRelationFilter
+  ratingEvents?: Prisma.RatingEventListRelationFilter
+  executionJobs?: Prisma.ExecutionJobListRelationFilter
+  dailyChallenges?: Prisma.DailyChallengeListRelationFilter
+  solveSessions?: Prisma.ProblemSolveSessionListRelationFilter
+  contestProblems?: Prisma.ContestProblemListRelationFilter
+  recommendations?: Prisma.UserProblemRecommendationListRelationFilter
 }
 
 export type ProblemOrderByWithRelationInput = {
@@ -312,6 +320,14 @@ export type ProblemOrderByWithRelationInput = {
   reviewedVersion?: Prisma.ProblemVersionOrderByWithRelationInput
   reviewHistory?: Prisma.ProblemReviewEventOrderByRelationAggregateInput
   versions?: Prisma.ProblemVersionOrderByRelationAggregateInput
+  submissions?: Prisma.ProblemSubmissionOrderByRelationAggregateInput
+  xpEvents?: Prisma.XpEventOrderByRelationAggregateInput
+  ratingEvents?: Prisma.RatingEventOrderByRelationAggregateInput
+  executionJobs?: Prisma.ExecutionJobOrderByRelationAggregateInput
+  dailyChallenges?: Prisma.DailyChallengeOrderByRelationAggregateInput
+  solveSessions?: Prisma.ProblemSolveSessionOrderByRelationAggregateInput
+  contestProblems?: Prisma.ContestProblemOrderByRelationAggregateInput
+  recommendations?: Prisma.UserProblemRecommendationOrderByRelationAggregateInput
 }
 
 export type ProblemWhereUniqueInput = Prisma.AtLeast<{
@@ -342,6 +358,14 @@ export type ProblemWhereUniqueInput = Prisma.AtLeast<{
   reviewedVersion?: Prisma.XOR<Prisma.ProblemVersionNullableScalarRelationFilter, Prisma.ProblemVersionWhereInput> | null
   reviewHistory?: Prisma.ProblemReviewEventListRelationFilter
   versions?: Prisma.ProblemVersionListRelationFilter
+  submissions?: Prisma.ProblemSubmissionListRelationFilter
+  xpEvents?: Prisma.XpEventListRelationFilter
+  ratingEvents?: Prisma.RatingEventListRelationFilter
+  executionJobs?: Prisma.ExecutionJobListRelationFilter
+  dailyChallenges?: Prisma.DailyChallengeListRelationFilter
+  solveSessions?: Prisma.ProblemSolveSessionListRelationFilter
+  contestProblems?: Prisma.ContestProblemListRelationFilter
+  recommendations?: Prisma.UserProblemRecommendationListRelationFilter
 }, "id" | "slug" | "publishedVersionId" | "reviewedVersionId">
 
 export type ProblemOrderByWithAggregationInput = {
@@ -410,6 +434,14 @@ export type ProblemCreateInput = {
   reviewedVersion?: Prisma.ProblemVersionCreateNestedOneWithoutReviewedForInput
   reviewHistory?: Prisma.ProblemReviewEventCreateNestedManyWithoutProblemInput
   versions?: Prisma.ProblemVersionCreateNestedManyWithoutProblemInput
+  submissions?: Prisma.ProblemSubmissionCreateNestedManyWithoutProblemInput
+  xpEvents?: Prisma.XpEventCreateNestedManyWithoutProblemInput
+  ratingEvents?: Prisma.RatingEventCreateNestedManyWithoutProblemInput
+  executionJobs?: Prisma.ExecutionJobCreateNestedManyWithoutProblemInput
+  dailyChallenges?: Prisma.DailyChallengeCreateNestedManyWithoutProblemInput
+  solveSessions?: Prisma.ProblemSolveSessionCreateNestedManyWithoutProblemInput
+  contestProblems?: Prisma.ContestProblemCreateNestedManyWithoutProblemInput
+  recommendations?: Prisma.UserProblemRecommendationCreateNestedManyWithoutProblemInput
 }
 
 export type ProblemUncheckedCreateInput = {
@@ -432,6 +464,14 @@ export type ProblemUncheckedCreateInput = {
   reviewedVersionId?: string | null
   reviewHistory?: Prisma.ProblemReviewEventUncheckedCreateNestedManyWithoutProblemInput
   versions?: Prisma.ProblemVersionUncheckedCreateNestedManyWithoutProblemInput
+  submissions?: Prisma.ProblemSubmissionUncheckedCreateNestedManyWithoutProblemInput
+  xpEvents?: Prisma.XpEventUncheckedCreateNestedManyWithoutProblemInput
+  ratingEvents?: Prisma.RatingEventUncheckedCreateNestedManyWithoutProblemInput
+  executionJobs?: Prisma.ExecutionJobUncheckedCreateNestedManyWithoutProblemInput
+  dailyChallenges?: Prisma.DailyChallengeUncheckedCreateNestedManyWithoutProblemInput
+  solveSessions?: Prisma.ProblemSolveSessionUncheckedCreateNestedManyWithoutProblemInput
+  contestProblems?: Prisma.ContestProblemUncheckedCreateNestedManyWithoutProblemInput
+  recommendations?: Prisma.UserProblemRecommendationUncheckedCreateNestedManyWithoutProblemInput
 }
 
 export type ProblemUpdateInput = {
@@ -454,6 +494,14 @@ export type ProblemUpdateInput = {
   reviewedVersion?: Prisma.ProblemVersionUpdateOneWithoutReviewedForNestedInput
   reviewHistory?: Prisma.ProblemReviewEventUpdateManyWithoutProblemNestedInput
   versions?: Prisma.ProblemVersionUpdateManyWithoutProblemNestedInput
+  submissions?: Prisma.ProblemSubmissionUpdateManyWithoutProblemNestedInput
+  xpEvents?: Prisma.XpEventUpdateManyWithoutProblemNestedInput
+  ratingEvents?: Prisma.RatingEventUpdateManyWithoutProblemNestedInput
+  executionJobs?: Prisma.ExecutionJobUpdateManyWithoutProblemNestedInput
+  dailyChallenges?: Prisma.DailyChallengeUpdateManyWithoutProblemNestedInput
+  solveSessions?: Prisma.ProblemSolveSessionUpdateManyWithoutProblemNestedInput
+  contestProblems?: Prisma.ContestProblemUpdateManyWithoutProblemNestedInput
+  recommendations?: Prisma.UserProblemRecommendationUpdateManyWithoutProblemNestedInput
 }
 
 export type ProblemUncheckedUpdateInput = {
@@ -476,6 +524,14 @@ export type ProblemUncheckedUpdateInput = {
   reviewedVersionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewHistory?: Prisma.ProblemReviewEventUncheckedUpdateManyWithoutProblemNestedInput
   versions?: Prisma.ProblemVersionUncheckedUpdateManyWithoutProblemNestedInput
+  submissions?: Prisma.ProblemSubmissionUncheckedUpdateManyWithoutProblemNestedInput
+  xpEvents?: Prisma.XpEventUncheckedUpdateManyWithoutProblemNestedInput
+  ratingEvents?: Prisma.RatingEventUncheckedUpdateManyWithoutProblemNestedInput
+  executionJobs?: Prisma.ExecutionJobUncheckedUpdateManyWithoutProblemNestedInput
+  dailyChallenges?: Prisma.DailyChallengeUncheckedUpdateManyWithoutProblemNestedInput
+  solveSessions?: Prisma.ProblemSolveSessionUncheckedUpdateManyWithoutProblemNestedInput
+  contestProblems?: Prisma.ContestProblemUncheckedUpdateManyWithoutProblemNestedInput
+  recommendations?: Prisma.UserProblemRecommendationUncheckedUpdateManyWithoutProblemNestedInput
 }
 
 export type ProblemCreateManyInput = {
@@ -843,6 +899,118 @@ export type ProblemUpdateOneRequiredWithoutReviewHistoryNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ProblemUpdateToOneWithWhereWithoutReviewHistoryInput, Prisma.ProblemUpdateWithoutReviewHistoryInput>, Prisma.ProblemUncheckedUpdateWithoutReviewHistoryInput>
 }
 
+export type ProblemCreateNestedOneWithoutXpEventsInput = {
+  create?: Prisma.XOR<Prisma.ProblemCreateWithoutXpEventsInput, Prisma.ProblemUncheckedCreateWithoutXpEventsInput>
+  connectOrCreate?: Prisma.ProblemCreateOrConnectWithoutXpEventsInput
+  connect?: Prisma.ProblemWhereUniqueInput
+}
+
+export type ProblemUpdateOneRequiredWithoutXpEventsNestedInput = {
+  create?: Prisma.XOR<Prisma.ProblemCreateWithoutXpEventsInput, Prisma.ProblemUncheckedCreateWithoutXpEventsInput>
+  connectOrCreate?: Prisma.ProblemCreateOrConnectWithoutXpEventsInput
+  upsert?: Prisma.ProblemUpsertWithoutXpEventsInput
+  connect?: Prisma.ProblemWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProblemUpdateToOneWithWhereWithoutXpEventsInput, Prisma.ProblemUpdateWithoutXpEventsInput>, Prisma.ProblemUncheckedUpdateWithoutXpEventsInput>
+}
+
+export type ProblemCreateNestedOneWithoutRatingEventsInput = {
+  create?: Prisma.XOR<Prisma.ProblemCreateWithoutRatingEventsInput, Prisma.ProblemUncheckedCreateWithoutRatingEventsInput>
+  connectOrCreate?: Prisma.ProblemCreateOrConnectWithoutRatingEventsInput
+  connect?: Prisma.ProblemWhereUniqueInput
+}
+
+export type ProblemUpdateOneRequiredWithoutRatingEventsNestedInput = {
+  create?: Prisma.XOR<Prisma.ProblemCreateWithoutRatingEventsInput, Prisma.ProblemUncheckedCreateWithoutRatingEventsInput>
+  connectOrCreate?: Prisma.ProblemCreateOrConnectWithoutRatingEventsInput
+  upsert?: Prisma.ProblemUpsertWithoutRatingEventsInput
+  connect?: Prisma.ProblemWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProblemUpdateToOneWithWhereWithoutRatingEventsInput, Prisma.ProblemUpdateWithoutRatingEventsInput>, Prisma.ProblemUncheckedUpdateWithoutRatingEventsInput>
+}
+
+export type ProblemCreateNestedOneWithoutSubmissionsInput = {
+  create?: Prisma.XOR<Prisma.ProblemCreateWithoutSubmissionsInput, Prisma.ProblemUncheckedCreateWithoutSubmissionsInput>
+  connectOrCreate?: Prisma.ProblemCreateOrConnectWithoutSubmissionsInput
+  connect?: Prisma.ProblemWhereUniqueInput
+}
+
+export type ProblemUpdateOneRequiredWithoutSubmissionsNestedInput = {
+  create?: Prisma.XOR<Prisma.ProblemCreateWithoutSubmissionsInput, Prisma.ProblemUncheckedCreateWithoutSubmissionsInput>
+  connectOrCreate?: Prisma.ProblemCreateOrConnectWithoutSubmissionsInput
+  upsert?: Prisma.ProblemUpsertWithoutSubmissionsInput
+  connect?: Prisma.ProblemWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProblemUpdateToOneWithWhereWithoutSubmissionsInput, Prisma.ProblemUpdateWithoutSubmissionsInput>, Prisma.ProblemUncheckedUpdateWithoutSubmissionsInput>
+}
+
+export type ProblemCreateNestedOneWithoutExecutionJobsInput = {
+  create?: Prisma.XOR<Prisma.ProblemCreateWithoutExecutionJobsInput, Prisma.ProblemUncheckedCreateWithoutExecutionJobsInput>
+  connectOrCreate?: Prisma.ProblemCreateOrConnectWithoutExecutionJobsInput
+  connect?: Prisma.ProblemWhereUniqueInput
+}
+
+export type ProblemUpdateOneRequiredWithoutExecutionJobsNestedInput = {
+  create?: Prisma.XOR<Prisma.ProblemCreateWithoutExecutionJobsInput, Prisma.ProblemUncheckedCreateWithoutExecutionJobsInput>
+  connectOrCreate?: Prisma.ProblemCreateOrConnectWithoutExecutionJobsInput
+  upsert?: Prisma.ProblemUpsertWithoutExecutionJobsInput
+  connect?: Prisma.ProblemWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProblemUpdateToOneWithWhereWithoutExecutionJobsInput, Prisma.ProblemUpdateWithoutExecutionJobsInput>, Prisma.ProblemUncheckedUpdateWithoutExecutionJobsInput>
+}
+
+export type ProblemCreateNestedOneWithoutDailyChallengesInput = {
+  create?: Prisma.XOR<Prisma.ProblemCreateWithoutDailyChallengesInput, Prisma.ProblemUncheckedCreateWithoutDailyChallengesInput>
+  connectOrCreate?: Prisma.ProblemCreateOrConnectWithoutDailyChallengesInput
+  connect?: Prisma.ProblemWhereUniqueInput
+}
+
+export type ProblemUpdateOneRequiredWithoutDailyChallengesNestedInput = {
+  create?: Prisma.XOR<Prisma.ProblemCreateWithoutDailyChallengesInput, Prisma.ProblemUncheckedCreateWithoutDailyChallengesInput>
+  connectOrCreate?: Prisma.ProblemCreateOrConnectWithoutDailyChallengesInput
+  upsert?: Prisma.ProblemUpsertWithoutDailyChallengesInput
+  connect?: Prisma.ProblemWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProblemUpdateToOneWithWhereWithoutDailyChallengesInput, Prisma.ProblemUpdateWithoutDailyChallengesInput>, Prisma.ProblemUncheckedUpdateWithoutDailyChallengesInput>
+}
+
+export type ProblemCreateNestedOneWithoutSolveSessionsInput = {
+  create?: Prisma.XOR<Prisma.ProblemCreateWithoutSolveSessionsInput, Prisma.ProblemUncheckedCreateWithoutSolveSessionsInput>
+  connectOrCreate?: Prisma.ProblemCreateOrConnectWithoutSolveSessionsInput
+  connect?: Prisma.ProblemWhereUniqueInput
+}
+
+export type ProblemUpdateOneRequiredWithoutSolveSessionsNestedInput = {
+  create?: Prisma.XOR<Prisma.ProblemCreateWithoutSolveSessionsInput, Prisma.ProblemUncheckedCreateWithoutSolveSessionsInput>
+  connectOrCreate?: Prisma.ProblemCreateOrConnectWithoutSolveSessionsInput
+  upsert?: Prisma.ProblemUpsertWithoutSolveSessionsInput
+  connect?: Prisma.ProblemWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProblemUpdateToOneWithWhereWithoutSolveSessionsInput, Prisma.ProblemUpdateWithoutSolveSessionsInput>, Prisma.ProblemUncheckedUpdateWithoutSolveSessionsInput>
+}
+
+export type ProblemCreateNestedOneWithoutContestProblemsInput = {
+  create?: Prisma.XOR<Prisma.ProblemCreateWithoutContestProblemsInput, Prisma.ProblemUncheckedCreateWithoutContestProblemsInput>
+  connectOrCreate?: Prisma.ProblemCreateOrConnectWithoutContestProblemsInput
+  connect?: Prisma.ProblemWhereUniqueInput
+}
+
+export type ProblemUpdateOneRequiredWithoutContestProblemsNestedInput = {
+  create?: Prisma.XOR<Prisma.ProblemCreateWithoutContestProblemsInput, Prisma.ProblemUncheckedCreateWithoutContestProblemsInput>
+  connectOrCreate?: Prisma.ProblemCreateOrConnectWithoutContestProblemsInput
+  upsert?: Prisma.ProblemUpsertWithoutContestProblemsInput
+  connect?: Prisma.ProblemWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProblemUpdateToOneWithWhereWithoutContestProblemsInput, Prisma.ProblemUpdateWithoutContestProblemsInput>, Prisma.ProblemUncheckedUpdateWithoutContestProblemsInput>
+}
+
+export type ProblemCreateNestedOneWithoutRecommendationsInput = {
+  create?: Prisma.XOR<Prisma.ProblemCreateWithoutRecommendationsInput, Prisma.ProblemUncheckedCreateWithoutRecommendationsInput>
+  connectOrCreate?: Prisma.ProblemCreateOrConnectWithoutRecommendationsInput
+  connect?: Prisma.ProblemWhereUniqueInput
+}
+
+export type ProblemUpdateOneRequiredWithoutRecommendationsNestedInput = {
+  create?: Prisma.XOR<Prisma.ProblemCreateWithoutRecommendationsInput, Prisma.ProblemUncheckedCreateWithoutRecommendationsInput>
+  connectOrCreate?: Prisma.ProblemCreateOrConnectWithoutRecommendationsInput
+  upsert?: Prisma.ProblemUpsertWithoutRecommendationsInput
+  connect?: Prisma.ProblemWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProblemUpdateToOneWithWhereWithoutRecommendationsInput, Prisma.ProblemUpdateWithoutRecommendationsInput>, Prisma.ProblemUncheckedUpdateWithoutRecommendationsInput>
+}
+
 export type ProblemCreateWithoutAuthorInput = {
   id?: string
   slug: string
@@ -862,6 +1030,14 @@ export type ProblemCreateWithoutAuthorInput = {
   reviewedVersion?: Prisma.ProblemVersionCreateNestedOneWithoutReviewedForInput
   reviewHistory?: Prisma.ProblemReviewEventCreateNestedManyWithoutProblemInput
   versions?: Prisma.ProblemVersionCreateNestedManyWithoutProblemInput
+  submissions?: Prisma.ProblemSubmissionCreateNestedManyWithoutProblemInput
+  xpEvents?: Prisma.XpEventCreateNestedManyWithoutProblemInput
+  ratingEvents?: Prisma.RatingEventCreateNestedManyWithoutProblemInput
+  executionJobs?: Prisma.ExecutionJobCreateNestedManyWithoutProblemInput
+  dailyChallenges?: Prisma.DailyChallengeCreateNestedManyWithoutProblemInput
+  solveSessions?: Prisma.ProblemSolveSessionCreateNestedManyWithoutProblemInput
+  contestProblems?: Prisma.ContestProblemCreateNestedManyWithoutProblemInput
+  recommendations?: Prisma.UserProblemRecommendationCreateNestedManyWithoutProblemInput
 }
 
 export type ProblemUncheckedCreateWithoutAuthorInput = {
@@ -883,6 +1059,14 @@ export type ProblemUncheckedCreateWithoutAuthorInput = {
   reviewedVersionId?: string | null
   reviewHistory?: Prisma.ProblemReviewEventUncheckedCreateNestedManyWithoutProblemInput
   versions?: Prisma.ProblemVersionUncheckedCreateNestedManyWithoutProblemInput
+  submissions?: Prisma.ProblemSubmissionUncheckedCreateNestedManyWithoutProblemInput
+  xpEvents?: Prisma.XpEventUncheckedCreateNestedManyWithoutProblemInput
+  ratingEvents?: Prisma.RatingEventUncheckedCreateNestedManyWithoutProblemInput
+  executionJobs?: Prisma.ExecutionJobUncheckedCreateNestedManyWithoutProblemInput
+  dailyChallenges?: Prisma.DailyChallengeUncheckedCreateNestedManyWithoutProblemInput
+  solveSessions?: Prisma.ProblemSolveSessionUncheckedCreateNestedManyWithoutProblemInput
+  contestProblems?: Prisma.ContestProblemUncheckedCreateNestedManyWithoutProblemInput
+  recommendations?: Prisma.UserProblemRecommendationUncheckedCreateNestedManyWithoutProblemInput
 }
 
 export type ProblemCreateOrConnectWithoutAuthorInput = {
@@ -914,6 +1098,14 @@ export type ProblemCreateWithoutReviewerInput = {
   reviewedVersion?: Prisma.ProblemVersionCreateNestedOneWithoutReviewedForInput
   reviewHistory?: Prisma.ProblemReviewEventCreateNestedManyWithoutProblemInput
   versions?: Prisma.ProblemVersionCreateNestedManyWithoutProblemInput
+  submissions?: Prisma.ProblemSubmissionCreateNestedManyWithoutProblemInput
+  xpEvents?: Prisma.XpEventCreateNestedManyWithoutProblemInput
+  ratingEvents?: Prisma.RatingEventCreateNestedManyWithoutProblemInput
+  executionJobs?: Prisma.ExecutionJobCreateNestedManyWithoutProblemInput
+  dailyChallenges?: Prisma.DailyChallengeCreateNestedManyWithoutProblemInput
+  solveSessions?: Prisma.ProblemSolveSessionCreateNestedManyWithoutProblemInput
+  contestProblems?: Prisma.ContestProblemCreateNestedManyWithoutProblemInput
+  recommendations?: Prisma.UserProblemRecommendationCreateNestedManyWithoutProblemInput
 }
 
 export type ProblemUncheckedCreateWithoutReviewerInput = {
@@ -935,6 +1127,14 @@ export type ProblemUncheckedCreateWithoutReviewerInput = {
   reviewedVersionId?: string | null
   reviewHistory?: Prisma.ProblemReviewEventUncheckedCreateNestedManyWithoutProblemInput
   versions?: Prisma.ProblemVersionUncheckedCreateNestedManyWithoutProblemInput
+  submissions?: Prisma.ProblemSubmissionUncheckedCreateNestedManyWithoutProblemInput
+  xpEvents?: Prisma.XpEventUncheckedCreateNestedManyWithoutProblemInput
+  ratingEvents?: Prisma.RatingEventUncheckedCreateNestedManyWithoutProblemInput
+  executionJobs?: Prisma.ExecutionJobUncheckedCreateNestedManyWithoutProblemInput
+  dailyChallenges?: Prisma.DailyChallengeUncheckedCreateNestedManyWithoutProblemInput
+  solveSessions?: Prisma.ProblemSolveSessionUncheckedCreateNestedManyWithoutProblemInput
+  contestProblems?: Prisma.ContestProblemUncheckedCreateNestedManyWithoutProblemInput
+  recommendations?: Prisma.UserProblemRecommendationUncheckedCreateNestedManyWithoutProblemInput
 }
 
 export type ProblemCreateOrConnectWithoutReviewerInput = {
@@ -1021,6 +1221,14 @@ export type ProblemCreateWithoutOrganizationInput = {
   reviewedVersion?: Prisma.ProblemVersionCreateNestedOneWithoutReviewedForInput
   reviewHistory?: Prisma.ProblemReviewEventCreateNestedManyWithoutProblemInput
   versions?: Prisma.ProblemVersionCreateNestedManyWithoutProblemInput
+  submissions?: Prisma.ProblemSubmissionCreateNestedManyWithoutProblemInput
+  xpEvents?: Prisma.XpEventCreateNestedManyWithoutProblemInput
+  ratingEvents?: Prisma.RatingEventCreateNestedManyWithoutProblemInput
+  executionJobs?: Prisma.ExecutionJobCreateNestedManyWithoutProblemInput
+  dailyChallenges?: Prisma.DailyChallengeCreateNestedManyWithoutProblemInput
+  solveSessions?: Prisma.ProblemSolveSessionCreateNestedManyWithoutProblemInput
+  contestProblems?: Prisma.ContestProblemCreateNestedManyWithoutProblemInput
+  recommendations?: Prisma.UserProblemRecommendationCreateNestedManyWithoutProblemInput
 }
 
 export type ProblemUncheckedCreateWithoutOrganizationInput = {
@@ -1042,6 +1250,14 @@ export type ProblemUncheckedCreateWithoutOrganizationInput = {
   reviewedVersionId?: string | null
   reviewHistory?: Prisma.ProblemReviewEventUncheckedCreateNestedManyWithoutProblemInput
   versions?: Prisma.ProblemVersionUncheckedCreateNestedManyWithoutProblemInput
+  submissions?: Prisma.ProblemSubmissionUncheckedCreateNestedManyWithoutProblemInput
+  xpEvents?: Prisma.XpEventUncheckedCreateNestedManyWithoutProblemInput
+  ratingEvents?: Prisma.RatingEventUncheckedCreateNestedManyWithoutProblemInput
+  executionJobs?: Prisma.ExecutionJobUncheckedCreateNestedManyWithoutProblemInput
+  dailyChallenges?: Prisma.DailyChallengeUncheckedCreateNestedManyWithoutProblemInput
+  solveSessions?: Prisma.ProblemSolveSessionUncheckedCreateNestedManyWithoutProblemInput
+  contestProblems?: Prisma.ContestProblemUncheckedCreateNestedManyWithoutProblemInput
+  recommendations?: Prisma.UserProblemRecommendationUncheckedCreateNestedManyWithoutProblemInput
 }
 
 export type ProblemCreateOrConnectWithoutOrganizationInput = {
@@ -1089,6 +1305,14 @@ export type ProblemCreateWithoutVersionsInput = {
   publishedVersion?: Prisma.ProblemVersionCreateNestedOneWithoutPublishedForInput
   reviewedVersion?: Prisma.ProblemVersionCreateNestedOneWithoutReviewedForInput
   reviewHistory?: Prisma.ProblemReviewEventCreateNestedManyWithoutProblemInput
+  submissions?: Prisma.ProblemSubmissionCreateNestedManyWithoutProblemInput
+  xpEvents?: Prisma.XpEventCreateNestedManyWithoutProblemInput
+  ratingEvents?: Prisma.RatingEventCreateNestedManyWithoutProblemInput
+  executionJobs?: Prisma.ExecutionJobCreateNestedManyWithoutProblemInput
+  dailyChallenges?: Prisma.DailyChallengeCreateNestedManyWithoutProblemInput
+  solveSessions?: Prisma.ProblemSolveSessionCreateNestedManyWithoutProblemInput
+  contestProblems?: Prisma.ContestProblemCreateNestedManyWithoutProblemInput
+  recommendations?: Prisma.UserProblemRecommendationCreateNestedManyWithoutProblemInput
 }
 
 export type ProblemUncheckedCreateWithoutVersionsInput = {
@@ -1110,6 +1334,14 @@ export type ProblemUncheckedCreateWithoutVersionsInput = {
   publishedVersionId?: string | null
   reviewedVersionId?: string | null
   reviewHistory?: Prisma.ProblemReviewEventUncheckedCreateNestedManyWithoutProblemInput
+  submissions?: Prisma.ProblemSubmissionUncheckedCreateNestedManyWithoutProblemInput
+  xpEvents?: Prisma.XpEventUncheckedCreateNestedManyWithoutProblemInput
+  ratingEvents?: Prisma.RatingEventUncheckedCreateNestedManyWithoutProblemInput
+  executionJobs?: Prisma.ExecutionJobUncheckedCreateNestedManyWithoutProblemInput
+  dailyChallenges?: Prisma.DailyChallengeUncheckedCreateNestedManyWithoutProblemInput
+  solveSessions?: Prisma.ProblemSolveSessionUncheckedCreateNestedManyWithoutProblemInput
+  contestProblems?: Prisma.ContestProblemUncheckedCreateNestedManyWithoutProblemInput
+  recommendations?: Prisma.UserProblemRecommendationUncheckedCreateNestedManyWithoutProblemInput
 }
 
 export type ProblemCreateOrConnectWithoutVersionsInput = {
@@ -1136,6 +1368,14 @@ export type ProblemCreateWithoutReviewedVersionInput = {
   publishedVersion?: Prisma.ProblemVersionCreateNestedOneWithoutPublishedForInput
   reviewHistory?: Prisma.ProblemReviewEventCreateNestedManyWithoutProblemInput
   versions?: Prisma.ProblemVersionCreateNestedManyWithoutProblemInput
+  submissions?: Prisma.ProblemSubmissionCreateNestedManyWithoutProblemInput
+  xpEvents?: Prisma.XpEventCreateNestedManyWithoutProblemInput
+  ratingEvents?: Prisma.RatingEventCreateNestedManyWithoutProblemInput
+  executionJobs?: Prisma.ExecutionJobCreateNestedManyWithoutProblemInput
+  dailyChallenges?: Prisma.DailyChallengeCreateNestedManyWithoutProblemInput
+  solveSessions?: Prisma.ProblemSolveSessionCreateNestedManyWithoutProblemInput
+  contestProblems?: Prisma.ContestProblemCreateNestedManyWithoutProblemInput
+  recommendations?: Prisma.UserProblemRecommendationCreateNestedManyWithoutProblemInput
 }
 
 export type ProblemUncheckedCreateWithoutReviewedVersionInput = {
@@ -1157,6 +1397,14 @@ export type ProblemUncheckedCreateWithoutReviewedVersionInput = {
   publishedVersionId?: string | null
   reviewHistory?: Prisma.ProblemReviewEventUncheckedCreateNestedManyWithoutProblemInput
   versions?: Prisma.ProblemVersionUncheckedCreateNestedManyWithoutProblemInput
+  submissions?: Prisma.ProblemSubmissionUncheckedCreateNestedManyWithoutProblemInput
+  xpEvents?: Prisma.XpEventUncheckedCreateNestedManyWithoutProblemInput
+  ratingEvents?: Prisma.RatingEventUncheckedCreateNestedManyWithoutProblemInput
+  executionJobs?: Prisma.ExecutionJobUncheckedCreateNestedManyWithoutProblemInput
+  dailyChallenges?: Prisma.DailyChallengeUncheckedCreateNestedManyWithoutProblemInput
+  solveSessions?: Prisma.ProblemSolveSessionUncheckedCreateNestedManyWithoutProblemInput
+  contestProblems?: Prisma.ContestProblemUncheckedCreateNestedManyWithoutProblemInput
+  recommendations?: Prisma.UserProblemRecommendationUncheckedCreateNestedManyWithoutProblemInput
 }
 
 export type ProblemCreateOrConnectWithoutReviewedVersionInput = {
@@ -1183,6 +1431,14 @@ export type ProblemCreateWithoutPublishedVersionInput = {
   reviewedVersion?: Prisma.ProblemVersionCreateNestedOneWithoutReviewedForInput
   reviewHistory?: Prisma.ProblemReviewEventCreateNestedManyWithoutProblemInput
   versions?: Prisma.ProblemVersionCreateNestedManyWithoutProblemInput
+  submissions?: Prisma.ProblemSubmissionCreateNestedManyWithoutProblemInput
+  xpEvents?: Prisma.XpEventCreateNestedManyWithoutProblemInput
+  ratingEvents?: Prisma.RatingEventCreateNestedManyWithoutProblemInput
+  executionJobs?: Prisma.ExecutionJobCreateNestedManyWithoutProblemInput
+  dailyChallenges?: Prisma.DailyChallengeCreateNestedManyWithoutProblemInput
+  solveSessions?: Prisma.ProblemSolveSessionCreateNestedManyWithoutProblemInput
+  contestProblems?: Prisma.ContestProblemCreateNestedManyWithoutProblemInput
+  recommendations?: Prisma.UserProblemRecommendationCreateNestedManyWithoutProblemInput
 }
 
 export type ProblemUncheckedCreateWithoutPublishedVersionInput = {
@@ -1204,6 +1460,14 @@ export type ProblemUncheckedCreateWithoutPublishedVersionInput = {
   reviewedVersionId?: string | null
   reviewHistory?: Prisma.ProblemReviewEventUncheckedCreateNestedManyWithoutProblemInput
   versions?: Prisma.ProblemVersionUncheckedCreateNestedManyWithoutProblemInput
+  submissions?: Prisma.ProblemSubmissionUncheckedCreateNestedManyWithoutProblemInput
+  xpEvents?: Prisma.XpEventUncheckedCreateNestedManyWithoutProblemInput
+  ratingEvents?: Prisma.RatingEventUncheckedCreateNestedManyWithoutProblemInput
+  executionJobs?: Prisma.ExecutionJobUncheckedCreateNestedManyWithoutProblemInput
+  dailyChallenges?: Prisma.DailyChallengeUncheckedCreateNestedManyWithoutProblemInput
+  solveSessions?: Prisma.ProblemSolveSessionUncheckedCreateNestedManyWithoutProblemInput
+  contestProblems?: Prisma.ContestProblemUncheckedCreateNestedManyWithoutProblemInput
+  recommendations?: Prisma.UserProblemRecommendationUncheckedCreateNestedManyWithoutProblemInput
 }
 
 export type ProblemCreateOrConnectWithoutPublishedVersionInput = {
@@ -1241,6 +1505,14 @@ export type ProblemUpdateWithoutVersionsInput = {
   publishedVersion?: Prisma.ProblemVersionUpdateOneWithoutPublishedForNestedInput
   reviewedVersion?: Prisma.ProblemVersionUpdateOneWithoutReviewedForNestedInput
   reviewHistory?: Prisma.ProblemReviewEventUpdateManyWithoutProblemNestedInput
+  submissions?: Prisma.ProblemSubmissionUpdateManyWithoutProblemNestedInput
+  xpEvents?: Prisma.XpEventUpdateManyWithoutProblemNestedInput
+  ratingEvents?: Prisma.RatingEventUpdateManyWithoutProblemNestedInput
+  executionJobs?: Prisma.ExecutionJobUpdateManyWithoutProblemNestedInput
+  dailyChallenges?: Prisma.DailyChallengeUpdateManyWithoutProblemNestedInput
+  solveSessions?: Prisma.ProblemSolveSessionUpdateManyWithoutProblemNestedInput
+  contestProblems?: Prisma.ContestProblemUpdateManyWithoutProblemNestedInput
+  recommendations?: Prisma.UserProblemRecommendationUpdateManyWithoutProblemNestedInput
 }
 
 export type ProblemUncheckedUpdateWithoutVersionsInput = {
@@ -1262,6 +1534,14 @@ export type ProblemUncheckedUpdateWithoutVersionsInput = {
   publishedVersionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewedVersionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewHistory?: Prisma.ProblemReviewEventUncheckedUpdateManyWithoutProblemNestedInput
+  submissions?: Prisma.ProblemSubmissionUncheckedUpdateManyWithoutProblemNestedInput
+  xpEvents?: Prisma.XpEventUncheckedUpdateManyWithoutProblemNestedInput
+  ratingEvents?: Prisma.RatingEventUncheckedUpdateManyWithoutProblemNestedInput
+  executionJobs?: Prisma.ExecutionJobUncheckedUpdateManyWithoutProblemNestedInput
+  dailyChallenges?: Prisma.DailyChallengeUncheckedUpdateManyWithoutProblemNestedInput
+  solveSessions?: Prisma.ProblemSolveSessionUncheckedUpdateManyWithoutProblemNestedInput
+  contestProblems?: Prisma.ContestProblemUncheckedUpdateManyWithoutProblemNestedInput
+  recommendations?: Prisma.UserProblemRecommendationUncheckedUpdateManyWithoutProblemNestedInput
 }
 
 export type ProblemUpsertWithoutReviewedVersionInput = {
@@ -1294,6 +1574,14 @@ export type ProblemUpdateWithoutReviewedVersionInput = {
   publishedVersion?: Prisma.ProblemVersionUpdateOneWithoutPublishedForNestedInput
   reviewHistory?: Prisma.ProblemReviewEventUpdateManyWithoutProblemNestedInput
   versions?: Prisma.ProblemVersionUpdateManyWithoutProblemNestedInput
+  submissions?: Prisma.ProblemSubmissionUpdateManyWithoutProblemNestedInput
+  xpEvents?: Prisma.XpEventUpdateManyWithoutProblemNestedInput
+  ratingEvents?: Prisma.RatingEventUpdateManyWithoutProblemNestedInput
+  executionJobs?: Prisma.ExecutionJobUpdateManyWithoutProblemNestedInput
+  dailyChallenges?: Prisma.DailyChallengeUpdateManyWithoutProblemNestedInput
+  solveSessions?: Prisma.ProblemSolveSessionUpdateManyWithoutProblemNestedInput
+  contestProblems?: Prisma.ContestProblemUpdateManyWithoutProblemNestedInput
+  recommendations?: Prisma.UserProblemRecommendationUpdateManyWithoutProblemNestedInput
 }
 
 export type ProblemUncheckedUpdateWithoutReviewedVersionInput = {
@@ -1315,6 +1603,14 @@ export type ProblemUncheckedUpdateWithoutReviewedVersionInput = {
   publishedVersionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewHistory?: Prisma.ProblemReviewEventUncheckedUpdateManyWithoutProblemNestedInput
   versions?: Prisma.ProblemVersionUncheckedUpdateManyWithoutProblemNestedInput
+  submissions?: Prisma.ProblemSubmissionUncheckedUpdateManyWithoutProblemNestedInput
+  xpEvents?: Prisma.XpEventUncheckedUpdateManyWithoutProblemNestedInput
+  ratingEvents?: Prisma.RatingEventUncheckedUpdateManyWithoutProblemNestedInput
+  executionJobs?: Prisma.ExecutionJobUncheckedUpdateManyWithoutProblemNestedInput
+  dailyChallenges?: Prisma.DailyChallengeUncheckedUpdateManyWithoutProblemNestedInput
+  solveSessions?: Prisma.ProblemSolveSessionUncheckedUpdateManyWithoutProblemNestedInput
+  contestProblems?: Prisma.ContestProblemUncheckedUpdateManyWithoutProblemNestedInput
+  recommendations?: Prisma.UserProblemRecommendationUncheckedUpdateManyWithoutProblemNestedInput
 }
 
 export type ProblemUpsertWithoutPublishedVersionInput = {
@@ -1347,6 +1643,14 @@ export type ProblemUpdateWithoutPublishedVersionInput = {
   reviewedVersion?: Prisma.ProblemVersionUpdateOneWithoutReviewedForNestedInput
   reviewHistory?: Prisma.ProblemReviewEventUpdateManyWithoutProblemNestedInput
   versions?: Prisma.ProblemVersionUpdateManyWithoutProblemNestedInput
+  submissions?: Prisma.ProblemSubmissionUpdateManyWithoutProblemNestedInput
+  xpEvents?: Prisma.XpEventUpdateManyWithoutProblemNestedInput
+  ratingEvents?: Prisma.RatingEventUpdateManyWithoutProblemNestedInput
+  executionJobs?: Prisma.ExecutionJobUpdateManyWithoutProblemNestedInput
+  dailyChallenges?: Prisma.DailyChallengeUpdateManyWithoutProblemNestedInput
+  solveSessions?: Prisma.ProblemSolveSessionUpdateManyWithoutProblemNestedInput
+  contestProblems?: Prisma.ContestProblemUpdateManyWithoutProblemNestedInput
+  recommendations?: Prisma.UserProblemRecommendationUpdateManyWithoutProblemNestedInput
 }
 
 export type ProblemUncheckedUpdateWithoutPublishedVersionInput = {
@@ -1368,6 +1672,14 @@ export type ProblemUncheckedUpdateWithoutPublishedVersionInput = {
   reviewedVersionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewHistory?: Prisma.ProblemReviewEventUncheckedUpdateManyWithoutProblemNestedInput
   versions?: Prisma.ProblemVersionUncheckedUpdateManyWithoutProblemNestedInput
+  submissions?: Prisma.ProblemSubmissionUncheckedUpdateManyWithoutProblemNestedInput
+  xpEvents?: Prisma.XpEventUncheckedUpdateManyWithoutProblemNestedInput
+  ratingEvents?: Prisma.RatingEventUncheckedUpdateManyWithoutProblemNestedInput
+  executionJobs?: Prisma.ExecutionJobUncheckedUpdateManyWithoutProblemNestedInput
+  dailyChallenges?: Prisma.DailyChallengeUncheckedUpdateManyWithoutProblemNestedInput
+  solveSessions?: Prisma.ProblemSolveSessionUncheckedUpdateManyWithoutProblemNestedInput
+  contestProblems?: Prisma.ContestProblemUncheckedUpdateManyWithoutProblemNestedInput
+  recommendations?: Prisma.UserProblemRecommendationUncheckedUpdateManyWithoutProblemNestedInput
 }
 
 export type ProblemCreateWithoutReviewHistoryInput = {
@@ -1389,6 +1701,14 @@ export type ProblemCreateWithoutReviewHistoryInput = {
   publishedVersion?: Prisma.ProblemVersionCreateNestedOneWithoutPublishedForInput
   reviewedVersion?: Prisma.ProblemVersionCreateNestedOneWithoutReviewedForInput
   versions?: Prisma.ProblemVersionCreateNestedManyWithoutProblemInput
+  submissions?: Prisma.ProblemSubmissionCreateNestedManyWithoutProblemInput
+  xpEvents?: Prisma.XpEventCreateNestedManyWithoutProblemInput
+  ratingEvents?: Prisma.RatingEventCreateNestedManyWithoutProblemInput
+  executionJobs?: Prisma.ExecutionJobCreateNestedManyWithoutProblemInput
+  dailyChallenges?: Prisma.DailyChallengeCreateNestedManyWithoutProblemInput
+  solveSessions?: Prisma.ProblemSolveSessionCreateNestedManyWithoutProblemInput
+  contestProblems?: Prisma.ContestProblemCreateNestedManyWithoutProblemInput
+  recommendations?: Prisma.UserProblemRecommendationCreateNestedManyWithoutProblemInput
 }
 
 export type ProblemUncheckedCreateWithoutReviewHistoryInput = {
@@ -1410,6 +1730,14 @@ export type ProblemUncheckedCreateWithoutReviewHistoryInput = {
   publishedVersionId?: string | null
   reviewedVersionId?: string | null
   versions?: Prisma.ProblemVersionUncheckedCreateNestedManyWithoutProblemInput
+  submissions?: Prisma.ProblemSubmissionUncheckedCreateNestedManyWithoutProblemInput
+  xpEvents?: Prisma.XpEventUncheckedCreateNestedManyWithoutProblemInput
+  ratingEvents?: Prisma.RatingEventUncheckedCreateNestedManyWithoutProblemInput
+  executionJobs?: Prisma.ExecutionJobUncheckedCreateNestedManyWithoutProblemInput
+  dailyChallenges?: Prisma.DailyChallengeUncheckedCreateNestedManyWithoutProblemInput
+  solveSessions?: Prisma.ProblemSolveSessionUncheckedCreateNestedManyWithoutProblemInput
+  contestProblems?: Prisma.ContestProblemUncheckedCreateNestedManyWithoutProblemInput
+  recommendations?: Prisma.UserProblemRecommendationUncheckedCreateNestedManyWithoutProblemInput
 }
 
 export type ProblemCreateOrConnectWithoutReviewHistoryInput = {
@@ -1447,6 +1775,14 @@ export type ProblemUpdateWithoutReviewHistoryInput = {
   publishedVersion?: Prisma.ProblemVersionUpdateOneWithoutPublishedForNestedInput
   reviewedVersion?: Prisma.ProblemVersionUpdateOneWithoutReviewedForNestedInput
   versions?: Prisma.ProblemVersionUpdateManyWithoutProblemNestedInput
+  submissions?: Prisma.ProblemSubmissionUpdateManyWithoutProblemNestedInput
+  xpEvents?: Prisma.XpEventUpdateManyWithoutProblemNestedInput
+  ratingEvents?: Prisma.RatingEventUpdateManyWithoutProblemNestedInput
+  executionJobs?: Prisma.ExecutionJobUpdateManyWithoutProblemNestedInput
+  dailyChallenges?: Prisma.DailyChallengeUpdateManyWithoutProblemNestedInput
+  solveSessions?: Prisma.ProblemSolveSessionUpdateManyWithoutProblemNestedInput
+  contestProblems?: Prisma.ContestProblemUpdateManyWithoutProblemNestedInput
+  recommendations?: Prisma.UserProblemRecommendationUpdateManyWithoutProblemNestedInput
 }
 
 export type ProblemUncheckedUpdateWithoutReviewHistoryInput = {
@@ -1468,6 +1804,1070 @@ export type ProblemUncheckedUpdateWithoutReviewHistoryInput = {
   publishedVersionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewedVersionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   versions?: Prisma.ProblemVersionUncheckedUpdateManyWithoutProblemNestedInput
+  submissions?: Prisma.ProblemSubmissionUncheckedUpdateManyWithoutProblemNestedInput
+  xpEvents?: Prisma.XpEventUncheckedUpdateManyWithoutProblemNestedInput
+  ratingEvents?: Prisma.RatingEventUncheckedUpdateManyWithoutProblemNestedInput
+  executionJobs?: Prisma.ExecutionJobUncheckedUpdateManyWithoutProblemNestedInput
+  dailyChallenges?: Prisma.DailyChallengeUncheckedUpdateManyWithoutProblemNestedInput
+  solveSessions?: Prisma.ProblemSolveSessionUncheckedUpdateManyWithoutProblemNestedInput
+  contestProblems?: Prisma.ContestProblemUncheckedUpdateManyWithoutProblemNestedInput
+  recommendations?: Prisma.UserProblemRecommendationUncheckedUpdateManyWithoutProblemNestedInput
+}
+
+export type ProblemCreateWithoutXpEventsInput = {
+  id?: string
+  slug: string
+  visibility?: $Enums.ProblemVisibility
+  status?: $Enums.ProblemStatus
+  reviewStatus?: $Enums.ProblemReviewStatus
+  publishedAt?: Date | string | null
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  submittedAt?: Date | string | null
+  reviewedAt?: Date | string | null
+  reviewNote?: string | null
+  author: Prisma.UserCreateNestedOneWithoutAuthoredProblemsInput
+  organization?: Prisma.OrganizationCreateNestedOneWithoutProblemsInput
+  reviewer?: Prisma.UserCreateNestedOneWithoutReviewedProblemsInput
+  publishedVersion?: Prisma.ProblemVersionCreateNestedOneWithoutPublishedForInput
+  reviewedVersion?: Prisma.ProblemVersionCreateNestedOneWithoutReviewedForInput
+  reviewHistory?: Prisma.ProblemReviewEventCreateNestedManyWithoutProblemInput
+  versions?: Prisma.ProblemVersionCreateNestedManyWithoutProblemInput
+  submissions?: Prisma.ProblemSubmissionCreateNestedManyWithoutProblemInput
+  ratingEvents?: Prisma.RatingEventCreateNestedManyWithoutProblemInput
+  executionJobs?: Prisma.ExecutionJobCreateNestedManyWithoutProblemInput
+  dailyChallenges?: Prisma.DailyChallengeCreateNestedManyWithoutProblemInput
+  solveSessions?: Prisma.ProblemSolveSessionCreateNestedManyWithoutProblemInput
+  contestProblems?: Prisma.ContestProblemCreateNestedManyWithoutProblemInput
+  recommendations?: Prisma.UserProblemRecommendationCreateNestedManyWithoutProblemInput
+}
+
+export type ProblemUncheckedCreateWithoutXpEventsInput = {
+  id?: string
+  slug: string
+  authorId: string
+  organizationId?: string | null
+  visibility?: $Enums.ProblemVisibility
+  status?: $Enums.ProblemStatus
+  reviewStatus?: $Enums.ProblemReviewStatus
+  publishedAt?: Date | string | null
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  submittedAt?: Date | string | null
+  reviewedAt?: Date | string | null
+  reviewedById?: string | null
+  reviewNote?: string | null
+  publishedVersionId?: string | null
+  reviewedVersionId?: string | null
+  reviewHistory?: Prisma.ProblemReviewEventUncheckedCreateNestedManyWithoutProblemInput
+  versions?: Prisma.ProblemVersionUncheckedCreateNestedManyWithoutProblemInput
+  submissions?: Prisma.ProblemSubmissionUncheckedCreateNestedManyWithoutProblemInput
+  ratingEvents?: Prisma.RatingEventUncheckedCreateNestedManyWithoutProblemInput
+  executionJobs?: Prisma.ExecutionJobUncheckedCreateNestedManyWithoutProblemInput
+  dailyChallenges?: Prisma.DailyChallengeUncheckedCreateNestedManyWithoutProblemInput
+  solveSessions?: Prisma.ProblemSolveSessionUncheckedCreateNestedManyWithoutProblemInput
+  contestProblems?: Prisma.ContestProblemUncheckedCreateNestedManyWithoutProblemInput
+  recommendations?: Prisma.UserProblemRecommendationUncheckedCreateNestedManyWithoutProblemInput
+}
+
+export type ProblemCreateOrConnectWithoutXpEventsInput = {
+  where: Prisma.ProblemWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProblemCreateWithoutXpEventsInput, Prisma.ProblemUncheckedCreateWithoutXpEventsInput>
+}
+
+export type ProblemUpsertWithoutXpEventsInput = {
+  update: Prisma.XOR<Prisma.ProblemUpdateWithoutXpEventsInput, Prisma.ProblemUncheckedUpdateWithoutXpEventsInput>
+  create: Prisma.XOR<Prisma.ProblemCreateWithoutXpEventsInput, Prisma.ProblemUncheckedCreateWithoutXpEventsInput>
+  where?: Prisma.ProblemWhereInput
+}
+
+export type ProblemUpdateToOneWithWhereWithoutXpEventsInput = {
+  where?: Prisma.ProblemWhereInput
+  data: Prisma.XOR<Prisma.ProblemUpdateWithoutXpEventsInput, Prisma.ProblemUncheckedUpdateWithoutXpEventsInput>
+}
+
+export type ProblemUpdateWithoutXpEventsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  visibility?: Prisma.EnumProblemVisibilityFieldUpdateOperationsInput | $Enums.ProblemVisibility
+  status?: Prisma.EnumProblemStatusFieldUpdateOperationsInput | $Enums.ProblemStatus
+  reviewStatus?: Prisma.EnumProblemReviewStatusFieldUpdateOperationsInput | $Enums.ProblemReviewStatus
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  author?: Prisma.UserUpdateOneRequiredWithoutAuthoredProblemsNestedInput
+  organization?: Prisma.OrganizationUpdateOneWithoutProblemsNestedInput
+  reviewer?: Prisma.UserUpdateOneWithoutReviewedProblemsNestedInput
+  publishedVersion?: Prisma.ProblemVersionUpdateOneWithoutPublishedForNestedInput
+  reviewedVersion?: Prisma.ProblemVersionUpdateOneWithoutReviewedForNestedInput
+  reviewHistory?: Prisma.ProblemReviewEventUpdateManyWithoutProblemNestedInput
+  versions?: Prisma.ProblemVersionUpdateManyWithoutProblemNestedInput
+  submissions?: Prisma.ProblemSubmissionUpdateManyWithoutProblemNestedInput
+  ratingEvents?: Prisma.RatingEventUpdateManyWithoutProblemNestedInput
+  executionJobs?: Prisma.ExecutionJobUpdateManyWithoutProblemNestedInput
+  dailyChallenges?: Prisma.DailyChallengeUpdateManyWithoutProblemNestedInput
+  solveSessions?: Prisma.ProblemSolveSessionUpdateManyWithoutProblemNestedInput
+  contestProblems?: Prisma.ContestProblemUpdateManyWithoutProblemNestedInput
+  recommendations?: Prisma.UserProblemRecommendationUpdateManyWithoutProblemNestedInput
+}
+
+export type ProblemUncheckedUpdateWithoutXpEventsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  authorId?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  visibility?: Prisma.EnumProblemVisibilityFieldUpdateOperationsInput | $Enums.ProblemVisibility
+  status?: Prisma.EnumProblemStatusFieldUpdateOperationsInput | $Enums.ProblemStatus
+  reviewStatus?: Prisma.EnumProblemReviewStatusFieldUpdateOperationsInput | $Enums.ProblemReviewStatus
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedVersionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewedVersionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewHistory?: Prisma.ProblemReviewEventUncheckedUpdateManyWithoutProblemNestedInput
+  versions?: Prisma.ProblemVersionUncheckedUpdateManyWithoutProblemNestedInput
+  submissions?: Prisma.ProblemSubmissionUncheckedUpdateManyWithoutProblemNestedInput
+  ratingEvents?: Prisma.RatingEventUncheckedUpdateManyWithoutProblemNestedInput
+  executionJobs?: Prisma.ExecutionJobUncheckedUpdateManyWithoutProblemNestedInput
+  dailyChallenges?: Prisma.DailyChallengeUncheckedUpdateManyWithoutProblemNestedInput
+  solveSessions?: Prisma.ProblemSolveSessionUncheckedUpdateManyWithoutProblemNestedInput
+  contestProblems?: Prisma.ContestProblemUncheckedUpdateManyWithoutProblemNestedInput
+  recommendations?: Prisma.UserProblemRecommendationUncheckedUpdateManyWithoutProblemNestedInput
+}
+
+export type ProblemCreateWithoutRatingEventsInput = {
+  id?: string
+  slug: string
+  visibility?: $Enums.ProblemVisibility
+  status?: $Enums.ProblemStatus
+  reviewStatus?: $Enums.ProblemReviewStatus
+  publishedAt?: Date | string | null
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  submittedAt?: Date | string | null
+  reviewedAt?: Date | string | null
+  reviewNote?: string | null
+  author: Prisma.UserCreateNestedOneWithoutAuthoredProblemsInput
+  organization?: Prisma.OrganizationCreateNestedOneWithoutProblemsInput
+  reviewer?: Prisma.UserCreateNestedOneWithoutReviewedProblemsInput
+  publishedVersion?: Prisma.ProblemVersionCreateNestedOneWithoutPublishedForInput
+  reviewedVersion?: Prisma.ProblemVersionCreateNestedOneWithoutReviewedForInput
+  reviewHistory?: Prisma.ProblemReviewEventCreateNestedManyWithoutProblemInput
+  versions?: Prisma.ProblemVersionCreateNestedManyWithoutProblemInput
+  submissions?: Prisma.ProblemSubmissionCreateNestedManyWithoutProblemInput
+  xpEvents?: Prisma.XpEventCreateNestedManyWithoutProblemInput
+  executionJobs?: Prisma.ExecutionJobCreateNestedManyWithoutProblemInput
+  dailyChallenges?: Prisma.DailyChallengeCreateNestedManyWithoutProblemInput
+  solveSessions?: Prisma.ProblemSolveSessionCreateNestedManyWithoutProblemInput
+  contestProblems?: Prisma.ContestProblemCreateNestedManyWithoutProblemInput
+  recommendations?: Prisma.UserProblemRecommendationCreateNestedManyWithoutProblemInput
+}
+
+export type ProblemUncheckedCreateWithoutRatingEventsInput = {
+  id?: string
+  slug: string
+  authorId: string
+  organizationId?: string | null
+  visibility?: $Enums.ProblemVisibility
+  status?: $Enums.ProblemStatus
+  reviewStatus?: $Enums.ProblemReviewStatus
+  publishedAt?: Date | string | null
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  submittedAt?: Date | string | null
+  reviewedAt?: Date | string | null
+  reviewedById?: string | null
+  reviewNote?: string | null
+  publishedVersionId?: string | null
+  reviewedVersionId?: string | null
+  reviewHistory?: Prisma.ProblemReviewEventUncheckedCreateNestedManyWithoutProblemInput
+  versions?: Prisma.ProblemVersionUncheckedCreateNestedManyWithoutProblemInput
+  submissions?: Prisma.ProblemSubmissionUncheckedCreateNestedManyWithoutProblemInput
+  xpEvents?: Prisma.XpEventUncheckedCreateNestedManyWithoutProblemInput
+  executionJobs?: Prisma.ExecutionJobUncheckedCreateNestedManyWithoutProblemInput
+  dailyChallenges?: Prisma.DailyChallengeUncheckedCreateNestedManyWithoutProblemInput
+  solveSessions?: Prisma.ProblemSolveSessionUncheckedCreateNestedManyWithoutProblemInput
+  contestProblems?: Prisma.ContestProblemUncheckedCreateNestedManyWithoutProblemInput
+  recommendations?: Prisma.UserProblemRecommendationUncheckedCreateNestedManyWithoutProblemInput
+}
+
+export type ProblemCreateOrConnectWithoutRatingEventsInput = {
+  where: Prisma.ProblemWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProblemCreateWithoutRatingEventsInput, Prisma.ProblemUncheckedCreateWithoutRatingEventsInput>
+}
+
+export type ProblemUpsertWithoutRatingEventsInput = {
+  update: Prisma.XOR<Prisma.ProblemUpdateWithoutRatingEventsInput, Prisma.ProblemUncheckedUpdateWithoutRatingEventsInput>
+  create: Prisma.XOR<Prisma.ProblemCreateWithoutRatingEventsInput, Prisma.ProblemUncheckedCreateWithoutRatingEventsInput>
+  where?: Prisma.ProblemWhereInput
+}
+
+export type ProblemUpdateToOneWithWhereWithoutRatingEventsInput = {
+  where?: Prisma.ProblemWhereInput
+  data: Prisma.XOR<Prisma.ProblemUpdateWithoutRatingEventsInput, Prisma.ProblemUncheckedUpdateWithoutRatingEventsInput>
+}
+
+export type ProblemUpdateWithoutRatingEventsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  visibility?: Prisma.EnumProblemVisibilityFieldUpdateOperationsInput | $Enums.ProblemVisibility
+  status?: Prisma.EnumProblemStatusFieldUpdateOperationsInput | $Enums.ProblemStatus
+  reviewStatus?: Prisma.EnumProblemReviewStatusFieldUpdateOperationsInput | $Enums.ProblemReviewStatus
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  author?: Prisma.UserUpdateOneRequiredWithoutAuthoredProblemsNestedInput
+  organization?: Prisma.OrganizationUpdateOneWithoutProblemsNestedInput
+  reviewer?: Prisma.UserUpdateOneWithoutReviewedProblemsNestedInput
+  publishedVersion?: Prisma.ProblemVersionUpdateOneWithoutPublishedForNestedInput
+  reviewedVersion?: Prisma.ProblemVersionUpdateOneWithoutReviewedForNestedInput
+  reviewHistory?: Prisma.ProblemReviewEventUpdateManyWithoutProblemNestedInput
+  versions?: Prisma.ProblemVersionUpdateManyWithoutProblemNestedInput
+  submissions?: Prisma.ProblemSubmissionUpdateManyWithoutProblemNestedInput
+  xpEvents?: Prisma.XpEventUpdateManyWithoutProblemNestedInput
+  executionJobs?: Prisma.ExecutionJobUpdateManyWithoutProblemNestedInput
+  dailyChallenges?: Prisma.DailyChallengeUpdateManyWithoutProblemNestedInput
+  solveSessions?: Prisma.ProblemSolveSessionUpdateManyWithoutProblemNestedInput
+  contestProblems?: Prisma.ContestProblemUpdateManyWithoutProblemNestedInput
+  recommendations?: Prisma.UserProblemRecommendationUpdateManyWithoutProblemNestedInput
+}
+
+export type ProblemUncheckedUpdateWithoutRatingEventsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  authorId?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  visibility?: Prisma.EnumProblemVisibilityFieldUpdateOperationsInput | $Enums.ProblemVisibility
+  status?: Prisma.EnumProblemStatusFieldUpdateOperationsInput | $Enums.ProblemStatus
+  reviewStatus?: Prisma.EnumProblemReviewStatusFieldUpdateOperationsInput | $Enums.ProblemReviewStatus
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedVersionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewedVersionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewHistory?: Prisma.ProblemReviewEventUncheckedUpdateManyWithoutProblemNestedInput
+  versions?: Prisma.ProblemVersionUncheckedUpdateManyWithoutProblemNestedInput
+  submissions?: Prisma.ProblemSubmissionUncheckedUpdateManyWithoutProblemNestedInput
+  xpEvents?: Prisma.XpEventUncheckedUpdateManyWithoutProblemNestedInput
+  executionJobs?: Prisma.ExecutionJobUncheckedUpdateManyWithoutProblemNestedInput
+  dailyChallenges?: Prisma.DailyChallengeUncheckedUpdateManyWithoutProblemNestedInput
+  solveSessions?: Prisma.ProblemSolveSessionUncheckedUpdateManyWithoutProblemNestedInput
+  contestProblems?: Prisma.ContestProblemUncheckedUpdateManyWithoutProblemNestedInput
+  recommendations?: Prisma.UserProblemRecommendationUncheckedUpdateManyWithoutProblemNestedInput
+}
+
+export type ProblemCreateWithoutSubmissionsInput = {
+  id?: string
+  slug: string
+  visibility?: $Enums.ProblemVisibility
+  status?: $Enums.ProblemStatus
+  reviewStatus?: $Enums.ProblemReviewStatus
+  publishedAt?: Date | string | null
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  submittedAt?: Date | string | null
+  reviewedAt?: Date | string | null
+  reviewNote?: string | null
+  author: Prisma.UserCreateNestedOneWithoutAuthoredProblemsInput
+  organization?: Prisma.OrganizationCreateNestedOneWithoutProblemsInput
+  reviewer?: Prisma.UserCreateNestedOneWithoutReviewedProblemsInput
+  publishedVersion?: Prisma.ProblemVersionCreateNestedOneWithoutPublishedForInput
+  reviewedVersion?: Prisma.ProblemVersionCreateNestedOneWithoutReviewedForInput
+  reviewHistory?: Prisma.ProblemReviewEventCreateNestedManyWithoutProblemInput
+  versions?: Prisma.ProblemVersionCreateNestedManyWithoutProblemInput
+  xpEvents?: Prisma.XpEventCreateNestedManyWithoutProblemInput
+  ratingEvents?: Prisma.RatingEventCreateNestedManyWithoutProblemInput
+  executionJobs?: Prisma.ExecutionJobCreateNestedManyWithoutProblemInput
+  dailyChallenges?: Prisma.DailyChallengeCreateNestedManyWithoutProblemInput
+  solveSessions?: Prisma.ProblemSolveSessionCreateNestedManyWithoutProblemInput
+  contestProblems?: Prisma.ContestProblemCreateNestedManyWithoutProblemInput
+  recommendations?: Prisma.UserProblemRecommendationCreateNestedManyWithoutProblemInput
+}
+
+export type ProblemUncheckedCreateWithoutSubmissionsInput = {
+  id?: string
+  slug: string
+  authorId: string
+  organizationId?: string | null
+  visibility?: $Enums.ProblemVisibility
+  status?: $Enums.ProblemStatus
+  reviewStatus?: $Enums.ProblemReviewStatus
+  publishedAt?: Date | string | null
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  submittedAt?: Date | string | null
+  reviewedAt?: Date | string | null
+  reviewedById?: string | null
+  reviewNote?: string | null
+  publishedVersionId?: string | null
+  reviewedVersionId?: string | null
+  reviewHistory?: Prisma.ProblemReviewEventUncheckedCreateNestedManyWithoutProblemInput
+  versions?: Prisma.ProblemVersionUncheckedCreateNestedManyWithoutProblemInput
+  xpEvents?: Prisma.XpEventUncheckedCreateNestedManyWithoutProblemInput
+  ratingEvents?: Prisma.RatingEventUncheckedCreateNestedManyWithoutProblemInput
+  executionJobs?: Prisma.ExecutionJobUncheckedCreateNestedManyWithoutProblemInput
+  dailyChallenges?: Prisma.DailyChallengeUncheckedCreateNestedManyWithoutProblemInput
+  solveSessions?: Prisma.ProblemSolveSessionUncheckedCreateNestedManyWithoutProblemInput
+  contestProblems?: Prisma.ContestProblemUncheckedCreateNestedManyWithoutProblemInput
+  recommendations?: Prisma.UserProblemRecommendationUncheckedCreateNestedManyWithoutProblemInput
+}
+
+export type ProblemCreateOrConnectWithoutSubmissionsInput = {
+  where: Prisma.ProblemWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProblemCreateWithoutSubmissionsInput, Prisma.ProblemUncheckedCreateWithoutSubmissionsInput>
+}
+
+export type ProblemUpsertWithoutSubmissionsInput = {
+  update: Prisma.XOR<Prisma.ProblemUpdateWithoutSubmissionsInput, Prisma.ProblemUncheckedUpdateWithoutSubmissionsInput>
+  create: Prisma.XOR<Prisma.ProblemCreateWithoutSubmissionsInput, Prisma.ProblemUncheckedCreateWithoutSubmissionsInput>
+  where?: Prisma.ProblemWhereInput
+}
+
+export type ProblemUpdateToOneWithWhereWithoutSubmissionsInput = {
+  where?: Prisma.ProblemWhereInput
+  data: Prisma.XOR<Prisma.ProblemUpdateWithoutSubmissionsInput, Prisma.ProblemUncheckedUpdateWithoutSubmissionsInput>
+}
+
+export type ProblemUpdateWithoutSubmissionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  visibility?: Prisma.EnumProblemVisibilityFieldUpdateOperationsInput | $Enums.ProblemVisibility
+  status?: Prisma.EnumProblemStatusFieldUpdateOperationsInput | $Enums.ProblemStatus
+  reviewStatus?: Prisma.EnumProblemReviewStatusFieldUpdateOperationsInput | $Enums.ProblemReviewStatus
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  author?: Prisma.UserUpdateOneRequiredWithoutAuthoredProblemsNestedInput
+  organization?: Prisma.OrganizationUpdateOneWithoutProblemsNestedInput
+  reviewer?: Prisma.UserUpdateOneWithoutReviewedProblemsNestedInput
+  publishedVersion?: Prisma.ProblemVersionUpdateOneWithoutPublishedForNestedInput
+  reviewedVersion?: Prisma.ProblemVersionUpdateOneWithoutReviewedForNestedInput
+  reviewHistory?: Prisma.ProblemReviewEventUpdateManyWithoutProblemNestedInput
+  versions?: Prisma.ProblemVersionUpdateManyWithoutProblemNestedInput
+  xpEvents?: Prisma.XpEventUpdateManyWithoutProblemNestedInput
+  ratingEvents?: Prisma.RatingEventUpdateManyWithoutProblemNestedInput
+  executionJobs?: Prisma.ExecutionJobUpdateManyWithoutProblemNestedInput
+  dailyChallenges?: Prisma.DailyChallengeUpdateManyWithoutProblemNestedInput
+  solveSessions?: Prisma.ProblemSolveSessionUpdateManyWithoutProblemNestedInput
+  contestProblems?: Prisma.ContestProblemUpdateManyWithoutProblemNestedInput
+  recommendations?: Prisma.UserProblemRecommendationUpdateManyWithoutProblemNestedInput
+}
+
+export type ProblemUncheckedUpdateWithoutSubmissionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  authorId?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  visibility?: Prisma.EnumProblemVisibilityFieldUpdateOperationsInput | $Enums.ProblemVisibility
+  status?: Prisma.EnumProblemStatusFieldUpdateOperationsInput | $Enums.ProblemStatus
+  reviewStatus?: Prisma.EnumProblemReviewStatusFieldUpdateOperationsInput | $Enums.ProblemReviewStatus
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedVersionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewedVersionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewHistory?: Prisma.ProblemReviewEventUncheckedUpdateManyWithoutProblemNestedInput
+  versions?: Prisma.ProblemVersionUncheckedUpdateManyWithoutProblemNestedInput
+  xpEvents?: Prisma.XpEventUncheckedUpdateManyWithoutProblemNestedInput
+  ratingEvents?: Prisma.RatingEventUncheckedUpdateManyWithoutProblemNestedInput
+  executionJobs?: Prisma.ExecutionJobUncheckedUpdateManyWithoutProblemNestedInput
+  dailyChallenges?: Prisma.DailyChallengeUncheckedUpdateManyWithoutProblemNestedInput
+  solveSessions?: Prisma.ProblemSolveSessionUncheckedUpdateManyWithoutProblemNestedInput
+  contestProblems?: Prisma.ContestProblemUncheckedUpdateManyWithoutProblemNestedInput
+  recommendations?: Prisma.UserProblemRecommendationUncheckedUpdateManyWithoutProblemNestedInput
+}
+
+export type ProblemCreateWithoutExecutionJobsInput = {
+  id?: string
+  slug: string
+  visibility?: $Enums.ProblemVisibility
+  status?: $Enums.ProblemStatus
+  reviewStatus?: $Enums.ProblemReviewStatus
+  publishedAt?: Date | string | null
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  submittedAt?: Date | string | null
+  reviewedAt?: Date | string | null
+  reviewNote?: string | null
+  author: Prisma.UserCreateNestedOneWithoutAuthoredProblemsInput
+  organization?: Prisma.OrganizationCreateNestedOneWithoutProblemsInput
+  reviewer?: Prisma.UserCreateNestedOneWithoutReviewedProblemsInput
+  publishedVersion?: Prisma.ProblemVersionCreateNestedOneWithoutPublishedForInput
+  reviewedVersion?: Prisma.ProblemVersionCreateNestedOneWithoutReviewedForInput
+  reviewHistory?: Prisma.ProblemReviewEventCreateNestedManyWithoutProblemInput
+  versions?: Prisma.ProblemVersionCreateNestedManyWithoutProblemInput
+  submissions?: Prisma.ProblemSubmissionCreateNestedManyWithoutProblemInput
+  xpEvents?: Prisma.XpEventCreateNestedManyWithoutProblemInput
+  ratingEvents?: Prisma.RatingEventCreateNestedManyWithoutProblemInput
+  dailyChallenges?: Prisma.DailyChallengeCreateNestedManyWithoutProblemInput
+  solveSessions?: Prisma.ProblemSolveSessionCreateNestedManyWithoutProblemInput
+  contestProblems?: Prisma.ContestProblemCreateNestedManyWithoutProblemInput
+  recommendations?: Prisma.UserProblemRecommendationCreateNestedManyWithoutProblemInput
+}
+
+export type ProblemUncheckedCreateWithoutExecutionJobsInput = {
+  id?: string
+  slug: string
+  authorId: string
+  organizationId?: string | null
+  visibility?: $Enums.ProblemVisibility
+  status?: $Enums.ProblemStatus
+  reviewStatus?: $Enums.ProblemReviewStatus
+  publishedAt?: Date | string | null
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  submittedAt?: Date | string | null
+  reviewedAt?: Date | string | null
+  reviewedById?: string | null
+  reviewNote?: string | null
+  publishedVersionId?: string | null
+  reviewedVersionId?: string | null
+  reviewHistory?: Prisma.ProblemReviewEventUncheckedCreateNestedManyWithoutProblemInput
+  versions?: Prisma.ProblemVersionUncheckedCreateNestedManyWithoutProblemInput
+  submissions?: Prisma.ProblemSubmissionUncheckedCreateNestedManyWithoutProblemInput
+  xpEvents?: Prisma.XpEventUncheckedCreateNestedManyWithoutProblemInput
+  ratingEvents?: Prisma.RatingEventUncheckedCreateNestedManyWithoutProblemInput
+  dailyChallenges?: Prisma.DailyChallengeUncheckedCreateNestedManyWithoutProblemInput
+  solveSessions?: Prisma.ProblemSolveSessionUncheckedCreateNestedManyWithoutProblemInput
+  contestProblems?: Prisma.ContestProblemUncheckedCreateNestedManyWithoutProblemInput
+  recommendations?: Prisma.UserProblemRecommendationUncheckedCreateNestedManyWithoutProblemInput
+}
+
+export type ProblemCreateOrConnectWithoutExecutionJobsInput = {
+  where: Prisma.ProblemWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProblemCreateWithoutExecutionJobsInput, Prisma.ProblemUncheckedCreateWithoutExecutionJobsInput>
+}
+
+export type ProblemUpsertWithoutExecutionJobsInput = {
+  update: Prisma.XOR<Prisma.ProblemUpdateWithoutExecutionJobsInput, Prisma.ProblemUncheckedUpdateWithoutExecutionJobsInput>
+  create: Prisma.XOR<Prisma.ProblemCreateWithoutExecutionJobsInput, Prisma.ProblemUncheckedCreateWithoutExecutionJobsInput>
+  where?: Prisma.ProblemWhereInput
+}
+
+export type ProblemUpdateToOneWithWhereWithoutExecutionJobsInput = {
+  where?: Prisma.ProblemWhereInput
+  data: Prisma.XOR<Prisma.ProblemUpdateWithoutExecutionJobsInput, Prisma.ProblemUncheckedUpdateWithoutExecutionJobsInput>
+}
+
+export type ProblemUpdateWithoutExecutionJobsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  visibility?: Prisma.EnumProblemVisibilityFieldUpdateOperationsInput | $Enums.ProblemVisibility
+  status?: Prisma.EnumProblemStatusFieldUpdateOperationsInput | $Enums.ProblemStatus
+  reviewStatus?: Prisma.EnumProblemReviewStatusFieldUpdateOperationsInput | $Enums.ProblemReviewStatus
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  author?: Prisma.UserUpdateOneRequiredWithoutAuthoredProblemsNestedInput
+  organization?: Prisma.OrganizationUpdateOneWithoutProblemsNestedInput
+  reviewer?: Prisma.UserUpdateOneWithoutReviewedProblemsNestedInput
+  publishedVersion?: Prisma.ProblemVersionUpdateOneWithoutPublishedForNestedInput
+  reviewedVersion?: Prisma.ProblemVersionUpdateOneWithoutReviewedForNestedInput
+  reviewHistory?: Prisma.ProblemReviewEventUpdateManyWithoutProblemNestedInput
+  versions?: Prisma.ProblemVersionUpdateManyWithoutProblemNestedInput
+  submissions?: Prisma.ProblemSubmissionUpdateManyWithoutProblemNestedInput
+  xpEvents?: Prisma.XpEventUpdateManyWithoutProblemNestedInput
+  ratingEvents?: Prisma.RatingEventUpdateManyWithoutProblemNestedInput
+  dailyChallenges?: Prisma.DailyChallengeUpdateManyWithoutProblemNestedInput
+  solveSessions?: Prisma.ProblemSolveSessionUpdateManyWithoutProblemNestedInput
+  contestProblems?: Prisma.ContestProblemUpdateManyWithoutProblemNestedInput
+  recommendations?: Prisma.UserProblemRecommendationUpdateManyWithoutProblemNestedInput
+}
+
+export type ProblemUncheckedUpdateWithoutExecutionJobsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  authorId?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  visibility?: Prisma.EnumProblemVisibilityFieldUpdateOperationsInput | $Enums.ProblemVisibility
+  status?: Prisma.EnumProblemStatusFieldUpdateOperationsInput | $Enums.ProblemStatus
+  reviewStatus?: Prisma.EnumProblemReviewStatusFieldUpdateOperationsInput | $Enums.ProblemReviewStatus
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedVersionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewedVersionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewHistory?: Prisma.ProblemReviewEventUncheckedUpdateManyWithoutProblemNestedInput
+  versions?: Prisma.ProblemVersionUncheckedUpdateManyWithoutProblemNestedInput
+  submissions?: Prisma.ProblemSubmissionUncheckedUpdateManyWithoutProblemNestedInput
+  xpEvents?: Prisma.XpEventUncheckedUpdateManyWithoutProblemNestedInput
+  ratingEvents?: Prisma.RatingEventUncheckedUpdateManyWithoutProblemNestedInput
+  dailyChallenges?: Prisma.DailyChallengeUncheckedUpdateManyWithoutProblemNestedInput
+  solveSessions?: Prisma.ProblemSolveSessionUncheckedUpdateManyWithoutProblemNestedInput
+  contestProblems?: Prisma.ContestProblemUncheckedUpdateManyWithoutProblemNestedInput
+  recommendations?: Prisma.UserProblemRecommendationUncheckedUpdateManyWithoutProblemNestedInput
+}
+
+export type ProblemCreateWithoutDailyChallengesInput = {
+  id?: string
+  slug: string
+  visibility?: $Enums.ProblemVisibility
+  status?: $Enums.ProblemStatus
+  reviewStatus?: $Enums.ProblemReviewStatus
+  publishedAt?: Date | string | null
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  submittedAt?: Date | string | null
+  reviewedAt?: Date | string | null
+  reviewNote?: string | null
+  author: Prisma.UserCreateNestedOneWithoutAuthoredProblemsInput
+  organization?: Prisma.OrganizationCreateNestedOneWithoutProblemsInput
+  reviewer?: Prisma.UserCreateNestedOneWithoutReviewedProblemsInput
+  publishedVersion?: Prisma.ProblemVersionCreateNestedOneWithoutPublishedForInput
+  reviewedVersion?: Prisma.ProblemVersionCreateNestedOneWithoutReviewedForInput
+  reviewHistory?: Prisma.ProblemReviewEventCreateNestedManyWithoutProblemInput
+  versions?: Prisma.ProblemVersionCreateNestedManyWithoutProblemInput
+  submissions?: Prisma.ProblemSubmissionCreateNestedManyWithoutProblemInput
+  xpEvents?: Prisma.XpEventCreateNestedManyWithoutProblemInput
+  ratingEvents?: Prisma.RatingEventCreateNestedManyWithoutProblemInput
+  executionJobs?: Prisma.ExecutionJobCreateNestedManyWithoutProblemInput
+  solveSessions?: Prisma.ProblemSolveSessionCreateNestedManyWithoutProblemInput
+  contestProblems?: Prisma.ContestProblemCreateNestedManyWithoutProblemInput
+  recommendations?: Prisma.UserProblemRecommendationCreateNestedManyWithoutProblemInput
+}
+
+export type ProblemUncheckedCreateWithoutDailyChallengesInput = {
+  id?: string
+  slug: string
+  authorId: string
+  organizationId?: string | null
+  visibility?: $Enums.ProblemVisibility
+  status?: $Enums.ProblemStatus
+  reviewStatus?: $Enums.ProblemReviewStatus
+  publishedAt?: Date | string | null
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  submittedAt?: Date | string | null
+  reviewedAt?: Date | string | null
+  reviewedById?: string | null
+  reviewNote?: string | null
+  publishedVersionId?: string | null
+  reviewedVersionId?: string | null
+  reviewHistory?: Prisma.ProblemReviewEventUncheckedCreateNestedManyWithoutProblemInput
+  versions?: Prisma.ProblemVersionUncheckedCreateNestedManyWithoutProblemInput
+  submissions?: Prisma.ProblemSubmissionUncheckedCreateNestedManyWithoutProblemInput
+  xpEvents?: Prisma.XpEventUncheckedCreateNestedManyWithoutProblemInput
+  ratingEvents?: Prisma.RatingEventUncheckedCreateNestedManyWithoutProblemInput
+  executionJobs?: Prisma.ExecutionJobUncheckedCreateNestedManyWithoutProblemInput
+  solveSessions?: Prisma.ProblemSolveSessionUncheckedCreateNestedManyWithoutProblemInput
+  contestProblems?: Prisma.ContestProblemUncheckedCreateNestedManyWithoutProblemInput
+  recommendations?: Prisma.UserProblemRecommendationUncheckedCreateNestedManyWithoutProblemInput
+}
+
+export type ProblemCreateOrConnectWithoutDailyChallengesInput = {
+  where: Prisma.ProblemWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProblemCreateWithoutDailyChallengesInput, Prisma.ProblemUncheckedCreateWithoutDailyChallengesInput>
+}
+
+export type ProblemUpsertWithoutDailyChallengesInput = {
+  update: Prisma.XOR<Prisma.ProblemUpdateWithoutDailyChallengesInput, Prisma.ProblemUncheckedUpdateWithoutDailyChallengesInput>
+  create: Prisma.XOR<Prisma.ProblemCreateWithoutDailyChallengesInput, Prisma.ProblemUncheckedCreateWithoutDailyChallengesInput>
+  where?: Prisma.ProblemWhereInput
+}
+
+export type ProblemUpdateToOneWithWhereWithoutDailyChallengesInput = {
+  where?: Prisma.ProblemWhereInput
+  data: Prisma.XOR<Prisma.ProblemUpdateWithoutDailyChallengesInput, Prisma.ProblemUncheckedUpdateWithoutDailyChallengesInput>
+}
+
+export type ProblemUpdateWithoutDailyChallengesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  visibility?: Prisma.EnumProblemVisibilityFieldUpdateOperationsInput | $Enums.ProblemVisibility
+  status?: Prisma.EnumProblemStatusFieldUpdateOperationsInput | $Enums.ProblemStatus
+  reviewStatus?: Prisma.EnumProblemReviewStatusFieldUpdateOperationsInput | $Enums.ProblemReviewStatus
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  author?: Prisma.UserUpdateOneRequiredWithoutAuthoredProblemsNestedInput
+  organization?: Prisma.OrganizationUpdateOneWithoutProblemsNestedInput
+  reviewer?: Prisma.UserUpdateOneWithoutReviewedProblemsNestedInput
+  publishedVersion?: Prisma.ProblemVersionUpdateOneWithoutPublishedForNestedInput
+  reviewedVersion?: Prisma.ProblemVersionUpdateOneWithoutReviewedForNestedInput
+  reviewHistory?: Prisma.ProblemReviewEventUpdateManyWithoutProblemNestedInput
+  versions?: Prisma.ProblemVersionUpdateManyWithoutProblemNestedInput
+  submissions?: Prisma.ProblemSubmissionUpdateManyWithoutProblemNestedInput
+  xpEvents?: Prisma.XpEventUpdateManyWithoutProblemNestedInput
+  ratingEvents?: Prisma.RatingEventUpdateManyWithoutProblemNestedInput
+  executionJobs?: Prisma.ExecutionJobUpdateManyWithoutProblemNestedInput
+  solveSessions?: Prisma.ProblemSolveSessionUpdateManyWithoutProblemNestedInput
+  contestProblems?: Prisma.ContestProblemUpdateManyWithoutProblemNestedInput
+  recommendations?: Prisma.UserProblemRecommendationUpdateManyWithoutProblemNestedInput
+}
+
+export type ProblemUncheckedUpdateWithoutDailyChallengesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  authorId?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  visibility?: Prisma.EnumProblemVisibilityFieldUpdateOperationsInput | $Enums.ProblemVisibility
+  status?: Prisma.EnumProblemStatusFieldUpdateOperationsInput | $Enums.ProblemStatus
+  reviewStatus?: Prisma.EnumProblemReviewStatusFieldUpdateOperationsInput | $Enums.ProblemReviewStatus
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedVersionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewedVersionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewHistory?: Prisma.ProblemReviewEventUncheckedUpdateManyWithoutProblemNestedInput
+  versions?: Prisma.ProblemVersionUncheckedUpdateManyWithoutProblemNestedInput
+  submissions?: Prisma.ProblemSubmissionUncheckedUpdateManyWithoutProblemNestedInput
+  xpEvents?: Prisma.XpEventUncheckedUpdateManyWithoutProblemNestedInput
+  ratingEvents?: Prisma.RatingEventUncheckedUpdateManyWithoutProblemNestedInput
+  executionJobs?: Prisma.ExecutionJobUncheckedUpdateManyWithoutProblemNestedInput
+  solveSessions?: Prisma.ProblemSolveSessionUncheckedUpdateManyWithoutProblemNestedInput
+  contestProblems?: Prisma.ContestProblemUncheckedUpdateManyWithoutProblemNestedInput
+  recommendations?: Prisma.UserProblemRecommendationUncheckedUpdateManyWithoutProblemNestedInput
+}
+
+export type ProblemCreateWithoutSolveSessionsInput = {
+  id?: string
+  slug: string
+  visibility?: $Enums.ProblemVisibility
+  status?: $Enums.ProblemStatus
+  reviewStatus?: $Enums.ProblemReviewStatus
+  publishedAt?: Date | string | null
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  submittedAt?: Date | string | null
+  reviewedAt?: Date | string | null
+  reviewNote?: string | null
+  author: Prisma.UserCreateNestedOneWithoutAuthoredProblemsInput
+  organization?: Prisma.OrganizationCreateNestedOneWithoutProblemsInput
+  reviewer?: Prisma.UserCreateNestedOneWithoutReviewedProblemsInput
+  publishedVersion?: Prisma.ProblemVersionCreateNestedOneWithoutPublishedForInput
+  reviewedVersion?: Prisma.ProblemVersionCreateNestedOneWithoutReviewedForInput
+  reviewHistory?: Prisma.ProblemReviewEventCreateNestedManyWithoutProblemInput
+  versions?: Prisma.ProblemVersionCreateNestedManyWithoutProblemInput
+  submissions?: Prisma.ProblemSubmissionCreateNestedManyWithoutProblemInput
+  xpEvents?: Prisma.XpEventCreateNestedManyWithoutProblemInput
+  ratingEvents?: Prisma.RatingEventCreateNestedManyWithoutProblemInput
+  executionJobs?: Prisma.ExecutionJobCreateNestedManyWithoutProblemInput
+  dailyChallenges?: Prisma.DailyChallengeCreateNestedManyWithoutProblemInput
+  contestProblems?: Prisma.ContestProblemCreateNestedManyWithoutProblemInput
+  recommendations?: Prisma.UserProblemRecommendationCreateNestedManyWithoutProblemInput
+}
+
+export type ProblemUncheckedCreateWithoutSolveSessionsInput = {
+  id?: string
+  slug: string
+  authorId: string
+  organizationId?: string | null
+  visibility?: $Enums.ProblemVisibility
+  status?: $Enums.ProblemStatus
+  reviewStatus?: $Enums.ProblemReviewStatus
+  publishedAt?: Date | string | null
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  submittedAt?: Date | string | null
+  reviewedAt?: Date | string | null
+  reviewedById?: string | null
+  reviewNote?: string | null
+  publishedVersionId?: string | null
+  reviewedVersionId?: string | null
+  reviewHistory?: Prisma.ProblemReviewEventUncheckedCreateNestedManyWithoutProblemInput
+  versions?: Prisma.ProblemVersionUncheckedCreateNestedManyWithoutProblemInput
+  submissions?: Prisma.ProblemSubmissionUncheckedCreateNestedManyWithoutProblemInput
+  xpEvents?: Prisma.XpEventUncheckedCreateNestedManyWithoutProblemInput
+  ratingEvents?: Prisma.RatingEventUncheckedCreateNestedManyWithoutProblemInput
+  executionJobs?: Prisma.ExecutionJobUncheckedCreateNestedManyWithoutProblemInput
+  dailyChallenges?: Prisma.DailyChallengeUncheckedCreateNestedManyWithoutProblemInput
+  contestProblems?: Prisma.ContestProblemUncheckedCreateNestedManyWithoutProblemInput
+  recommendations?: Prisma.UserProblemRecommendationUncheckedCreateNestedManyWithoutProblemInput
+}
+
+export type ProblemCreateOrConnectWithoutSolveSessionsInput = {
+  where: Prisma.ProblemWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProblemCreateWithoutSolveSessionsInput, Prisma.ProblemUncheckedCreateWithoutSolveSessionsInput>
+}
+
+export type ProblemUpsertWithoutSolveSessionsInput = {
+  update: Prisma.XOR<Prisma.ProblemUpdateWithoutSolveSessionsInput, Prisma.ProblemUncheckedUpdateWithoutSolveSessionsInput>
+  create: Prisma.XOR<Prisma.ProblemCreateWithoutSolveSessionsInput, Prisma.ProblemUncheckedCreateWithoutSolveSessionsInput>
+  where?: Prisma.ProblemWhereInput
+}
+
+export type ProblemUpdateToOneWithWhereWithoutSolveSessionsInput = {
+  where?: Prisma.ProblemWhereInput
+  data: Prisma.XOR<Prisma.ProblemUpdateWithoutSolveSessionsInput, Prisma.ProblemUncheckedUpdateWithoutSolveSessionsInput>
+}
+
+export type ProblemUpdateWithoutSolveSessionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  visibility?: Prisma.EnumProblemVisibilityFieldUpdateOperationsInput | $Enums.ProblemVisibility
+  status?: Prisma.EnumProblemStatusFieldUpdateOperationsInput | $Enums.ProblemStatus
+  reviewStatus?: Prisma.EnumProblemReviewStatusFieldUpdateOperationsInput | $Enums.ProblemReviewStatus
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  author?: Prisma.UserUpdateOneRequiredWithoutAuthoredProblemsNestedInput
+  organization?: Prisma.OrganizationUpdateOneWithoutProblemsNestedInput
+  reviewer?: Prisma.UserUpdateOneWithoutReviewedProblemsNestedInput
+  publishedVersion?: Prisma.ProblemVersionUpdateOneWithoutPublishedForNestedInput
+  reviewedVersion?: Prisma.ProblemVersionUpdateOneWithoutReviewedForNestedInput
+  reviewHistory?: Prisma.ProblemReviewEventUpdateManyWithoutProblemNestedInput
+  versions?: Prisma.ProblemVersionUpdateManyWithoutProblemNestedInput
+  submissions?: Prisma.ProblemSubmissionUpdateManyWithoutProblemNestedInput
+  xpEvents?: Prisma.XpEventUpdateManyWithoutProblemNestedInput
+  ratingEvents?: Prisma.RatingEventUpdateManyWithoutProblemNestedInput
+  executionJobs?: Prisma.ExecutionJobUpdateManyWithoutProblemNestedInput
+  dailyChallenges?: Prisma.DailyChallengeUpdateManyWithoutProblemNestedInput
+  contestProblems?: Prisma.ContestProblemUpdateManyWithoutProblemNestedInput
+  recommendations?: Prisma.UserProblemRecommendationUpdateManyWithoutProblemNestedInput
+}
+
+export type ProblemUncheckedUpdateWithoutSolveSessionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  authorId?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  visibility?: Prisma.EnumProblemVisibilityFieldUpdateOperationsInput | $Enums.ProblemVisibility
+  status?: Prisma.EnumProblemStatusFieldUpdateOperationsInput | $Enums.ProblemStatus
+  reviewStatus?: Prisma.EnumProblemReviewStatusFieldUpdateOperationsInput | $Enums.ProblemReviewStatus
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedVersionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewedVersionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewHistory?: Prisma.ProblemReviewEventUncheckedUpdateManyWithoutProblemNestedInput
+  versions?: Prisma.ProblemVersionUncheckedUpdateManyWithoutProblemNestedInput
+  submissions?: Prisma.ProblemSubmissionUncheckedUpdateManyWithoutProblemNestedInput
+  xpEvents?: Prisma.XpEventUncheckedUpdateManyWithoutProblemNestedInput
+  ratingEvents?: Prisma.RatingEventUncheckedUpdateManyWithoutProblemNestedInput
+  executionJobs?: Prisma.ExecutionJobUncheckedUpdateManyWithoutProblemNestedInput
+  dailyChallenges?: Prisma.DailyChallengeUncheckedUpdateManyWithoutProblemNestedInput
+  contestProblems?: Prisma.ContestProblemUncheckedUpdateManyWithoutProblemNestedInput
+  recommendations?: Prisma.UserProblemRecommendationUncheckedUpdateManyWithoutProblemNestedInput
+}
+
+export type ProblemCreateWithoutContestProblemsInput = {
+  id?: string
+  slug: string
+  visibility?: $Enums.ProblemVisibility
+  status?: $Enums.ProblemStatus
+  reviewStatus?: $Enums.ProblemReviewStatus
+  publishedAt?: Date | string | null
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  submittedAt?: Date | string | null
+  reviewedAt?: Date | string | null
+  reviewNote?: string | null
+  author: Prisma.UserCreateNestedOneWithoutAuthoredProblemsInput
+  organization?: Prisma.OrganizationCreateNestedOneWithoutProblemsInput
+  reviewer?: Prisma.UserCreateNestedOneWithoutReviewedProblemsInput
+  publishedVersion?: Prisma.ProblemVersionCreateNestedOneWithoutPublishedForInput
+  reviewedVersion?: Prisma.ProblemVersionCreateNestedOneWithoutReviewedForInput
+  reviewHistory?: Prisma.ProblemReviewEventCreateNestedManyWithoutProblemInput
+  versions?: Prisma.ProblemVersionCreateNestedManyWithoutProblemInput
+  submissions?: Prisma.ProblemSubmissionCreateNestedManyWithoutProblemInput
+  xpEvents?: Prisma.XpEventCreateNestedManyWithoutProblemInput
+  ratingEvents?: Prisma.RatingEventCreateNestedManyWithoutProblemInput
+  executionJobs?: Prisma.ExecutionJobCreateNestedManyWithoutProblemInput
+  dailyChallenges?: Prisma.DailyChallengeCreateNestedManyWithoutProblemInput
+  solveSessions?: Prisma.ProblemSolveSessionCreateNestedManyWithoutProblemInput
+  recommendations?: Prisma.UserProblemRecommendationCreateNestedManyWithoutProblemInput
+}
+
+export type ProblemUncheckedCreateWithoutContestProblemsInput = {
+  id?: string
+  slug: string
+  authorId: string
+  organizationId?: string | null
+  visibility?: $Enums.ProblemVisibility
+  status?: $Enums.ProblemStatus
+  reviewStatus?: $Enums.ProblemReviewStatus
+  publishedAt?: Date | string | null
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  submittedAt?: Date | string | null
+  reviewedAt?: Date | string | null
+  reviewedById?: string | null
+  reviewNote?: string | null
+  publishedVersionId?: string | null
+  reviewedVersionId?: string | null
+  reviewHistory?: Prisma.ProblemReviewEventUncheckedCreateNestedManyWithoutProblemInput
+  versions?: Prisma.ProblemVersionUncheckedCreateNestedManyWithoutProblemInput
+  submissions?: Prisma.ProblemSubmissionUncheckedCreateNestedManyWithoutProblemInput
+  xpEvents?: Prisma.XpEventUncheckedCreateNestedManyWithoutProblemInput
+  ratingEvents?: Prisma.RatingEventUncheckedCreateNestedManyWithoutProblemInput
+  executionJobs?: Prisma.ExecutionJobUncheckedCreateNestedManyWithoutProblemInput
+  dailyChallenges?: Prisma.DailyChallengeUncheckedCreateNestedManyWithoutProblemInput
+  solveSessions?: Prisma.ProblemSolveSessionUncheckedCreateNestedManyWithoutProblemInput
+  recommendations?: Prisma.UserProblemRecommendationUncheckedCreateNestedManyWithoutProblemInput
+}
+
+export type ProblemCreateOrConnectWithoutContestProblemsInput = {
+  where: Prisma.ProblemWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProblemCreateWithoutContestProblemsInput, Prisma.ProblemUncheckedCreateWithoutContestProblemsInput>
+}
+
+export type ProblemUpsertWithoutContestProblemsInput = {
+  update: Prisma.XOR<Prisma.ProblemUpdateWithoutContestProblemsInput, Prisma.ProblemUncheckedUpdateWithoutContestProblemsInput>
+  create: Prisma.XOR<Prisma.ProblemCreateWithoutContestProblemsInput, Prisma.ProblemUncheckedCreateWithoutContestProblemsInput>
+  where?: Prisma.ProblemWhereInput
+}
+
+export type ProblemUpdateToOneWithWhereWithoutContestProblemsInput = {
+  where?: Prisma.ProblemWhereInput
+  data: Prisma.XOR<Prisma.ProblemUpdateWithoutContestProblemsInput, Prisma.ProblemUncheckedUpdateWithoutContestProblemsInput>
+}
+
+export type ProblemUpdateWithoutContestProblemsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  visibility?: Prisma.EnumProblemVisibilityFieldUpdateOperationsInput | $Enums.ProblemVisibility
+  status?: Prisma.EnumProblemStatusFieldUpdateOperationsInput | $Enums.ProblemStatus
+  reviewStatus?: Prisma.EnumProblemReviewStatusFieldUpdateOperationsInput | $Enums.ProblemReviewStatus
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  author?: Prisma.UserUpdateOneRequiredWithoutAuthoredProblemsNestedInput
+  organization?: Prisma.OrganizationUpdateOneWithoutProblemsNestedInput
+  reviewer?: Prisma.UserUpdateOneWithoutReviewedProblemsNestedInput
+  publishedVersion?: Prisma.ProblemVersionUpdateOneWithoutPublishedForNestedInput
+  reviewedVersion?: Prisma.ProblemVersionUpdateOneWithoutReviewedForNestedInput
+  reviewHistory?: Prisma.ProblemReviewEventUpdateManyWithoutProblemNestedInput
+  versions?: Prisma.ProblemVersionUpdateManyWithoutProblemNestedInput
+  submissions?: Prisma.ProblemSubmissionUpdateManyWithoutProblemNestedInput
+  xpEvents?: Prisma.XpEventUpdateManyWithoutProblemNestedInput
+  ratingEvents?: Prisma.RatingEventUpdateManyWithoutProblemNestedInput
+  executionJobs?: Prisma.ExecutionJobUpdateManyWithoutProblemNestedInput
+  dailyChallenges?: Prisma.DailyChallengeUpdateManyWithoutProblemNestedInput
+  solveSessions?: Prisma.ProblemSolveSessionUpdateManyWithoutProblemNestedInput
+  recommendations?: Prisma.UserProblemRecommendationUpdateManyWithoutProblemNestedInput
+}
+
+export type ProblemUncheckedUpdateWithoutContestProblemsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  authorId?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  visibility?: Prisma.EnumProblemVisibilityFieldUpdateOperationsInput | $Enums.ProblemVisibility
+  status?: Prisma.EnumProblemStatusFieldUpdateOperationsInput | $Enums.ProblemStatus
+  reviewStatus?: Prisma.EnumProblemReviewStatusFieldUpdateOperationsInput | $Enums.ProblemReviewStatus
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedVersionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewedVersionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewHistory?: Prisma.ProblemReviewEventUncheckedUpdateManyWithoutProblemNestedInput
+  versions?: Prisma.ProblemVersionUncheckedUpdateManyWithoutProblemNestedInput
+  submissions?: Prisma.ProblemSubmissionUncheckedUpdateManyWithoutProblemNestedInput
+  xpEvents?: Prisma.XpEventUncheckedUpdateManyWithoutProblemNestedInput
+  ratingEvents?: Prisma.RatingEventUncheckedUpdateManyWithoutProblemNestedInput
+  executionJobs?: Prisma.ExecutionJobUncheckedUpdateManyWithoutProblemNestedInput
+  dailyChallenges?: Prisma.DailyChallengeUncheckedUpdateManyWithoutProblemNestedInput
+  solveSessions?: Prisma.ProblemSolveSessionUncheckedUpdateManyWithoutProblemNestedInput
+  recommendations?: Prisma.UserProblemRecommendationUncheckedUpdateManyWithoutProblemNestedInput
+}
+
+export type ProblemCreateWithoutRecommendationsInput = {
+  id?: string
+  slug: string
+  visibility?: $Enums.ProblemVisibility
+  status?: $Enums.ProblemStatus
+  reviewStatus?: $Enums.ProblemReviewStatus
+  publishedAt?: Date | string | null
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  submittedAt?: Date | string | null
+  reviewedAt?: Date | string | null
+  reviewNote?: string | null
+  author: Prisma.UserCreateNestedOneWithoutAuthoredProblemsInput
+  organization?: Prisma.OrganizationCreateNestedOneWithoutProblemsInput
+  reviewer?: Prisma.UserCreateNestedOneWithoutReviewedProblemsInput
+  publishedVersion?: Prisma.ProblemVersionCreateNestedOneWithoutPublishedForInput
+  reviewedVersion?: Prisma.ProblemVersionCreateNestedOneWithoutReviewedForInput
+  reviewHistory?: Prisma.ProblemReviewEventCreateNestedManyWithoutProblemInput
+  versions?: Prisma.ProblemVersionCreateNestedManyWithoutProblemInput
+  submissions?: Prisma.ProblemSubmissionCreateNestedManyWithoutProblemInput
+  xpEvents?: Prisma.XpEventCreateNestedManyWithoutProblemInput
+  ratingEvents?: Prisma.RatingEventCreateNestedManyWithoutProblemInput
+  executionJobs?: Prisma.ExecutionJobCreateNestedManyWithoutProblemInput
+  dailyChallenges?: Prisma.DailyChallengeCreateNestedManyWithoutProblemInput
+  solveSessions?: Prisma.ProblemSolveSessionCreateNestedManyWithoutProblemInput
+  contestProblems?: Prisma.ContestProblemCreateNestedManyWithoutProblemInput
+}
+
+export type ProblemUncheckedCreateWithoutRecommendationsInput = {
+  id?: string
+  slug: string
+  authorId: string
+  organizationId?: string | null
+  visibility?: $Enums.ProblemVisibility
+  status?: $Enums.ProblemStatus
+  reviewStatus?: $Enums.ProblemReviewStatus
+  publishedAt?: Date | string | null
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  submittedAt?: Date | string | null
+  reviewedAt?: Date | string | null
+  reviewedById?: string | null
+  reviewNote?: string | null
+  publishedVersionId?: string | null
+  reviewedVersionId?: string | null
+  reviewHistory?: Prisma.ProblemReviewEventUncheckedCreateNestedManyWithoutProblemInput
+  versions?: Prisma.ProblemVersionUncheckedCreateNestedManyWithoutProblemInput
+  submissions?: Prisma.ProblemSubmissionUncheckedCreateNestedManyWithoutProblemInput
+  xpEvents?: Prisma.XpEventUncheckedCreateNestedManyWithoutProblemInput
+  ratingEvents?: Prisma.RatingEventUncheckedCreateNestedManyWithoutProblemInput
+  executionJobs?: Prisma.ExecutionJobUncheckedCreateNestedManyWithoutProblemInput
+  dailyChallenges?: Prisma.DailyChallengeUncheckedCreateNestedManyWithoutProblemInput
+  solveSessions?: Prisma.ProblemSolveSessionUncheckedCreateNestedManyWithoutProblemInput
+  contestProblems?: Prisma.ContestProblemUncheckedCreateNestedManyWithoutProblemInput
+}
+
+export type ProblemCreateOrConnectWithoutRecommendationsInput = {
+  where: Prisma.ProblemWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProblemCreateWithoutRecommendationsInput, Prisma.ProblemUncheckedCreateWithoutRecommendationsInput>
+}
+
+export type ProblemUpsertWithoutRecommendationsInput = {
+  update: Prisma.XOR<Prisma.ProblemUpdateWithoutRecommendationsInput, Prisma.ProblemUncheckedUpdateWithoutRecommendationsInput>
+  create: Prisma.XOR<Prisma.ProblemCreateWithoutRecommendationsInput, Prisma.ProblemUncheckedCreateWithoutRecommendationsInput>
+  where?: Prisma.ProblemWhereInput
+}
+
+export type ProblemUpdateToOneWithWhereWithoutRecommendationsInput = {
+  where?: Prisma.ProblemWhereInput
+  data: Prisma.XOR<Prisma.ProblemUpdateWithoutRecommendationsInput, Prisma.ProblemUncheckedUpdateWithoutRecommendationsInput>
+}
+
+export type ProblemUpdateWithoutRecommendationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  visibility?: Prisma.EnumProblemVisibilityFieldUpdateOperationsInput | $Enums.ProblemVisibility
+  status?: Prisma.EnumProblemStatusFieldUpdateOperationsInput | $Enums.ProblemStatus
+  reviewStatus?: Prisma.EnumProblemReviewStatusFieldUpdateOperationsInput | $Enums.ProblemReviewStatus
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  author?: Prisma.UserUpdateOneRequiredWithoutAuthoredProblemsNestedInput
+  organization?: Prisma.OrganizationUpdateOneWithoutProblemsNestedInput
+  reviewer?: Prisma.UserUpdateOneWithoutReviewedProblemsNestedInput
+  publishedVersion?: Prisma.ProblemVersionUpdateOneWithoutPublishedForNestedInput
+  reviewedVersion?: Prisma.ProblemVersionUpdateOneWithoutReviewedForNestedInput
+  reviewHistory?: Prisma.ProblemReviewEventUpdateManyWithoutProblemNestedInput
+  versions?: Prisma.ProblemVersionUpdateManyWithoutProblemNestedInput
+  submissions?: Prisma.ProblemSubmissionUpdateManyWithoutProblemNestedInput
+  xpEvents?: Prisma.XpEventUpdateManyWithoutProblemNestedInput
+  ratingEvents?: Prisma.RatingEventUpdateManyWithoutProblemNestedInput
+  executionJobs?: Prisma.ExecutionJobUpdateManyWithoutProblemNestedInput
+  dailyChallenges?: Prisma.DailyChallengeUpdateManyWithoutProblemNestedInput
+  solveSessions?: Prisma.ProblemSolveSessionUpdateManyWithoutProblemNestedInput
+  contestProblems?: Prisma.ContestProblemUpdateManyWithoutProblemNestedInput
+}
+
+export type ProblemUncheckedUpdateWithoutRecommendationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  authorId?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  visibility?: Prisma.EnumProblemVisibilityFieldUpdateOperationsInput | $Enums.ProblemVisibility
+  status?: Prisma.EnumProblemStatusFieldUpdateOperationsInput | $Enums.ProblemStatus
+  reviewStatus?: Prisma.EnumProblemReviewStatusFieldUpdateOperationsInput | $Enums.ProblemReviewStatus
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedVersionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewedVersionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewHistory?: Prisma.ProblemReviewEventUncheckedUpdateManyWithoutProblemNestedInput
+  versions?: Prisma.ProblemVersionUncheckedUpdateManyWithoutProblemNestedInput
+  submissions?: Prisma.ProblemSubmissionUncheckedUpdateManyWithoutProblemNestedInput
+  xpEvents?: Prisma.XpEventUncheckedUpdateManyWithoutProblemNestedInput
+  ratingEvents?: Prisma.RatingEventUncheckedUpdateManyWithoutProblemNestedInput
+  executionJobs?: Prisma.ExecutionJobUncheckedUpdateManyWithoutProblemNestedInput
+  dailyChallenges?: Prisma.DailyChallengeUncheckedUpdateManyWithoutProblemNestedInput
+  solveSessions?: Prisma.ProblemSolveSessionUncheckedUpdateManyWithoutProblemNestedInput
+  contestProblems?: Prisma.ContestProblemUncheckedUpdateManyWithoutProblemNestedInput
 }
 
 export type ProblemCreateManyAuthorInput = {
@@ -1527,6 +2927,14 @@ export type ProblemUpdateWithoutAuthorInput = {
   reviewedVersion?: Prisma.ProblemVersionUpdateOneWithoutReviewedForNestedInput
   reviewHistory?: Prisma.ProblemReviewEventUpdateManyWithoutProblemNestedInput
   versions?: Prisma.ProblemVersionUpdateManyWithoutProblemNestedInput
+  submissions?: Prisma.ProblemSubmissionUpdateManyWithoutProblemNestedInput
+  xpEvents?: Prisma.XpEventUpdateManyWithoutProblemNestedInput
+  ratingEvents?: Prisma.RatingEventUpdateManyWithoutProblemNestedInput
+  executionJobs?: Prisma.ExecutionJobUpdateManyWithoutProblemNestedInput
+  dailyChallenges?: Prisma.DailyChallengeUpdateManyWithoutProblemNestedInput
+  solveSessions?: Prisma.ProblemSolveSessionUpdateManyWithoutProblemNestedInput
+  contestProblems?: Prisma.ContestProblemUpdateManyWithoutProblemNestedInput
+  recommendations?: Prisma.UserProblemRecommendationUpdateManyWithoutProblemNestedInput
 }
 
 export type ProblemUncheckedUpdateWithoutAuthorInput = {
@@ -1548,6 +2956,14 @@ export type ProblemUncheckedUpdateWithoutAuthorInput = {
   reviewedVersionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewHistory?: Prisma.ProblemReviewEventUncheckedUpdateManyWithoutProblemNestedInput
   versions?: Prisma.ProblemVersionUncheckedUpdateManyWithoutProblemNestedInput
+  submissions?: Prisma.ProblemSubmissionUncheckedUpdateManyWithoutProblemNestedInput
+  xpEvents?: Prisma.XpEventUncheckedUpdateManyWithoutProblemNestedInput
+  ratingEvents?: Prisma.RatingEventUncheckedUpdateManyWithoutProblemNestedInput
+  executionJobs?: Prisma.ExecutionJobUncheckedUpdateManyWithoutProblemNestedInput
+  dailyChallenges?: Prisma.DailyChallengeUncheckedUpdateManyWithoutProblemNestedInput
+  solveSessions?: Prisma.ProblemSolveSessionUncheckedUpdateManyWithoutProblemNestedInput
+  contestProblems?: Prisma.ContestProblemUncheckedUpdateManyWithoutProblemNestedInput
+  recommendations?: Prisma.UserProblemRecommendationUncheckedUpdateManyWithoutProblemNestedInput
 }
 
 export type ProblemUncheckedUpdateManyWithoutAuthorInput = {
@@ -1588,6 +3004,14 @@ export type ProblemUpdateWithoutReviewerInput = {
   reviewedVersion?: Prisma.ProblemVersionUpdateOneWithoutReviewedForNestedInput
   reviewHistory?: Prisma.ProblemReviewEventUpdateManyWithoutProblemNestedInput
   versions?: Prisma.ProblemVersionUpdateManyWithoutProblemNestedInput
+  submissions?: Prisma.ProblemSubmissionUpdateManyWithoutProblemNestedInput
+  xpEvents?: Prisma.XpEventUpdateManyWithoutProblemNestedInput
+  ratingEvents?: Prisma.RatingEventUpdateManyWithoutProblemNestedInput
+  executionJobs?: Prisma.ExecutionJobUpdateManyWithoutProblemNestedInput
+  dailyChallenges?: Prisma.DailyChallengeUpdateManyWithoutProblemNestedInput
+  solveSessions?: Prisma.ProblemSolveSessionUpdateManyWithoutProblemNestedInput
+  contestProblems?: Prisma.ContestProblemUpdateManyWithoutProblemNestedInput
+  recommendations?: Prisma.UserProblemRecommendationUpdateManyWithoutProblemNestedInput
 }
 
 export type ProblemUncheckedUpdateWithoutReviewerInput = {
@@ -1609,6 +3033,14 @@ export type ProblemUncheckedUpdateWithoutReviewerInput = {
   reviewedVersionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewHistory?: Prisma.ProblemReviewEventUncheckedUpdateManyWithoutProblemNestedInput
   versions?: Prisma.ProblemVersionUncheckedUpdateManyWithoutProblemNestedInput
+  submissions?: Prisma.ProblemSubmissionUncheckedUpdateManyWithoutProblemNestedInput
+  xpEvents?: Prisma.XpEventUncheckedUpdateManyWithoutProblemNestedInput
+  ratingEvents?: Prisma.RatingEventUncheckedUpdateManyWithoutProblemNestedInput
+  executionJobs?: Prisma.ExecutionJobUncheckedUpdateManyWithoutProblemNestedInput
+  dailyChallenges?: Prisma.DailyChallengeUncheckedUpdateManyWithoutProblemNestedInput
+  solveSessions?: Prisma.ProblemSolveSessionUncheckedUpdateManyWithoutProblemNestedInput
+  contestProblems?: Prisma.ContestProblemUncheckedUpdateManyWithoutProblemNestedInput
+  recommendations?: Prisma.UserProblemRecommendationUncheckedUpdateManyWithoutProblemNestedInput
 }
 
 export type ProblemUncheckedUpdateManyWithoutReviewerInput = {
@@ -1668,6 +3100,14 @@ export type ProblemUpdateWithoutOrganizationInput = {
   reviewedVersion?: Prisma.ProblemVersionUpdateOneWithoutReviewedForNestedInput
   reviewHistory?: Prisma.ProblemReviewEventUpdateManyWithoutProblemNestedInput
   versions?: Prisma.ProblemVersionUpdateManyWithoutProblemNestedInput
+  submissions?: Prisma.ProblemSubmissionUpdateManyWithoutProblemNestedInput
+  xpEvents?: Prisma.XpEventUpdateManyWithoutProblemNestedInput
+  ratingEvents?: Prisma.RatingEventUpdateManyWithoutProblemNestedInput
+  executionJobs?: Prisma.ExecutionJobUpdateManyWithoutProblemNestedInput
+  dailyChallenges?: Prisma.DailyChallengeUpdateManyWithoutProblemNestedInput
+  solveSessions?: Prisma.ProblemSolveSessionUpdateManyWithoutProblemNestedInput
+  contestProblems?: Prisma.ContestProblemUpdateManyWithoutProblemNestedInput
+  recommendations?: Prisma.UserProblemRecommendationUpdateManyWithoutProblemNestedInput
 }
 
 export type ProblemUncheckedUpdateWithoutOrganizationInput = {
@@ -1689,6 +3129,14 @@ export type ProblemUncheckedUpdateWithoutOrganizationInput = {
   reviewedVersionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewHistory?: Prisma.ProblemReviewEventUncheckedUpdateManyWithoutProblemNestedInput
   versions?: Prisma.ProblemVersionUncheckedUpdateManyWithoutProblemNestedInput
+  submissions?: Prisma.ProblemSubmissionUncheckedUpdateManyWithoutProblemNestedInput
+  xpEvents?: Prisma.XpEventUncheckedUpdateManyWithoutProblemNestedInput
+  ratingEvents?: Prisma.RatingEventUncheckedUpdateManyWithoutProblemNestedInput
+  executionJobs?: Prisma.ExecutionJobUncheckedUpdateManyWithoutProblemNestedInput
+  dailyChallenges?: Prisma.DailyChallengeUncheckedUpdateManyWithoutProblemNestedInput
+  solveSessions?: Prisma.ProblemSolveSessionUncheckedUpdateManyWithoutProblemNestedInput
+  contestProblems?: Prisma.ContestProblemUncheckedUpdateManyWithoutProblemNestedInput
+  recommendations?: Prisma.UserProblemRecommendationUncheckedUpdateManyWithoutProblemNestedInput
 }
 
 export type ProblemUncheckedUpdateManyWithoutOrganizationInput = {
@@ -1718,11 +3166,27 @@ export type ProblemUncheckedUpdateManyWithoutOrganizationInput = {
 export type ProblemCountOutputType = {
   reviewHistory: number
   versions: number
+  submissions: number
+  xpEvents: number
+  ratingEvents: number
+  executionJobs: number
+  dailyChallenges: number
+  solveSessions: number
+  contestProblems: number
+  recommendations: number
 }
 
 export type ProblemCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   reviewHistory?: boolean | ProblemCountOutputTypeCountReviewHistoryArgs
   versions?: boolean | ProblemCountOutputTypeCountVersionsArgs
+  submissions?: boolean | ProblemCountOutputTypeCountSubmissionsArgs
+  xpEvents?: boolean | ProblemCountOutputTypeCountXpEventsArgs
+  ratingEvents?: boolean | ProblemCountOutputTypeCountRatingEventsArgs
+  executionJobs?: boolean | ProblemCountOutputTypeCountExecutionJobsArgs
+  dailyChallenges?: boolean | ProblemCountOutputTypeCountDailyChallengesArgs
+  solveSessions?: boolean | ProblemCountOutputTypeCountSolveSessionsArgs
+  contestProblems?: boolean | ProblemCountOutputTypeCountContestProblemsArgs
+  recommendations?: boolean | ProblemCountOutputTypeCountRecommendationsArgs
 }
 
 /**
@@ -1747,6 +3211,62 @@ export type ProblemCountOutputTypeCountReviewHistoryArgs<ExtArgs extends runtime
  */
 export type ProblemCountOutputTypeCountVersionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.ProblemVersionWhereInput
+}
+
+/**
+ * ProblemCountOutputType without action
+ */
+export type ProblemCountOutputTypeCountSubmissionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ProblemSubmissionWhereInput
+}
+
+/**
+ * ProblemCountOutputType without action
+ */
+export type ProblemCountOutputTypeCountXpEventsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.XpEventWhereInput
+}
+
+/**
+ * ProblemCountOutputType without action
+ */
+export type ProblemCountOutputTypeCountRatingEventsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.RatingEventWhereInput
+}
+
+/**
+ * ProblemCountOutputType without action
+ */
+export type ProblemCountOutputTypeCountExecutionJobsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ExecutionJobWhereInput
+}
+
+/**
+ * ProblemCountOutputType without action
+ */
+export type ProblemCountOutputTypeCountDailyChallengesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DailyChallengeWhereInput
+}
+
+/**
+ * ProblemCountOutputType without action
+ */
+export type ProblemCountOutputTypeCountSolveSessionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ProblemSolveSessionWhereInput
+}
+
+/**
+ * ProblemCountOutputType without action
+ */
+export type ProblemCountOutputTypeCountContestProblemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ContestProblemWhereInput
+}
+
+/**
+ * ProblemCountOutputType without action
+ */
+export type ProblemCountOutputTypeCountRecommendationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.UserProblemRecommendationWhereInput
 }
 
 
@@ -1775,6 +3295,14 @@ export type ProblemSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   reviewedVersion?: boolean | Prisma.Problem$reviewedVersionArgs<ExtArgs>
   reviewHistory?: boolean | Prisma.Problem$reviewHistoryArgs<ExtArgs>
   versions?: boolean | Prisma.Problem$versionsArgs<ExtArgs>
+  submissions?: boolean | Prisma.Problem$submissionsArgs<ExtArgs>
+  xpEvents?: boolean | Prisma.Problem$xpEventsArgs<ExtArgs>
+  ratingEvents?: boolean | Prisma.Problem$ratingEventsArgs<ExtArgs>
+  executionJobs?: boolean | Prisma.Problem$executionJobsArgs<ExtArgs>
+  dailyChallenges?: boolean | Prisma.Problem$dailyChallengesArgs<ExtArgs>
+  solveSessions?: boolean | Prisma.Problem$solveSessionsArgs<ExtArgs>
+  contestProblems?: boolean | Prisma.Problem$contestProblemsArgs<ExtArgs>
+  recommendations?: boolean | Prisma.Problem$recommendationsArgs<ExtArgs>
   _count?: boolean | Prisma.ProblemCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["problem"]>
 
@@ -1857,6 +3385,14 @@ export type ProblemInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   reviewedVersion?: boolean | Prisma.Problem$reviewedVersionArgs<ExtArgs>
   reviewHistory?: boolean | Prisma.Problem$reviewHistoryArgs<ExtArgs>
   versions?: boolean | Prisma.Problem$versionsArgs<ExtArgs>
+  submissions?: boolean | Prisma.Problem$submissionsArgs<ExtArgs>
+  xpEvents?: boolean | Prisma.Problem$xpEventsArgs<ExtArgs>
+  ratingEvents?: boolean | Prisma.Problem$ratingEventsArgs<ExtArgs>
+  executionJobs?: boolean | Prisma.Problem$executionJobsArgs<ExtArgs>
+  dailyChallenges?: boolean | Prisma.Problem$dailyChallengesArgs<ExtArgs>
+  solveSessions?: boolean | Prisma.Problem$solveSessionsArgs<ExtArgs>
+  contestProblems?: boolean | Prisma.Problem$contestProblemsArgs<ExtArgs>
+  recommendations?: boolean | Prisma.Problem$recommendationsArgs<ExtArgs>
   _count?: boolean | Prisma.ProblemCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ProblemIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1884,6 +3420,14 @@ export type $ProblemPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     reviewedVersion: Prisma.$ProblemVersionPayload<ExtArgs> | null
     reviewHistory: Prisma.$ProblemReviewEventPayload<ExtArgs>[]
     versions: Prisma.$ProblemVersionPayload<ExtArgs>[]
+    submissions: Prisma.$ProblemSubmissionPayload<ExtArgs>[]
+    xpEvents: Prisma.$XpEventPayload<ExtArgs>[]
+    ratingEvents: Prisma.$RatingEventPayload<ExtArgs>[]
+    executionJobs: Prisma.$ExecutionJobPayload<ExtArgs>[]
+    dailyChallenges: Prisma.$DailyChallengePayload<ExtArgs>[]
+    solveSessions: Prisma.$ProblemSolveSessionPayload<ExtArgs>[]
+    contestProblems: Prisma.$ContestProblemPayload<ExtArgs>[]
+    recommendations: Prisma.$UserProblemRecommendationPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2304,6 +3848,14 @@ export interface Prisma__ProblemClient<T, Null = never, ExtArgs extends runtime.
   reviewedVersion<T extends Prisma.Problem$reviewedVersionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Problem$reviewedVersionArgs<ExtArgs>>): Prisma.Prisma__ProblemVersionClient<runtime.Types.Result.GetResult<Prisma.$ProblemVersionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   reviewHistory<T extends Prisma.Problem$reviewHistoryArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Problem$reviewHistoryArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProblemReviewEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   versions<T extends Prisma.Problem$versionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Problem$versionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProblemVersionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  submissions<T extends Prisma.Problem$submissionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Problem$submissionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProblemSubmissionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  xpEvents<T extends Prisma.Problem$xpEventsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Problem$xpEventsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$XpEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  ratingEvents<T extends Prisma.Problem$ratingEventsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Problem$ratingEventsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RatingEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  executionJobs<T extends Prisma.Problem$executionJobsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Problem$executionJobsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExecutionJobPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  dailyChallenges<T extends Prisma.Problem$dailyChallengesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Problem$dailyChallengesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DailyChallengePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  solveSessions<T extends Prisma.Problem$solveSessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Problem$solveSessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProblemSolveSessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  contestProblems<T extends Prisma.Problem$contestProblemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Problem$contestProblemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ContestProblemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  recommendations<T extends Prisma.Problem$recommendationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Problem$recommendationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserProblemRecommendationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2872,6 +4424,198 @@ export type Problem$versionsArgs<ExtArgs extends runtime.Types.Extensions.Intern
   take?: number
   skip?: number
   distinct?: Prisma.ProblemVersionScalarFieldEnum | Prisma.ProblemVersionScalarFieldEnum[]
+}
+
+/**
+ * Problem.submissions
+ */
+export type Problem$submissionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ProblemSubmission
+   */
+  select?: Prisma.ProblemSubmissionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ProblemSubmission
+   */
+  omit?: Prisma.ProblemSubmissionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProblemSubmissionInclude<ExtArgs> | null
+  where?: Prisma.ProblemSubmissionWhereInput
+  orderBy?: Prisma.ProblemSubmissionOrderByWithRelationInput | Prisma.ProblemSubmissionOrderByWithRelationInput[]
+  cursor?: Prisma.ProblemSubmissionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ProblemSubmissionScalarFieldEnum | Prisma.ProblemSubmissionScalarFieldEnum[]
+}
+
+/**
+ * Problem.xpEvents
+ */
+export type Problem$xpEventsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the XpEvent
+   */
+  select?: Prisma.XpEventSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the XpEvent
+   */
+  omit?: Prisma.XpEventOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.XpEventInclude<ExtArgs> | null
+  where?: Prisma.XpEventWhereInput
+  orderBy?: Prisma.XpEventOrderByWithRelationInput | Prisma.XpEventOrderByWithRelationInput[]
+  cursor?: Prisma.XpEventWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.XpEventScalarFieldEnum | Prisma.XpEventScalarFieldEnum[]
+}
+
+/**
+ * Problem.ratingEvents
+ */
+export type Problem$ratingEventsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RatingEvent
+   */
+  select?: Prisma.RatingEventSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the RatingEvent
+   */
+  omit?: Prisma.RatingEventOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RatingEventInclude<ExtArgs> | null
+  where?: Prisma.RatingEventWhereInput
+  orderBy?: Prisma.RatingEventOrderByWithRelationInput | Prisma.RatingEventOrderByWithRelationInput[]
+  cursor?: Prisma.RatingEventWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.RatingEventScalarFieldEnum | Prisma.RatingEventScalarFieldEnum[]
+}
+
+/**
+ * Problem.executionJobs
+ */
+export type Problem$executionJobsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ExecutionJob
+   */
+  select?: Prisma.ExecutionJobSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ExecutionJob
+   */
+  omit?: Prisma.ExecutionJobOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ExecutionJobInclude<ExtArgs> | null
+  where?: Prisma.ExecutionJobWhereInput
+  orderBy?: Prisma.ExecutionJobOrderByWithRelationInput | Prisma.ExecutionJobOrderByWithRelationInput[]
+  cursor?: Prisma.ExecutionJobWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ExecutionJobScalarFieldEnum | Prisma.ExecutionJobScalarFieldEnum[]
+}
+
+/**
+ * Problem.dailyChallenges
+ */
+export type Problem$dailyChallengesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DailyChallenge
+   */
+  select?: Prisma.DailyChallengeSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DailyChallenge
+   */
+  omit?: Prisma.DailyChallengeOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DailyChallengeInclude<ExtArgs> | null
+  where?: Prisma.DailyChallengeWhereInput
+  orderBy?: Prisma.DailyChallengeOrderByWithRelationInput | Prisma.DailyChallengeOrderByWithRelationInput[]
+  cursor?: Prisma.DailyChallengeWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DailyChallengeScalarFieldEnum | Prisma.DailyChallengeScalarFieldEnum[]
+}
+
+/**
+ * Problem.solveSessions
+ */
+export type Problem$solveSessionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ProblemSolveSession
+   */
+  select?: Prisma.ProblemSolveSessionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ProblemSolveSession
+   */
+  omit?: Prisma.ProblemSolveSessionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProblemSolveSessionInclude<ExtArgs> | null
+  where?: Prisma.ProblemSolveSessionWhereInput
+  orderBy?: Prisma.ProblemSolveSessionOrderByWithRelationInput | Prisma.ProblemSolveSessionOrderByWithRelationInput[]
+  cursor?: Prisma.ProblemSolveSessionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ProblemSolveSessionScalarFieldEnum | Prisma.ProblemSolveSessionScalarFieldEnum[]
+}
+
+/**
+ * Problem.contestProblems
+ */
+export type Problem$contestProblemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ContestProblem
+   */
+  select?: Prisma.ContestProblemSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ContestProblem
+   */
+  omit?: Prisma.ContestProblemOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ContestProblemInclude<ExtArgs> | null
+  where?: Prisma.ContestProblemWhereInput
+  orderBy?: Prisma.ContestProblemOrderByWithRelationInput | Prisma.ContestProblemOrderByWithRelationInput[]
+  cursor?: Prisma.ContestProblemWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ContestProblemScalarFieldEnum | Prisma.ContestProblemScalarFieldEnum[]
+}
+
+/**
+ * Problem.recommendations
+ */
+export type Problem$recommendationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the UserProblemRecommendation
+   */
+  select?: Prisma.UserProblemRecommendationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the UserProblemRecommendation
+   */
+  omit?: Prisma.UserProblemRecommendationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserProblemRecommendationInclude<ExtArgs> | null
+  where?: Prisma.UserProblemRecommendationWhereInput
+  orderBy?: Prisma.UserProblemRecommendationOrderByWithRelationInput | Prisma.UserProblemRecommendationOrderByWithRelationInput[]
+  cursor?: Prisma.UserProblemRecommendationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.UserProblemRecommendationScalarFieldEnum | Prisma.UserProblemRecommendationScalarFieldEnum[]
 }
 
 /**

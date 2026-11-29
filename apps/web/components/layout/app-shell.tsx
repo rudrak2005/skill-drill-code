@@ -5,13 +5,25 @@ import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 
-import { getCurrentUser, signOut, type AuthUser } from "../../lib/auth-api";
+import {
+  getCurrentUser,
+  signOut,
+  type AuthUser,
+} from "../../lib/auth-api";
 import { Button } from "../ui/button";
 import { Input } from "../ui/primitives";
 import { Icon, type IconName } from "../ui/icons";
+import { BrandLogo } from "../ui/brand-logo";
 import { DropdownMenu } from "../ui/dropdown-menu";
 import { Tooltip } from "../ui/tooltip";
 import { useToast } from "../ui/toast";
+import { AssistantWidget } from "../ai/assistant-widget";
+import { AdminShell } from "../admin/admin-shell";
+import {
+  WorkspaceListDrawer,
+  detectFocusWorkspace,
+  getFocusLabel,
+} from "./workspace-list-drawer";
 
 type NavItem = {
   label: string;
@@ -29,42 +41,53 @@ const AUTH_ROUTES = [
 ];
 
 const mainItems: NavItem[] = [
-  { label: "Home", icon: "home", href: "#overview" },
-  { label: "Problems", icon: "code", href: "#problem-workspace" },
-  { label: "Contests", icon: "trophy" },
-  { label: "AI Coach", icon: "sparkles" },
-  { label: "Placement", icon: "briefcase" },
-  { label: "SQL / DBMS", icon: "database" },
-  { label: "System Design", icon: "network" },
-  { label: "Interview", icon: "users" },
-  { label: "Progress", icon: "chart" },
+  { label: "Home", icon: "home", href: "/home" },
+  { label: "Problems", icon: "code", href: "/problems" },
+  { label: "Contests", icon: "trophy", href: "/contests" },
+  { label: "Skill Graph", icon: "network", href: "/skill-graph" },
+  { label: "Recommendations", icon: "sparkles", href: "/recommendations" },
+  { label: "Roadmap", icon: "briefcase", href: "/roadmap" },
+  { label: "SQL Workspace", icon: "database", href: "/sql-workspace" },
+  { label: "DBMS Lab", icon: "layers", href: "/dbms" },
+  { label: "Assessments", icon: "book-open", href: "/assessments" },
+  { label: "Skill Passport", icon: "trophy", href: "/passport" },
+  { label: "System Design", icon: "network", href: "/system-design" },
+  { label: "Interview", icon: "users", href: "/interview" },
+  { label: "DSA Projects", icon: "code", href: "/projects" },
+  { label: "Visualizer", icon: "chart", href: "/visualization" },
+  { label: "Workspace IDE", icon: "code", href: "/workspace" },
+  { label: "Collaborate", icon: "users", href: "/collaboration" },
+  { label: "Study Groups", icon: "users", href: "/study-groups" },
+  { label: "Forums", icon: "book-open", href: "/forums" },
+  { label: "Social", icon: "users", href: "/social" },
+  { label: "Gamification", icon: "trophy", href: "/gamification" },
+  { label: "Jobs", icon: "briefcase", href: "/jobs" },
+  { label: "Recruiter", icon: "users", href: "/recruiter" },
+  { label: "Plans & Billing", icon: "briefcase", href: "/billing" },
+  { label: "Integrity & Anti-Cheat", icon: "layers", href: "/integrity" },
+  { label: "Proctoring", icon: "layers", href: "/proctoring" },
+  { label: "Notifications", icon: "sparkles", href: "/notifications" },
+  { label: "Accessibility", icon: "book-open", href: "/accessibility" },
+  { label: "Mobile & PWA", icon: "sparkles", href: "/mobile" },
+  { label: "Hardening", icon: "layers", href: "/hardening" },
+  { label: "Release v1.0", icon: "sparkles", href: "/release" },
+  { label: "Progress", icon: "chart", href: "/progress" },
 ];
 
 const secondaryItems: NavItem[] = [
-  { label: "Community", icon: "users" },
-  { label: "Bookmarks", icon: "bookmark" },
-  { label: "Settings", icon: "settings" },
+  { label: "Community", icon: "users", href: "/community" },
+  { label: "Bookmarks", icon: "bookmark", href: "/bookmarks" },
+  { label: "Settings", icon: "settings", href: "/settings" },
 ];
 
 function Brand() {
   return (
     <Link
       href="/"
-      aria-label="AlgoArenaAI home"
-      className="flex min-w-0 items-center gap-2.5"
+      aria-label="SkillDrillCode home"
+      className="flex min-w-0 items-center"
     >
-      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent text-accent-foreground shadow-sm">
-        <Icon name="code" size={22} />
-      </span>
-
-      <span className="min-w-0">
-        <span className="block truncate text-[17px] font-bold tracking-tight">
-          AlgoArenaAI
-        </span>
-        <span className="mt-0.5 block text-[9px] font-medium uppercase tracking-[0.19em] text-muted">
-          Think · Code · Grow
-        </span>
-      </span>
+      <BrandLogo size={38} subtitle="Drill · Code · Grow" />
     </Link>
   );
 }
@@ -88,7 +111,10 @@ function NavigationItems({
         const inner = (
           <>
             <Icon name={item.icon} size={18} />
-            <span className="min-w-0 flex-1 truncate">{item.label}</span>
+            <span className="min-w-0 flex-1 truncate">
+              {item.label}
+            </span>
+
             {!item.href && (
               <span className="rounded-md border border-border px-1.5 py-0.5 text-[9px] font-medium text-muted">
                 Later
@@ -120,13 +146,14 @@ function NavigationItems({
           <button
             key={item.label}
             type="button"
-            onClick={() =>
+            onClick={() => {
+              onNavigate?.();
               notify(`${item.label} is planned for a later milestone.`, {
                 description:
                   "The navigation will become active when the feature is implemented.",
                 variant: "info",
-              })
-            }
+              });
+            }}
             title={`${item.label} is not implemented yet`}
             className="flex min-h-10 items-center gap-3 rounded-xl px-3 text-left text-sm text-muted transition-colors hover:bg-surface-muted hover:text-foreground"
           >
@@ -140,9 +167,11 @@ function NavigationItems({
 
 function Sidebar({
   mobile = false,
+  active,
   onNavigate,
 }: {
   mobile?: boolean;
+  active: string;
   onNavigate?: () => void;
 }) {
   return (
@@ -150,8 +179,8 @@ function Sidebar({
       aria-label="Main navigation"
       className={
         mobile
-          ? "flex h-full w-[min(84vw,300px)] flex-col border-r border-border bg-surface-solid p-4"
-          : "hidden w-[244px] shrink-0 border-r border-border/80 bg-surface/65 px-4 py-5 lg:flex lg:flex-col"
+          ? "flex h-full w-[min(84vw,300px)] flex-col overflow-y-auto border-r border-border bg-surface-solid p-4"
+          : "hidden fixed top-[76px] bottom-0 left-0 z-20 w-[244px] overflow-y-auto border-r border-border/80 bg-surface/90 px-4 py-5 backdrop-blur-md lg:flex lg:flex-col"
       }
     >
       {mobile && (
@@ -166,7 +195,7 @@ function Sidebar({
 
       <NavigationItems
         items={mainItems}
-        active="Problems"
+        active={active}
         onNavigate={onNavigate}
       />
 
@@ -180,41 +209,72 @@ function Sidebar({
 
       <div className="mt-auto rounded-2xl border border-border bg-surface-muted/70 p-4">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-medium text-muted">Your journey</span>
+          <span className="text-xs font-medium text-muted">
+            Your journey
+          </span>
           <Icon name="sparkles" size={16} className="text-accent" />
         </div>
-        <p className="mt-2 text-sm font-semibold">Think. Code. Grow.</p>
+
+        <p className="mt-2 text-sm font-semibold">
+          Think. Code. Grow.
+        </p>
+
         <p className="mt-1 text-xs leading-5 text-muted">
           Build consistency, one problem at a time.
         </p>
       </div>
 
       <p className="mt-4 px-3 text-[10px] text-muted">
-        AlgoArenaAI · v0.1.0
+        SkillDrillCode · v0.1.0
       </p>
     </aside>
   );
 }
 
-export function AppShell({ children }: { children: ReactNode }) {
+function getActiveNavigation(pathname: string): string {
+  if (pathname === "/progress" || pathname.startsWith("/progress/")) {
+    return "Progress";
+  }
+
+  if (pathname === "/problems" || pathname.startsWith("/problems/")) {
+    return "Problems";
+  }
+
+  if (pathname === "/") {
+    return "Home";
+  }
+
+  return "";
+}
+
+export function AppShell({
+  children,
+}: {
+  children: ReactNode;
+}) {
   const pathname = usePathname();
   const router = useRouter();
   const { notify } = useToast();
 
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [focusDrawerOpen, setFocusDrawerOpen] = useState(false);
   const [darkMode, setDarkMode] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
+  const [currentUser, setCurrentUser] =
+    useState<AuthUser | null>(null);
 
   const isAuthRoute = AUTH_ROUTES.includes(pathname);
+  const isLandingRoute = pathname === "/" || pathname === "/landing";
+  const activeNavigation = getActiveNavigation(pathname);
+  const focusKind = detectFocusWorkspace(pathname);
+  const isFocusRoute = focusKind !== null;
 
-  // Restore the existing server session when viewing workspace pages.
   useEffect(() => {
     let cancelled = false;
 
     if (AUTH_ROUTES.includes(pathname)) {
-      setCurrentUser(null);
-
+      // Authentication routes render without the workspace shell.
+      // Do not mutate React state synchronously within the effect.
       return () => {
         cancelled = true;
       };
@@ -227,7 +287,6 @@ export function AppShell({ children }: { children: ReactNode }) {
         }
       })
       .catch(() => {
-        // Unauthenticated sessions should display the Guest account state.
         if (!cancelled) {
           setCurrentUser(null);
         }
@@ -238,23 +297,31 @@ export function AppShell({ children }: { children: ReactNode }) {
     };
   }, [pathname]);
 
-  // Restore the preferred theme.
   useEffect(() => {
-    const savedTheme = localStorage.getItem("algoarena-theme");
+    let savedTheme = "light";
+
+    try {
+      savedTheme = localStorage.getItem("algoarena-theme") ?? "light";
+    } catch {
+      // Keep the default light theme if storage is unavailable.
+    }
+
     const shouldUseDark = savedTheme === "dark";
 
-    document.documentElement.dataset.theme = shouldUseDark ? "dark" : "light";
-    setDarkMode(shouldUseDark);
+    document.documentElement.dataset.theme =
+      shouldUseDark ? "dark" : "light";
+
+    const frameId = window.requestAnimationFrame(() => {
+      setDarkMode(shouldUseDark);
+    });
+
+    return () => window.cancelAnimationFrame(frameId);
   }, []);
 
-  // Close the mobile drawer after navigation.
   useEffect(() => {
-    setMobileOpen(false);
-  }, [pathname]);
-
-  // Allow the Escape key to dismiss the mobile drawer.
-  useEffect(() => {
-    if (!mobileOpen) return;
+    if (!mobileOpen) {
+      return;
+    }
 
     function handleEscape(event: KeyboardEvent) {
       if (event.key === "Escape") {
@@ -263,25 +330,41 @@ export function AppShell({ children }: { children: ReactNode }) {
     }
 
     document.addEventListener("keydown", handleEscape);
-    return () => document.removeEventListener("keydown", handleEscape);
+
+    return () => {
+      document.removeEventListener("keydown", handleEscape);
+    };
   }, [mobileOpen]);
 
   function toggleTheme() {
     const nextDark = !darkMode;
 
     setDarkMode(nextDark);
-    document.documentElement.dataset.theme = nextDark ? "dark" : "light";
-    localStorage.setItem("algoarena-theme", nextDark ? "dark" : "light");
+
+    document.documentElement.dataset.theme =
+      nextDark ? "dark" : "light";
+
+    try {
+      localStorage.setItem(
+        "algoarena-theme",
+        nextDark ? "dark" : "light",
+      );
+    } catch {
+      notify("Theme changed for this session.", {
+        variant: "info",
+      });
+    }
   }
 
   function handleSearch() {
-    if (!searchQuery.trim()) return;
+    const term = searchQuery.trim();
 
-    notify("Search is not connected yet.", {
-      description:
-        "The search UI is ready. Problem-library search will be added with its API.",
-      variant: "info",
-    });
+    const destination = term
+      ? `/problems?search=${encodeURIComponent(term)}`
+      : "/problems";
+
+    setMobileOpen(false);
+    router.push(destination);
   }
 
   async function handleAccountAction() {
@@ -294,10 +377,11 @@ export function AppShell({ children }: { children: ReactNode }) {
       await signOut();
 
       setCurrentUser(null);
-      notify("Signed out successfully.", { variant: "success" });
+      notify("Signed out successfully.", {
+        variant: "success",
+      });
       router.replace("/login");
     } catch {
-      // Keep the current session UI unchanged if sign-out fails.
       notify("Unable to sign out. Please try again.", {
         variant: "error",
       });
@@ -307,36 +391,160 @@ export function AppShell({ children }: { children: ReactNode }) {
   if (isAuthRoute) {
     return (
       <div className="min-h-screen px-4 py-8 sm:px-6 sm:py-12">
-        <main className="mx-auto w-full max-w-lg">{children}</main>
+        <main className="mx-auto w-full max-w-lg">
+          {children}
+        </main>
       </div>
     );
   }
 
+  if (isLandingRoute) {
+    return (
+      <main className="min-h-screen w-full bg-background text-foreground">
+        {children}
+      </main>
+    );
+  }
+
+  if (pathname?.startsWith("/admin")) {
+    return <AdminShell>{children}</AdminShell>;
+  }
+
   const accountName = currentUser?.displayName ?? "Guest";
   const accountInitial =
-    currentUser?.displayName?.trim().charAt(0).toUpperCase() || "G";
-const adminEmails = (
-  process.env.NEXT_PUBLIC_ADMIN_EMAILS ?? ""
-)
-  .split(",")
-  .map((value) => value.trim().toLowerCase())
-  .filter(Boolean);
+    currentUser?.displayName?.trim().charAt(0).toUpperCase() ||
+    "G";
 
-const isAdmin = currentUser?.email
-  ? adminEmails.includes(currentUser.email.trim().toLowerCase())
-  : false;
+  const adminEmails = (
+    process.env.NEXT_PUBLIC_ADMIN_EMAILS ?? ""
+  )
+    .split(",")
+    .map((value) => value.trim().toLowerCase())
+    .filter(Boolean);
+
+  const isAdmin = currentUser?.email
+    ? adminEmails.includes(currentUser.email.trim().toLowerCase())
+    : false;
+
   return (
     <div className="min-h-screen">
       <header className="surface-glass fixed inset-x-0 top-0 z-40 flex h-[76px] items-center gap-3 px-4 sm:px-6 lg:px-7">
-        <div className="hidden w-[220px] shrink-0 md:block">
+        {isFocusRoute && focusKind && (
+          <Button
+            variant="outline"
+            size="sm"
+            aria-label={`Open ${getFocusLabel(focusKind)}`}
+            onClick={() => setFocusDrawerOpen((current) => !current)}
+            className="shrink-0 gap-2"
+          >
+            <Icon name={focusDrawerOpen ? "x" : "menu"} size={16} />
+            <span>{getFocusLabel(focusKind)}</span>
+          </Button>
+        )}
+
+        <div className="hidden shrink-0 items-center gap-4 lg:flex">
           <Brand />
+          <nav aria-label="Primary navigation" className="flex items-center gap-1">
+            <Link
+              href="/home"
+              className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition ${
+                activeNavigation === "Home"
+                  ? "bg-accent-soft font-semibold text-accent"
+                  : "text-muted hover:bg-surface-muted hover:text-foreground"
+              }`}
+            >
+              Home
+            </Link>
+
+            <DropdownMenu
+              label="Practice menu"
+              trigger={
+                <span className="flex items-center gap-1 text-xs font-medium">
+                  <span>Practice</span>
+                  <Icon name="chevron-down" size={13} />
+                </span>
+              }
+              items={[
+                { label: "Problems", onSelect: () => router.push("/problems") },
+                { label: "Daily Challenge", onSelect: () => router.push("/daily-challenge") },
+                { label: "Skill Graph", onSelect: () => router.push("/skill-graph") },
+                { label: "Recommendations", onSelect: () => router.push("/recommendations") },
+                { label: "Roadmap", onSelect: () => router.push("/roadmap") },
+                { label: "Progress", onSelect: () => router.push("/progress") },
+              ]}
+            />
+
+            <DropdownMenu
+              label="Labs and IDE menu"
+              trigger={
+                <span className="flex items-center gap-1 text-xs font-medium">
+                  <span>Labs</span>
+                  <Icon name="chevron-down" size={13} />
+                </span>
+              }
+              items={[
+                { label: "SQL Workspace", onSelect: () => router.push("/sql-workspace") },
+                { label: "DBMS Lab", onSelect: () => router.push("/dbms") },
+                { label: "System Design", onSelect: () => router.push("/system-design") },
+                { label: "DSA Projects", onSelect: () => router.push("/projects") },
+                { label: "Visualizer", onSelect: () => router.push("/visualization") },
+                { label: "Workspace IDE", onSelect: () => router.push("/workspace") },
+              ]}
+            />
+
+            <DropdownMenu
+              label="Compete and Community menu"
+              trigger={
+                <span className="flex items-center gap-1 text-xs font-medium">
+                  <span>Compete</span>
+                  <Icon name="chevron-down" size={13} />
+                </span>
+              }
+              items={[
+                { label: "Contests", onSelect: () => router.push("/contests") },
+                { label: "Assessments", onSelect: () => router.push("/assessments") },
+                { label: "Skill Passport", onSelect: () => router.push("/passport") },
+                { label: "Interview", onSelect: () => router.push("/interview") },
+                { label: "Community", onSelect: () => router.push("/community") },
+                { label: "Collaborate", onSelect: () => router.push("/collaboration") },
+                { label: "Study Groups", onSelect: () => router.push("/study-groups") },
+                { label: "Forums", onSelect: () => router.push("/forums") },
+                { label: "Social", onSelect: () => router.push("/social") },
+                { label: "Gamification", onSelect: () => router.push("/gamification") },
+              ]}
+            />
+
+            <DropdownMenu
+              label="More tools menu"
+              trigger={
+                <span className="flex items-center gap-1 text-xs font-medium">
+                  <span>More</span>
+                  <Icon name="chevron-down" size={13} />
+                </span>
+              }
+              items={[
+                { label: "Jobs", onSelect: () => router.push("/jobs") },
+                { label: "Recruiter", onSelect: () => router.push("/recruiter") },
+                { label: "Plans & Billing", onSelect: () => router.push("/billing") },
+                { label: "Bookmarks", onSelect: () => router.push("/bookmarks") },
+                { label: "Settings", onSelect: () => router.push("/settings") },
+                { label: "Integrity & Anti-Cheat", onSelect: () => router.push("/integrity") },
+                { label: "Proctoring", onSelect: () => router.push("/proctoring") },
+                { label: "Notifications", onSelect: () => router.push("/notifications") },
+                { label: "Accessibility", onSelect: () => router.push("/accessibility") },
+                { label: "Mobile & PWA", onSelect: () => router.push("/mobile") },
+                { label: "Hardening", onSelect: () => router.push("/hardening") },
+                { label: "Release v1.0", onSelect: () => router.push("/release") },
+              ]}
+            />
+          </nav>
         </div>
 
         <Button
           variant="outline"
           size="icon"
           aria-label={mobileOpen ? "Close navigation" : "Open navigation"}
-          className="md:hidden"
+          className={isFocusRoute ? "hidden" : "lg:hidden"}
           onClick={() => setMobileOpen((current) => !current)}
         >
           <Icon name={mobileOpen ? "x" : "menu"} size={19} />
@@ -360,7 +568,9 @@ const isAdmin = currentUser?.email
             <Input
               aria-label="Search problems and topics"
               value={searchQuery}
-              onChange={(event) => setSearchQuery(event.target.value)}
+              onChange={(event) =>
+                setSearchQuery(event.target.value)
+              }
               placeholder="Search problems, topics, or ask AI..."
               className="h-11 rounded-full bg-surface/80 pl-10 pr-14 shadow-sm"
             />
@@ -370,6 +580,8 @@ const isAdmin = currentUser?.email
             </span>
           </form>
         </div>
+
+        <AssistantWidget variant="navbar" />
 
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <div className="hidden sm:block">
@@ -386,7 +598,9 @@ const isAdmin = currentUser?.email
                 {
                   label: "English",
                   onSelect: () =>
-                    notify("English selected.", { variant: "success" }),
+                    notify("English selected.", {
+                      variant: "success",
+                    }),
                 },
                 {
                   label: "Hindi (coming later)",
@@ -396,29 +610,28 @@ const isAdmin = currentUser?.email
               ]}
             />
           </div>
-{isAdmin && (
-  <Link
-    href="/admin/problems"
-    title="Open Admin Panel"
-    aria-label="Admin Panel"
-    className="inline-flex h-9 shrink-0 items-center gap-2 rounded-xl border border-accent/30 bg-accent-soft px-3 text-sm font-semibold text-accent transition-colors hover:bg-accent/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-  >
-    <Icon name="settings" size={17} />
-    <span className="hidden sm:inline">Admin Panel</span>
-  </Link>
-)}
+
           <Tooltip
-            label={darkMode ? "Switch to light theme" : "Switch to dark theme"}
+            label={
+              darkMode
+                ? "Switch to light theme"
+                : "Switch to dark theme"
+            }
           >
             <Button
               variant="ghost"
               size="icon"
               aria-label={
-                darkMode ? "Switch to light theme" : "Switch to dark theme"
+                darkMode
+                  ? "Switch to light theme"
+                  : "Switch to dark theme"
               }
               onClick={toggleTheme}
             >
-              <Icon name={darkMode ? "sun" : "moon"} size={19} />
+              <Icon
+                name={darkMode ? "sun" : "moon"}
+                size={19}
+              />
             </Button>
           </Tooltip>
 
@@ -428,9 +641,10 @@ const isAdmin = currentUser?.email
               size="icon"
               aria-label="Notifications"
               onClick={() =>
-                notify("You're all caught up.", {
+                notify("You are all caught up.", {
                   description:
                     "No new notifications are available in this preview.",
+                  variant: "info",
                 })
               }
             >
@@ -449,10 +663,11 @@ const isAdmin = currentUser?.email
 
                   <span className="hidden text-left md:block">
                     <span className="block text-xs font-semibold leading-4">
-                      {accountName}
-                    </span>
-                    <span className="block text-[10px] leading-4 text-muted">
-                      {currentUser?.email ?? "Not signed in"}
+                      {currentUser?.username
+                        ? `@${currentUser.username}`
+                        : currentUser
+                          ? accountName
+                          : "Sign in"}
                     </span>
                   </span>
 
@@ -461,17 +676,16 @@ const isAdmin = currentUser?.email
               }
               items={[
                 {
+                  label: "My Profile",
+                  onSelect: () => {
+                    router.push("/profile");
+                  },
+                },
+                {
                   label: currentUser ? "Sign out" : "Sign in",
                   onSelect: () => {
                     void handleAccountAction();
                   },
-                },
-                {
-                  label: "Account settings (later)",
-                  onSelect: () =>
-                    notify(
-                      "Account settings are planned for a later milestone.",
-                    ),
                 },
               ]}
             />
@@ -480,15 +694,17 @@ const isAdmin = currentUser?.email
       </header>
 
       <div className="flex min-h-screen pt-[76px]">
-        <Sidebar />
-
         <main className="min-w-0 flex-1 px-4 pb-8 pt-5 sm:px-6 sm:pt-7 xl:px-8">
           {children}
         </main>
       </div>
 
       {mobileOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden">
+        <div
+          className={`fixed inset-0 z-50 ${
+            isFocusRoute ? "" : "lg:hidden"
+          }`}
+        >
           <button
             type="button"
             aria-label="Close navigation backdrop"
@@ -499,10 +715,21 @@ const isAdmin = currentUser?.email
           <div className="absolute inset-y-0 left-0 pt-[76px]">
             <Sidebar
               mobile
+              active={activeNavigation}
               onNavigate={() => setMobileOpen(false)}
             />
           </div>
         </div>
+      )}
+
+      {isFocusRoute && focusKind && (
+        <WorkspaceListDrawer
+          kind={focusKind}
+          open={focusDrawerOpen}
+          pathname={pathname}
+          onClose={() => setFocusDrawerOpen(false)}
+          onOpenMainMenu={() => setMobileOpen(true)}
+        />
       )}
     </div>
   );

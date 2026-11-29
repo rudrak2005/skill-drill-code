@@ -20,12 +20,12 @@ describe("createApiValidationPipe", () => {
 
   it("accepts a valid DTO", async () => {
     const value = await pipe.transform(
-      { name: "AlgoArenaAI" },
+      { name: "SkillDrillCode" },
       metadata,
     );
 
     expect(value).toBeInstanceOf(ValidationProbeDto);
-    expect(value.name).toBe("AlgoArenaAI");
+    expect(value.name).toBe("SkillDrillCode");
   });
 
   it("rejects invalid values with a validation error envelope payload", async () => {
@@ -52,7 +52,7 @@ describe("createApiValidationPipe", () => {
   it("rejects undeclared fields", async () => {
     await expect(
       pipe.transform(
-        { name: "AlgoArenaAI", unexpectedField: "not allowed" },
+        { name: "SkillDrillCode", unexpectedField: "not allowed" },
         metadata,
       ),
     ).rejects.toBeInstanceOf(BadRequestException);

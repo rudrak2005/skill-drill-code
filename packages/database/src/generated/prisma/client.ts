@@ -186,3 +186,458 @@ export type ProblemVersionTag = Prisma.ProblemVersionTagModel
  * 
  */
 export type ProblemReviewEvent = Prisma.ProblemReviewEventModel
+/**
+ * Model UserGamification
+ * 
+ */
+export type UserGamification = Prisma.UserGamificationModel
+/**
+ * Model XpEvent
+ * 
+ */
+export type XpEvent = Prisma.XpEventModel
+/**
+ * Model RatingEvent
+ * 
+ */
+export type RatingEvent = Prisma.RatingEventModel
+/**
+ * Model ProblemSubmission
+ * 
+ */
+export type ProblemSubmission = Prisma.ProblemSubmissionModel
+/**
+ * Model ExecutionJob
+ * 
+ */
+export type ExecutionJob = Prisma.ExecutionJobModel
+/**
+ * Model DailyChallenge
+ * 
+ */
+export type DailyChallenge = Prisma.DailyChallengeModel
+/**
+ * Model DailyChallengeCompletion
+ * 
+ */
+export type DailyChallengeCompletion = Prisma.DailyChallengeCompletionModel
+/**
+ * Model UserDailyChallengeStreak
+ * 
+ */
+export type UserDailyChallengeStreak = Prisma.UserDailyChallengeStreakModel
+/**
+ * Model ProblemSolveSession
+ * 
+ */
+export type ProblemSolveSession = Prisma.ProblemSolveSessionModel
+/**
+ * Model Contest
+ * 
+ */
+export type Contest = Prisma.ContestModel
+/**
+ * Model ContestProblem
+ * 
+ */
+export type ContestProblem = Prisma.ContestProblemModel
+/**
+ * Model ContestRegistration
+ * 
+ */
+export type ContestRegistration = Prisma.ContestRegistrationModel
+/**
+ * Model ContestSubmission
+ * 
+ */
+export type ContestSubmission = Prisma.ContestSubmissionModel
+/**
+ * Model ContestLeaderboardSnapshot
+ * 
+ */
+export type ContestLeaderboardSnapshot = Prisma.ContestLeaderboardSnapshotModel
+/**
+ * Model AiModelMetadata
+ * 
+ */
+export type AiModelMetadata = Prisma.AiModelMetadataModel
+/**
+ * Model AiPromptTemplate
+ * 
+ */
+export type AiPromptTemplate = Prisma.AiPromptTemplateModel
+/**
+ * Model AiJob
+ * 
+ */
+export type AiJob = Prisma.AiJobModel
+/**
+ * Model AiJobAttempt
+ * 
+ */
+export type AiJobAttempt = Prisma.AiJobAttemptModel
+/**
+ * Model AiCodeReview
+ * 
+ */
+export type AiCodeReview = Prisma.AiCodeReviewModel
+/**
+ * Model AiOptimizationReview
+ * 
+ */
+export type AiOptimizationReview = Prisma.AiOptimizationReviewModel
+/**
+ * Model ResearchSource
+ * 
+ */
+export type ResearchSource = Prisma.ResearchSourceModel
+/**
+ * Model ResearchPattern
+ * 
+ */
+export type ResearchPattern = Prisma.ResearchPatternModel
+/**
+ * Model ProblemDNA
+ * 
+ */
+export type ProblemDNA = Prisma.ProblemDNAModel
+/**
+ * Model ProblemVariant
+ * 
+ */
+export type ProblemVariant = Prisma.ProblemVariantModel
+/**
+ * Model ProblemTestSuite
+ * 
+ */
+export type ProblemTestSuite = Prisma.ProblemTestSuiteModel
+/**
+ * Model AiGeneratedProblemTestCase
+ * 
+ */
+export type AiGeneratedProblemTestCase = Prisma.AiGeneratedProblemTestCaseModel
+/**
+ * Model ProblemTestValidationRun
+ * 
+ */
+export type ProblemTestValidationRun = Prisma.ProblemTestValidationRunModel
+/**
+ * Model ProblemTestValidationResult
+ * 
+ */
+export type ProblemTestValidationResult = Prisma.ProblemTestValidationResultModel
+/**
+ * Model ProblemSimilarityAssessment
+ * 
+ */
+export type ProblemSimilarityAssessment = Prisma.ProblemSimilarityAssessmentModel
+/**
+ * Model ProblemSimilarityComparison
+ * 
+ */
+export type ProblemSimilarityComparison = Prisma.ProblemSimilarityComparisonModel
+/**
+ * Model ProblemVariantReview
+ * 
+ */
+export type ProblemVariantReview = Prisma.ProblemVariantReviewModel
+/**
+ * Model UserTopicMastery
+ * 
+ */
+export type UserTopicMastery = Prisma.UserTopicMasteryModel
+/**
+ * Model UserSkillGraphSnapshot
+ * 
+ */
+export type UserSkillGraphSnapshot = Prisma.UserSkillGraphSnapshotModel
+/**
+ * Model UserProblemRecommendation
+ * 
+ */
+export type UserProblemRecommendation = Prisma.UserProblemRecommendationModel
+/**
+ * Model UserRoadmap
+ * 
+ */
+export type UserRoadmap = Prisma.UserRoadmapModel
+/**
+ * Model SqlChallenge
+ * 
+ */
+export type SqlChallenge = Prisma.SqlChallengeModel
+/**
+ * Model SqlSubmission
+ * 
+ */
+export type SqlSubmission = Prisma.SqlSubmissionModel
+/**
+ * Model DbmsScenario
+ * 
+ */
+export type DbmsScenario = Prisma.DbmsScenarioModel
+/**
+ * Model DbmsScenarioAttempt
+ * 
+ */
+export type DbmsScenarioAttempt = Prisma.DbmsScenarioAttemptModel
+/**
+ * Model Assessment
+ * 
+ */
+export type Assessment = Prisma.AssessmentModel
+/**
+ * Model AssessmentQuestion
+ * 
+ */
+export type AssessmentQuestion = Prisma.AssessmentQuestionModel
+/**
+ * Model AssessmentInvitation
+ * 
+ */
+export type AssessmentInvitation = Prisma.AssessmentInvitationModel
+/**
+ * Model AssessmentAttempt
+ * 
+ */
+export type AssessmentAttempt = Prisma.AssessmentAttemptModel
+/**
+ * Model SkillPassport
+ * 
+ */
+export type SkillPassport = Prisma.SkillPassportModel
+/**
+ * Model SystemDesignCanvas
+ * 
+ */
+export type SystemDesignCanvas = Prisma.SystemDesignCanvasModel
+/**
+ * Model SystemDesignCanvasVersion
+ * 
+ */
+export type SystemDesignCanvasVersion = Prisma.SystemDesignCanvasVersionModel
+/**
+ * Model SystemDesignEvaluation
+ * 
+ */
+export type SystemDesignEvaluation = Prisma.SystemDesignEvaluationModel
+/**
+ * Model InterviewSession
+ * 
+ */
+export type InterviewSession = Prisma.InterviewSessionModel
+/**
+ * Model DsaProjectBlueprint
+ * 
+ */
+export type DsaProjectBlueprint = Prisma.DsaProjectBlueprintModel
+/**
+ * Model ProjectBuildSession
+ * 
+ */
+export type ProjectBuildSession = Prisma.ProjectBuildSessionModel
+/**
+ * Model CodePlaybackTrace
+ * 
+ */
+export type CodePlaybackTrace = Prisma.CodePlaybackTraceModel
+/**
+ * Model BrowserWorkspace
+ * 
+ */
+export type BrowserWorkspace = Prisma.BrowserWorkspaceModel
+/**
+ * Model WorkspaceSnapshot
+ * 
+ */
+export type WorkspaceSnapshot = Prisma.WorkspaceSnapshotModel
+/**
+ * Model CollaborationSession
+ * 
+ */
+export type CollaborationSession = Prisma.CollaborationSessionModel
+/**
+ * Model StudyGroup
+ * 
+ */
+export type StudyGroup = Prisma.StudyGroupModel
+/**
+ * Model ForumPost
+ * 
+ */
+export type ForumPost = Prisma.ForumPostModel
+/**
+ * Model UserBlock
+ * 
+ */
+export type UserBlock = Prisma.UserBlockModel
+/**
+ * Model SocialFollow
+ * 
+ */
+export type SocialFollow = Prisma.SocialFollowModel
+/**
+ * Model SocialActivity
+ * 
+ */
+export type SocialActivity = Prisma.SocialActivityModel
+/**
+ * Model GamificationProfile
+ * 
+ */
+export type GamificationProfile = Prisma.GamificationProfileModel
+/**
+ * Model GamificationCertificate
+ * 
+ */
+export type GamificationCertificate = Prisma.GamificationCertificateModel
+/**
+ * Model JobPosting
+ * 
+ */
+export type JobPosting = Prisma.JobPostingModel
+/**
+ * Model JobApplication
+ * 
+ */
+export type JobApplication = Prisma.JobApplicationModel
+/**
+ * Model JobSkillGapSnapshot
+ * 
+ */
+export type JobSkillGapSnapshot = Prisma.JobSkillGapSnapshotModel
+/**
+ * Model RecruiterOrg
+ * 
+ */
+export type RecruiterOrg = Prisma.RecruiterOrgModel
+/**
+ * Model RecruiterMember
+ * 
+ */
+export type RecruiterMember = Prisma.RecruiterMemberModel
+/**
+ * Model RecruiterAssessment
+ * 
+ */
+export type RecruiterAssessment = Prisma.RecruiterAssessmentModel
+/**
+ * Model RecruiterCandidatePipeline
+ * 
+ */
+export type RecruiterCandidatePipeline = Prisma.RecruiterCandidatePipelineModel
+/**
+ * Model RecruiterAuditLog
+ * 
+ */
+export type RecruiterAuditLog = Prisma.RecruiterAuditLogModel
+/**
+ * Model SaasSubscription
+ * 
+ */
+export type SaasSubscription = Prisma.SaasSubscriptionModel
+/**
+ * Model BillingInvoice
+ * 
+ */
+export type BillingInvoice = Prisma.BillingInvoiceModel
+/**
+ * Model BillingWebhookEvent
+ * 
+ */
+export type BillingWebhookEvent = Prisma.BillingWebhookEventModel
+/**
+ * Model BillingAuditLog
+ * 
+ */
+export type BillingAuditLog = Prisma.BillingAuditLogModel
+/**
+ * Model IntegrityPolicy
+ * 
+ */
+export type IntegrityPolicy = Prisma.IntegrityPolicyModel
+/**
+ * Model IntegrityAuditEvent
+ * 
+ */
+export type IntegrityAuditEvent = Prisma.IntegrityAuditEventModel
+/**
+ * Model AntiCheatFlag
+ * 
+ */
+export type AntiCheatFlag = Prisma.AntiCheatFlagModel
+/**
+ * Model ProctoringSession
+ * 
+ */
+export type ProctoringSession = Prisma.ProctoringSessionModel
+/**
+ * Model UserNotification
+ * 
+ */
+export type UserNotification = Prisma.UserNotificationModel
+/**
+ * Model NotificationPreference
+ * 
+ */
+export type NotificationPreference = Prisma.NotificationPreferenceModel
+/**
+ * Model AccessibilityAuditRecord
+ * 
+ */
+export type AccessibilityAuditRecord = Prisma.AccessibilityAuditRecordModel
+/**
+ * Model ProductionHardeningAudit
+ * 
+ */
+export type ProductionHardeningAudit = Prisma.ProductionHardeningAuditModel
+/**
+ * Model ProblemBookmark
+ * 
+ */
+export type ProblemBookmark = Prisma.ProblemBookmarkModel
+/**
+ * Model BookmarkCollection
+ * 
+ */
+export type BookmarkCollection = Prisma.BookmarkCollectionModel
+/**
+ * Model BookmarkCollectionItem
+ * 
+ */
+export type BookmarkCollectionItem = Prisma.BookmarkCollectionItemModel
+/**
+ * Model CommunityPost
+ * 
+ */
+export type CommunityPost = Prisma.CommunityPostModel
+/**
+ * Model CommunityComment
+ * 
+ */
+export type CommunityComment = Prisma.CommunityCommentModel
+/**
+ * Model CommunityLike
+ * 
+ */
+export type CommunityLike = Prisma.CommunityLikeModel
+/**
+ * Model CommunityReport
+ * 
+ */
+export type CommunityReport = Prisma.CommunityReportModel
+/**
+ * Model AccountRestriction
+ * 
+ */
+export type AccountRestriction = Prisma.AccountRestrictionModel
+/**
+ * Model PlatformAnnouncement
+ * 
+ */
+export type PlatformAnnouncement = Prisma.PlatformAnnouncementModel
+/**
+ * Model PlatformSetting
+ * 
+ */
+export type PlatformSetting = Prisma.PlatformSettingModel

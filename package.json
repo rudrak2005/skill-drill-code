@@ -9,17 +9,17 @@
     "build": "pnpm --recursive --if-present build",
     "lint": "pnpm --filter web lint",
     "typecheck": "pnpm --recursive --if-present typecheck",
-   
-"test": "pnpm --filter api test && pnpm --filter worker test && node --test tests/smoke/*.test.mjs"
-,
+    "test": "pnpm --filter api test && pnpm --filter worker test && node --test tests/smoke/*.test.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "clean": "pnpm --recursive --if-present clean"
+    "clean": "pnpm --recursive --if-present clean",
+    "e2e": "playwright test"
   },
   "devDependencies": {
-    "prettier": "^3.9.9"
+    "prettier": "^3.9.9",
+    "@playwright/test": "^1.64.1"
   },
-    "pnpm": {
+  "pnpm": {
     "onlyBuiltDependencies": [
       "@prisma/engines",
       "prisma"

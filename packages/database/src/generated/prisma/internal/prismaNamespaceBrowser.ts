@@ -79,7 +79,98 @@ export const ModelName = {
   ProblemEditorial: 'ProblemEditorial',
   ProblemVersionTopic: 'ProblemVersionTopic',
   ProblemVersionTag: 'ProblemVersionTag',
-  ProblemReviewEvent: 'ProblemReviewEvent'
+  ProblemReviewEvent: 'ProblemReviewEvent',
+  UserGamification: 'UserGamification',
+  XpEvent: 'XpEvent',
+  RatingEvent: 'RatingEvent',
+  ProblemSubmission: 'ProblemSubmission',
+  ExecutionJob: 'ExecutionJob',
+  DailyChallenge: 'DailyChallenge',
+  DailyChallengeCompletion: 'DailyChallengeCompletion',
+  UserDailyChallengeStreak: 'UserDailyChallengeStreak',
+  ProblemSolveSession: 'ProblemSolveSession',
+  Contest: 'Contest',
+  ContestProblem: 'ContestProblem',
+  ContestRegistration: 'ContestRegistration',
+  ContestSubmission: 'ContestSubmission',
+  ContestLeaderboardSnapshot: 'ContestLeaderboardSnapshot',
+  AiModelMetadata: 'AiModelMetadata',
+  AiPromptTemplate: 'AiPromptTemplate',
+  AiJob: 'AiJob',
+  AiJobAttempt: 'AiJobAttempt',
+  AiCodeReview: 'AiCodeReview',
+  AiOptimizationReview: 'AiOptimizationReview',
+  ResearchSource: 'ResearchSource',
+  ResearchPattern: 'ResearchPattern',
+  ProblemDNA: 'ProblemDNA',
+  ProblemVariant: 'ProblemVariant',
+  ProblemTestSuite: 'ProblemTestSuite',
+  AiGeneratedProblemTestCase: 'AiGeneratedProblemTestCase',
+  ProblemTestValidationRun: 'ProblemTestValidationRun',
+  ProblemTestValidationResult: 'ProblemTestValidationResult',
+  ProblemSimilarityAssessment: 'ProblemSimilarityAssessment',
+  ProblemSimilarityComparison: 'ProblemSimilarityComparison',
+  ProblemVariantReview: 'ProblemVariantReview',
+  UserTopicMastery: 'UserTopicMastery',
+  UserSkillGraphSnapshot: 'UserSkillGraphSnapshot',
+  UserProblemRecommendation: 'UserProblemRecommendation',
+  UserRoadmap: 'UserRoadmap',
+  SqlChallenge: 'SqlChallenge',
+  SqlSubmission: 'SqlSubmission',
+  DbmsScenario: 'DbmsScenario',
+  DbmsScenarioAttempt: 'DbmsScenarioAttempt',
+  Assessment: 'Assessment',
+  AssessmentQuestion: 'AssessmentQuestion',
+  AssessmentInvitation: 'AssessmentInvitation',
+  AssessmentAttempt: 'AssessmentAttempt',
+  SkillPassport: 'SkillPassport',
+  SystemDesignCanvas: 'SystemDesignCanvas',
+  SystemDesignCanvasVersion: 'SystemDesignCanvasVersion',
+  SystemDesignEvaluation: 'SystemDesignEvaluation',
+  InterviewSession: 'InterviewSession',
+  DsaProjectBlueprint: 'DsaProjectBlueprint',
+  ProjectBuildSession: 'ProjectBuildSession',
+  CodePlaybackTrace: 'CodePlaybackTrace',
+  BrowserWorkspace: 'BrowserWorkspace',
+  WorkspaceSnapshot: 'WorkspaceSnapshot',
+  CollaborationSession: 'CollaborationSession',
+  StudyGroup: 'StudyGroup',
+  ForumPost: 'ForumPost',
+  UserBlock: 'UserBlock',
+  SocialFollow: 'SocialFollow',
+  SocialActivity: 'SocialActivity',
+  GamificationProfile: 'GamificationProfile',
+  GamificationCertificate: 'GamificationCertificate',
+  JobPosting: 'JobPosting',
+  JobApplication: 'JobApplication',
+  JobSkillGapSnapshot: 'JobSkillGapSnapshot',
+  RecruiterOrg: 'RecruiterOrg',
+  RecruiterMember: 'RecruiterMember',
+  RecruiterAssessment: 'RecruiterAssessment',
+  RecruiterCandidatePipeline: 'RecruiterCandidatePipeline',
+  RecruiterAuditLog: 'RecruiterAuditLog',
+  SaasSubscription: 'SaasSubscription',
+  BillingInvoice: 'BillingInvoice',
+  BillingWebhookEvent: 'BillingWebhookEvent',
+  BillingAuditLog: 'BillingAuditLog',
+  IntegrityPolicy: 'IntegrityPolicy',
+  IntegrityAuditEvent: 'IntegrityAuditEvent',
+  AntiCheatFlag: 'AntiCheatFlag',
+  ProctoringSession: 'ProctoringSession',
+  UserNotification: 'UserNotification',
+  NotificationPreference: 'NotificationPreference',
+  AccessibilityAuditRecord: 'AccessibilityAuditRecord',
+  ProductionHardeningAudit: 'ProductionHardeningAudit',
+  ProblemBookmark: 'ProblemBookmark',
+  BookmarkCollection: 'BookmarkCollection',
+  BookmarkCollectionItem: 'BookmarkCollectionItem',
+  CommunityPost: 'CommunityPost',
+  CommunityComment: 'CommunityComment',
+  CommunityLike: 'CommunityLike',
+  CommunityReport: 'CommunityReport',
+  AccountRestriction: 'AccountRestriction',
+  PlatformAnnouncement: 'PlatformAnnouncement',
+  PlatformSetting: 'PlatformSetting'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -116,11 +207,31 @@ export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof User
 export const ProfileScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
+  username: 'username',
   bio: 'bio',
   avatarUrl: 'avatarUrl',
+  college: 'college',
+  location: 'location',
+  headlineRole: 'headlineRole',
   githubUrl: 'githubUrl',
   linkedinUrl: 'linkedinUrl',
   websiteUrl: 'websiteUrl',
+  otherLinksJson: 'otherLinksJson',
+  isPublic: 'isPublic',
+  showActivity: 'showActivity',
+  showContests: 'showContests',
+  showAchievements: 'showAchievements',
+  showSocialLinks: 'showSocialLinks',
+  showBookmarks: 'showBookmarks',
+  showCommunityActivity: 'showCommunityActivity',
+  showFollowers: 'showFollowers',
+  themeMode: 'themeMode',
+  reducedMotion: 'reducedMotion',
+  uiDensity: 'uiDensity',
+  defaultEditorLanguage: 'defaultEditorLanguage',
+  preferredTopics: 'preferredTopics',
+  weeklyProblemTarget: 'weeklyProblemTarget',
+  practiceMode: 'practiceMode',
   preferredLanguage: 'preferredLanguage',
   learningLanguage: 'learningLanguage',
   timezone: 'timezone',
@@ -470,6 +581,1545 @@ export const ProblemReviewEventScalarFieldEnum = {
 export type ProblemReviewEventScalarFieldEnum = (typeof ProblemReviewEventScalarFieldEnum)[keyof typeof ProblemReviewEventScalarFieldEnum]
 
 
+export const UserGamificationScalarFieldEnum = {
+  userId: 'userId',
+  totalXp: 'totalXp',
+  rating: 'rating',
+  updatedAt: 'updatedAt'
+} as const
+
+export type UserGamificationScalarFieldEnum = (typeof UserGamificationScalarFieldEnum)[keyof typeof UserGamificationScalarFieldEnum]
+
+
+export const XpEventScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  problemId: 'problemId',
+  submissionId: 'submissionId',
+  amount: 'amount',
+  reason: 'reason',
+  createdAt: 'createdAt'
+} as const
+
+export type XpEventScalarFieldEnum = (typeof XpEventScalarFieldEnum)[keyof typeof XpEventScalarFieldEnum]
+
+
+export const RatingEventScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  problemId: 'problemId',
+  submissionId: 'submissionId',
+  ratingBefore: 'ratingBefore',
+  ratingAfter: 'ratingAfter',
+  delta: 'delta',
+  reason: 'reason',
+  createdAt: 'createdAt'
+} as const
+
+export type RatingEventScalarFieldEnum = (typeof RatingEventScalarFieldEnum)[keyof typeof RatingEventScalarFieldEnum]
+
+
+export const ProblemSubmissionScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  problemId: 'problemId',
+  problemVersionId: 'problemVersionId',
+  language: 'language',
+  sourceCode: 'sourceCode',
+  idempotencyKey: 'idempotencyKey',
+  requestHash: 'requestHash',
+  verdict: 'verdict',
+  passedTestCases: 'passedTestCases',
+  totalTestCases: 'totalTestCases',
+  executionTimeMs: 'executionTimeMs',
+  memoryKb: 'memoryKb',
+  createdAt: 'createdAt'
+} as const
+
+export type ProblemSubmissionScalarFieldEnum = (typeof ProblemSubmissionScalarFieldEnum)[keyof typeof ProblemSubmissionScalarFieldEnum]
+
+
+export const ExecutionJobScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  problemId: 'problemId',
+  problemVersionId: 'problemVersionId',
+  kind: 'kind',
+  status: 'status',
+  language: 'language',
+  sourceCode: 'sourceCode',
+  stdin: 'stdin',
+  idempotencyKey: 'idempotencyKey',
+  requestHash: 'requestHash',
+  queueJobId: 'queueJobId',
+  submissionId: 'submissionId',
+  attempts: 'attempts',
+  maxAttempts: 'maxAttempts',
+  result: 'result',
+  errorMessage: 'errorMessage',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  startedAt: 'startedAt',
+  completedAt: 'completedAt'
+} as const
+
+export type ExecutionJobScalarFieldEnum = (typeof ExecutionJobScalarFieldEnum)[keyof typeof ExecutionJobScalarFieldEnum]
+
+
+export const DailyChallengeScalarFieldEnum = {
+  id: 'id',
+  challengeDate: 'challengeDate',
+  problemId: 'problemId',
+  problemVersionId: 'problemVersionId',
+  difficulty: 'difficulty',
+  topicSlug: 'topicSlug',
+  topicName: 'topicName',
+  createdAt: 'createdAt'
+} as const
+
+export type DailyChallengeScalarFieldEnum = (typeof DailyChallengeScalarFieldEnum)[keyof typeof DailyChallengeScalarFieldEnum]
+
+
+export const DailyChallengeCompletionScalarFieldEnum = {
+  id: 'id',
+  dailyChallengeId: 'dailyChallengeId',
+  userId: 'userId',
+  submissionId: 'submissionId',
+  completedAt: 'completedAt'
+} as const
+
+export type DailyChallengeCompletionScalarFieldEnum = (typeof DailyChallengeCompletionScalarFieldEnum)[keyof typeof DailyChallengeCompletionScalarFieldEnum]
+
+
+export const UserDailyChallengeStreakScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  currentStreak: 'currentStreak',
+  longestStreak: 'longestStreak',
+  lastCompletedDate: 'lastCompletedDate',
+  updatedAt: 'updatedAt'
+} as const
+
+export type UserDailyChallengeStreakScalarFieldEnum = (typeof UserDailyChallengeStreakScalarFieldEnum)[keyof typeof UserDailyChallengeStreakScalarFieldEnum]
+
+
+export const ProblemSolveSessionScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  problemId: 'problemId',
+  startedAt: 'startedAt',
+  completedAt: 'completedAt',
+  solveTimeSeconds: 'solveTimeSeconds',
+  completedBySubmissionId: 'completedBySubmissionId'
+} as const
+
+export type ProblemSolveSessionScalarFieldEnum = (typeof ProblemSolveSessionScalarFieldEnum)[keyof typeof ProblemSolveSessionScalarFieldEnum]
+
+
+export const ContestScalarFieldEnum = {
+  id: 'id',
+  slug: 'slug',
+  title: 'title',
+  description: 'description',
+  startsAt: 'startsAt',
+  endsAt: 'endsAt',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ContestScalarFieldEnum = (typeof ContestScalarFieldEnum)[keyof typeof ContestScalarFieldEnum]
+
+
+export const ContestProblemScalarFieldEnum = {
+  id: 'id',
+  contestId: 'contestId',
+  problemId: 'problemId',
+  problemVersionId: 'problemVersionId',
+  points: 'points',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt'
+} as const
+
+export type ContestProblemScalarFieldEnum = (typeof ContestProblemScalarFieldEnum)[keyof typeof ContestProblemScalarFieldEnum]
+
+
+export const ContestRegistrationScalarFieldEnum = {
+  id: 'id',
+  contestId: 'contestId',
+  userId: 'userId',
+  registeredAt: 'registeredAt'
+} as const
+
+export type ContestRegistrationScalarFieldEnum = (typeof ContestRegistrationScalarFieldEnum)[keyof typeof ContestRegistrationScalarFieldEnum]
+
+
+export const ContestSubmissionScalarFieldEnum = {
+  id: 'id',
+  contestId: 'contestId',
+  contestProblemId: 'contestProblemId',
+  registrationId: 'registrationId',
+  userId: 'userId',
+  executionJobId: 'executionJobId',
+  createdAt: 'createdAt'
+} as const
+
+export type ContestSubmissionScalarFieldEnum = (typeof ContestSubmissionScalarFieldEnum)[keyof typeof ContestSubmissionScalarFieldEnum]
+
+
+export const ContestLeaderboardSnapshotScalarFieldEnum = {
+  id: 'id',
+  contestId: 'contestId',
+  snapshotAt: 'snapshotAt',
+  totalParticipants: 'totalParticipants',
+  standings: 'standings',
+  createdAt: 'createdAt'
+} as const
+
+export type ContestLeaderboardSnapshotScalarFieldEnum = (typeof ContestLeaderboardSnapshotScalarFieldEnum)[keyof typeof ContestLeaderboardSnapshotScalarFieldEnum]
+
+
+export const AiModelMetadataScalarFieldEnum = {
+  id: 'id',
+  key: 'key',
+  provider: 'provider',
+  modelId: 'modelId',
+  displayName: 'displayName',
+  baseUrl: 'baseUrl',
+  enabled: 'enabled',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AiModelMetadataScalarFieldEnum = (typeof AiModelMetadataScalarFieldEnum)[keyof typeof AiModelMetadataScalarFieldEnum]
+
+
+export const AiPromptTemplateScalarFieldEnum = {
+  id: 'id',
+  key: 'key',
+  version: 'version',
+  name: 'name',
+  description: 'description',
+  systemPrompt: 'systemPrompt',
+  enabled: 'enabled',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AiPromptTemplateScalarFieldEnum = (typeof AiPromptTemplateScalarFieldEnum)[keyof typeof AiPromptTemplateScalarFieldEnum]
+
+
+export const AiJobScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  promptKey: 'promptKey',
+  promptVersion: 'promptVersion',
+  systemPromptSnapshot: 'systemPromptSnapshot',
+  userPrompt: 'userPrompt',
+  maxOutputTokens: 'maxOutputTokens',
+  status: 'status',
+  provider: 'provider',
+  model: 'model',
+  fallbackModel: 'fallbackModel',
+  fallbackUsed: 'fallbackUsed',
+  output: 'output',
+  errorCode: 'errorCode',
+  errorMessage: 'errorMessage',
+  attempts: 'attempts',
+  maxAttempts: 'maxAttempts',
+  idempotencyKey: 'idempotencyKey',
+  requestHash: 'requestHash',
+  promptTokens: 'promptTokens',
+  completionTokens: 'completionTokens',
+  totalTokens: 'totalTokens',
+  estimatedCostUsd: 'estimatedCostUsd',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  startedAt: 'startedAt',
+  completedAt: 'completedAt'
+} as const
+
+export type AiJobScalarFieldEnum = (typeof AiJobScalarFieldEnum)[keyof typeof AiJobScalarFieldEnum]
+
+
+export const AiJobAttemptScalarFieldEnum = {
+  id: 'id',
+  aiJobId: 'aiJobId',
+  attemptNumber: 'attemptNumber',
+  provider: 'provider',
+  model: 'model',
+  status: 'status',
+  promptTokens: 'promptTokens',
+  completionTokens: 'completionTokens',
+  totalTokens: 'totalTokens',
+  estimatedCostUsd: 'estimatedCostUsd',
+  failureType: 'failureType',
+  errorMessage: 'errorMessage',
+  startedAt: 'startedAt',
+  completedAt: 'completedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type AiJobAttemptScalarFieldEnum = (typeof AiJobAttemptScalarFieldEnum)[keyof typeof AiJobAttemptScalarFieldEnum]
+
+
+export const AiCodeReviewScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  problemSlug: 'problemSlug',
+  problemTitle: 'problemTitle',
+  language: 'language',
+  sourceCode: 'sourceCode',
+  review: 'review',
+  provider: 'provider',
+  model: 'model',
+  promptVersion: 'promptVersion',
+  promptTokens: 'promptTokens',
+  completionTokens: 'completionTokens',
+  totalTokens: 'totalTokens',
+  createdAt: 'createdAt'
+} as const
+
+export type AiCodeReviewScalarFieldEnum = (typeof AiCodeReviewScalarFieldEnum)[keyof typeof AiCodeReviewScalarFieldEnum]
+
+
+export const AiOptimizationReviewScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  problemSlug: 'problemSlug',
+  problemTitle: 'problemTitle',
+  language: 'language',
+  sourceCode: 'sourceCode',
+  review: 'review',
+  provider: 'provider',
+  model: 'model',
+  promptVersion: 'promptVersion',
+  promptTokens: 'promptTokens',
+  completionTokens: 'completionTokens',
+  totalTokens: 'totalTokens',
+  createdAt: 'createdAt'
+} as const
+
+export type AiOptimizationReviewScalarFieldEnum = (typeof AiOptimizationReviewScalarFieldEnum)[keyof typeof AiOptimizationReviewScalarFieldEnum]
+
+
+export const ResearchSourceScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  sourceType: 'sourceType',
+  title: 'title',
+  canonicalUrl: 'canonicalUrl',
+  publisher: 'publisher',
+  author: 'author',
+  publishedAt: 'publishedAt',
+  retrievedAt: 'retrievedAt',
+  contentText: 'contentText',
+  contentHash: 'contentHash',
+  extractionStatus: 'extractionStatus',
+  extractionError: 'extractionError',
+  extractionSummary: 'extractionSummary',
+  extractedTopics: 'extractedTopics',
+  provider: 'provider',
+  model: 'model',
+  promptVersion: 'promptVersion',
+  promptTokens: 'promptTokens',
+  completionTokens: 'completionTokens',
+  totalTokens: 'totalTokens',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ResearchSourceScalarFieldEnum = (typeof ResearchSourceScalarFieldEnum)[keyof typeof ResearchSourceScalarFieldEnum]
+
+
+export const ResearchPatternScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  sourceId: 'sourceId',
+  title: 'title',
+  topic: 'topic',
+  patternType: 'patternType',
+  summary: 'summary',
+  evidence: 'evidence',
+  tags: 'tags',
+  createdAt: 'createdAt'
+} as const
+
+export type ResearchPatternScalarFieldEnum = (typeof ResearchPatternScalarFieldEnum)[keyof typeof ResearchPatternScalarFieldEnum]
+
+
+export const ProblemDNAScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  sourceId: 'sourceId',
+  patternId: 'patternId',
+  title: 'title',
+  algorithm: 'algorithm',
+  dataStructures: 'dataStructures',
+  inputSpec: 'inputSpec',
+  outputSpec: 'outputSpec',
+  constraints: 'constraints',
+  objective: 'objective',
+  simulationModel: 'simulationModel',
+  interviewAngle: 'interviewAngle',
+  difficultyClass: 'difficultyClass',
+  status: 'status',
+  provider: 'provider',
+  model: 'model',
+  promptVersion: 'promptVersion',
+  promptTokens: 'promptTokens',
+  completionTokens: 'completionTokens',
+  totalTokens: 'totalTokens',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ProblemDNAScalarFieldEnum = (typeof ProblemDNAScalarFieldEnum)[keyof typeof ProblemDNAScalarFieldEnum]
+
+
+export const ProblemVariantScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  dnaId: 'dnaId',
+  variantType: 'variantType',
+  transformationSummary: 'transformationSummary',
+  title: 'title',
+  algorithm: 'algorithm',
+  dataStructures: 'dataStructures',
+  inputSpec: 'inputSpec',
+  outputSpec: 'outputSpec',
+  constraints: 'constraints',
+  objective: 'objective',
+  simulationModel: 'simulationModel',
+  interviewAngle: 'interviewAngle',
+  difficultyClass: 'difficultyClass',
+  status: 'status',
+  provider: 'provider',
+  model: 'model',
+  promptVersion: 'promptVersion',
+  promptTokens: 'promptTokens',
+  completionTokens: 'completionTokens',
+  totalTokens: 'totalTokens',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  reviewStatus: 'reviewStatus',
+  submittedAt: 'submittedAt',
+  reviewedAt: 'reviewedAt',
+  publishedAt: 'publishedAt'
+} as const
+
+export type ProblemVariantScalarFieldEnum = (typeof ProblemVariantScalarFieldEnum)[keyof typeof ProblemVariantScalarFieldEnum]
+
+
+export const ProblemTestSuiteScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  dnaId: 'dnaId',
+  variantId: 'variantId',
+  categories: 'categories',
+  caseCount: 'caseCount',
+  status: 'status',
+  executionStatus: 'executionStatus',
+  provider: 'provider',
+  model: 'model',
+  promptVersion: 'promptVersion',
+  promptTokens: 'promptTokens',
+  completionTokens: 'completionTokens',
+  totalTokens: 'totalTokens',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ProblemTestSuiteScalarFieldEnum = (typeof ProblemTestSuiteScalarFieldEnum)[keyof typeof ProblemTestSuiteScalarFieldEnum]
+
+
+export const AiGeneratedProblemTestCaseScalarFieldEnum = {
+  id: 'id',
+  suiteId: 'suiteId',
+  ordinal: 'ordinal',
+  category: 'category',
+  title: 'title',
+  purpose: 'purpose',
+  inputDataJson: 'inputDataJson',
+  expectedOutputJson: 'expectedOutputJson',
+  oracleType: 'oracleType',
+  property: 'property',
+  assertions: 'assertions',
+  tags: 'tags',
+  status: 'status',
+  createdAt: 'createdAt'
+} as const
+
+export type AiGeneratedProblemTestCaseScalarFieldEnum = (typeof AiGeneratedProblemTestCaseScalarFieldEnum)[keyof typeof AiGeneratedProblemTestCaseScalarFieldEnum]
+
+
+export const ProblemTestValidationRunScalarFieldEnum = {
+  id: 'id',
+  suiteId: 'suiteId',
+  userId: 'userId',
+  strategy: 'strategy',
+  status: 'status',
+  totalCases: 'totalCases',
+  passedCases: 'passedCases',
+  failedCases: 'failedCases',
+  invalidCases: 'invalidCases',
+  unsupportedCases: 'unsupportedCases',
+  contradictionCount: 'contradictionCount',
+  summaryJson: 'summaryJson',
+  createdAt: 'createdAt'
+} as const
+
+export type ProblemTestValidationRunScalarFieldEnum = (typeof ProblemTestValidationRunScalarFieldEnum)[keyof typeof ProblemTestValidationRunScalarFieldEnum]
+
+
+export const ProblemTestValidationResultScalarFieldEnum = {
+  id: 'id',
+  runId: 'runId',
+  testCaseId: 'testCaseId',
+  status: 'status',
+  expectedOutputJson: 'expectedOutputJson',
+  actualOutputJson: 'actualOutputJson',
+  details: 'details',
+  checkedAssertions: 'checkedAssertions',
+  createdAt: 'createdAt'
+} as const
+
+export type ProblemTestValidationResultScalarFieldEnum = (typeof ProblemTestValidationResultScalarFieldEnum)[keyof typeof ProblemTestValidationResultScalarFieldEnum]
+
+
+export const ProblemSimilarityAssessmentScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  variantId: 'variantId',
+  status: 'status',
+  textSimilarity: 'textSimilarity',
+  semanticSimilarity: 'semanticSimilarity',
+  structuralSimilarity: 'structuralSimilarity',
+  maxSimilarity: 'maxSimilarity',
+  parentTextSimilarity: 'parentTextSimilarity',
+  parentSemanticSimilarity: 'parentSemanticSimilarity',
+  parentStructuralSimilarity: 'parentStructuralSimilarity',
+  noveltyScore: 'noveltyScore',
+  comparisonCount: 'comparisonCount',
+  corpusDnaCount: 'corpusDnaCount',
+  corpusVariantCount: 'corpusVariantCount',
+  superficialRewrite: 'superficialRewrite',
+  summary: 'summary',
+  provenanceJson: 'provenanceJson',
+  algorithmVersion: 'algorithmVersion',
+  createdAt: 'createdAt'
+} as const
+
+export type ProblemSimilarityAssessmentScalarFieldEnum = (typeof ProblemSimilarityAssessmentScalarFieldEnum)[keyof typeof ProblemSimilarityAssessmentScalarFieldEnum]
+
+
+export const ProblemSimilarityComparisonScalarFieldEnum = {
+  id: 'id',
+  assessmentId: 'assessmentId',
+  referenceType: 'referenceType',
+  referenceEntityId: 'referenceEntityId',
+  isParent: 'isParent',
+  textSimilarity: 'textSimilarity',
+  semanticSimilarity: 'semanticSimilarity',
+  structuralSimilarity: 'structuralSimilarity',
+  compositeSimilarity: 'compositeSimilarity',
+  matchedSignals: 'matchedSignals',
+  summary: 'summary',
+  createdAt: 'createdAt'
+} as const
+
+export type ProblemSimilarityComparisonScalarFieldEnum = (typeof ProblemSimilarityComparisonScalarFieldEnum)[keyof typeof ProblemSimilarityComparisonScalarFieldEnum]
+
+
+export const ProblemVariantReviewScalarFieldEnum = {
+  id: 'id',
+  variantId: 'variantId',
+  actorId: 'actorId',
+  action: 'action',
+  comment: 'comment',
+  metadataJson: 'metadataJson',
+  createdAt: 'createdAt'
+} as const
+
+export type ProblemVariantReviewScalarFieldEnum = (typeof ProblemVariantReviewScalarFieldEnum)[keyof typeof ProblemVariantReviewScalarFieldEnum]
+
+
+export const UserTopicMasteryScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  topicId: 'topicId',
+  topicSlug: 'topicSlug',
+  topicName: 'topicName',
+  masteryScore: 'masteryScore',
+  masteryLevel: 'masteryLevel',
+  solvedCount: 'solvedCount',
+  attemptCount: 'attemptCount',
+  errorCount: 'errorCount',
+  hintCount: 'hintCount',
+  retryCount: 'retryCount',
+  avgSolveTimeSeconds: 'avgSolveTimeSeconds',
+  lastActivityAt: 'lastActivityAt',
+  decayFactor: 'decayFactor',
+  metricsJson: 'metricsJson',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type UserTopicMasteryScalarFieldEnum = (typeof UserTopicMasteryScalarFieldEnum)[keyof typeof UserTopicMasteryScalarFieldEnum]
+
+
+export const UserSkillGraphSnapshotScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  overallScore: 'overallScore',
+  nodesCount: 'nodesCount',
+  edgesCount: 'edgesCount',
+  radarDataJson: 'radarDataJson',
+  graphDataJson: 'graphDataJson',
+  recommendationsJson: 'recommendationsJson',
+  computedAt: 'computedAt'
+} as const
+
+export type UserSkillGraphSnapshotScalarFieldEnum = (typeof UserSkillGraphSnapshotScalarFieldEnum)[keyof typeof UserSkillGraphSnapshotScalarFieldEnum]
+
+
+export const UserProblemRecommendationScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  problemId: 'problemId',
+  strategy: 'strategy',
+  priorityScore: 'priorityScore',
+  reason: 'reason',
+  targetTopic: 'targetTopic',
+  targetDifficulty: 'targetDifficulty',
+  dismissed: 'dismissed',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type UserProblemRecommendationScalarFieldEnum = (typeof UserProblemRecommendationScalarFieldEnum)[keyof typeof UserProblemRecommendationScalarFieldEnum]
+
+
+export const UserRoadmapScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  targetRole: 'targetRole',
+  targetCompanyTier: 'targetCompanyTier',
+  targetDailyMinutes: 'targetDailyMinutes',
+  targetCompletionDate: 'targetCompletionDate',
+  readinessScore: 'readinessScore',
+  currentStageIndex: 'currentStageIndex',
+  stagesJson: 'stagesJson',
+  dailyPlanJson: 'dailyPlanJson',
+  lastGeneratedAt: 'lastGeneratedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type UserRoadmapScalarFieldEnum = (typeof UserRoadmapScalarFieldEnum)[keyof typeof UserRoadmapScalarFieldEnum]
+
+
+export const SqlChallengeScalarFieldEnum = {
+  id: 'id',
+  slug: 'slug',
+  title: 'title',
+  difficulty: 'difficulty',
+  topic: 'topic',
+  description: 'description',
+  schemaSql: 'schemaSql',
+  seedSql: 'seedSql',
+  solutionSql: 'solutionSql',
+  orderSensitive: 'orderSensitive',
+  performanceHint: 'performanceHint',
+  expectedTablesJson: 'expectedTablesJson',
+  isPublished: 'isPublished',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SqlChallengeScalarFieldEnum = (typeof SqlChallengeScalarFieldEnum)[keyof typeof SqlChallengeScalarFieldEnum]
+
+
+export const SqlSubmissionScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  challengeId: 'challengeId',
+  querySql: 'querySql',
+  verdict: 'verdict',
+  executionTimeMs: 'executionTimeMs',
+  rowCount: 'rowCount',
+  queryPlanJson: 'queryPlanJson',
+  performanceRating: 'performanceRating',
+  errorMessage: 'errorMessage',
+  createdAt: 'createdAt'
+} as const
+
+export type SqlSubmissionScalarFieldEnum = (typeof SqlSubmissionScalarFieldEnum)[keyof typeof SqlSubmissionScalarFieldEnum]
+
+
+export const DbmsScenarioScalarFieldEnum = {
+  id: 'id',
+  slug: 'slug',
+  title: 'title',
+  category: 'category',
+  difficulty: 'difficulty',
+  summary: 'summary',
+  conceptNotes: 'conceptNotes',
+  scenarioPrompt: 'scenarioPrompt',
+  simulationConfigJson: 'simulationConfigJson',
+  questionsJson: 'questionsJson',
+  isPublished: 'isPublished',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DbmsScenarioScalarFieldEnum = (typeof DbmsScenarioScalarFieldEnum)[keyof typeof DbmsScenarioScalarFieldEnum]
+
+
+export const DbmsScenarioAttemptScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  scenarioId: 'scenarioId',
+  selectedOptionId: 'selectedOptionId',
+  isCorrect: 'isCorrect',
+  scorePercent: 'scorePercent',
+  createdAt: 'createdAt'
+} as const
+
+export type DbmsScenarioAttemptScalarFieldEnum = (typeof DbmsScenarioAttemptScalarFieldEnum)[keyof typeof DbmsScenarioAttemptScalarFieldEnum]
+
+
+export const AssessmentScalarFieldEnum = {
+  id: 'id',
+  creatorId: 'creatorId',
+  slug: 'slug',
+  title: 'title',
+  description: 'description',
+  durationMinutes: 'durationMinutes',
+  status: 'status',
+  totalPoints: 'totalPoints',
+  targetDifficultyMixJson: 'targetDifficultyMixJson',
+  targetTopicsJson: 'targetTopicsJson',
+  visibility: 'visibility',
+  maxAttempts: 'maxAttempts',
+  startsAt: 'startsAt',
+  endsAt: 'endsAt',
+  allowedLanguagesJson: 'allowedLanguagesJson',
+  executionRestrictionsJson: 'executionRestrictionsJson',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AssessmentScalarFieldEnum = (typeof AssessmentScalarFieldEnum)[keyof typeof AssessmentScalarFieldEnum]
+
+
+export const AssessmentQuestionScalarFieldEnum = {
+  id: 'id',
+  assessmentId: 'assessmentId',
+  questionType: 'questionType',
+  problemId: 'problemId',
+  sqlChallengeId: 'sqlChallengeId',
+  orderIndex: 'orderIndex',
+  points: 'points',
+  estimatedMinutes: 'estimatedMinutes',
+  titleSnapshot: 'titleSnapshot',
+  slugSnapshot: 'slugSnapshot',
+  difficultySnapshot: 'difficultySnapshot',
+  topicsSnapshotJson: 'topicsSnapshotJson',
+  createdAt: 'createdAt'
+} as const
+
+export type AssessmentQuestionScalarFieldEnum = (typeof AssessmentQuestionScalarFieldEnum)[keyof typeof AssessmentQuestionScalarFieldEnum]
+
+
+export const AssessmentInvitationScalarFieldEnum = {
+  id: 'id',
+  assessmentId: 'assessmentId',
+  email: 'email',
+  inviteToken: 'inviteToken',
+  status: 'status',
+  expiresAt: 'expiresAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AssessmentInvitationScalarFieldEnum = (typeof AssessmentInvitationScalarFieldEnum)[keyof typeof AssessmentInvitationScalarFieldEnum]
+
+
+export const AssessmentAttemptScalarFieldEnum = {
+  id: 'id',
+  assessmentId: 'assessmentId',
+  userId: 'userId',
+  attemptNumber: 'attemptNumber',
+  status: 'status',
+  startedAt: 'startedAt',
+  submittedAt: 'submittedAt',
+  autoScore: 'autoScore',
+  manualScore: 'manualScore',
+  totalScore: 'totalScore',
+  gradingStatus: 'gradingStatus',
+  reviewerNote: 'reviewerNote',
+  gradedAt: 'gradedAt',
+  tabSwitchCount: 'tabSwitchCount',
+  answersJson: 'answersJson',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AssessmentAttemptScalarFieldEnum = (typeof AssessmentAttemptScalarFieldEnum)[keyof typeof AssessmentAttemptScalarFieldEnum]
+
+
+export const SkillPassportScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  headline: 'headline',
+  summaryBio: 'summaryBio',
+  isPublic: 'isPublic',
+  shareSlug: 'shareSlug',
+  verificationCode: 'verificationCode',
+  projectsJson: 'projectsJson',
+  interviewPracticeJson: 'interviewPracticeJson',
+  achievementsJson: 'achievementsJson',
+  certificatesJson: 'certificatesJson',
+  snapshotJson: 'snapshotJson',
+  overallScore: 'overallScore',
+  lastSyncedAt: 'lastSyncedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SkillPassportScalarFieldEnum = (typeof SkillPassportScalarFieldEnum)[keyof typeof SkillPassportScalarFieldEnum]
+
+
+export const SystemDesignCanvasScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  slug: 'slug',
+  title: 'title',
+  description: 'description',
+  isPublic: 'isPublic',
+  nodesJson: 'nodesJson',
+  edgesJson: 'edgesJson',
+  groupsJson: 'groupsJson',
+  notesText: 'notesText',
+  currentVersion: 'currentVersion',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SystemDesignCanvasScalarFieldEnum = (typeof SystemDesignCanvasScalarFieldEnum)[keyof typeof SystemDesignCanvasScalarFieldEnum]
+
+
+export const SystemDesignCanvasVersionScalarFieldEnum = {
+  id: 'id',
+  canvasId: 'canvasId',
+  versionNumber: 'versionNumber',
+  label: 'label',
+  nodesJson: 'nodesJson',
+  edgesJson: 'edgesJson',
+  groupsJson: 'groupsJson',
+  notesText: 'notesText',
+  createdAt: 'createdAt'
+} as const
+
+export type SystemDesignCanvasVersionScalarFieldEnum = (typeof SystemDesignCanvasVersionScalarFieldEnum)[keyof typeof SystemDesignCanvasVersionScalarFieldEnum]
+
+
+export const SystemDesignEvaluationScalarFieldEnum = {
+  id: 'id',
+  canvasId: 'canvasId',
+  userId: 'userId',
+  designBrief: 'designBrief',
+  overallScore: 'overallScore',
+  dimensionScoresJson: 'dimensionScoresJson',
+  strengthsJson: 'strengthsJson',
+  gapsJson: 'gapsJson',
+  recommendationsJson: 'recommendationsJson',
+  providerUsed: 'providerUsed',
+  createdAt: 'createdAt'
+} as const
+
+export type SystemDesignEvaluationScalarFieldEnum = (typeof SystemDesignEvaluationScalarFieldEnum)[keyof typeof SystemDesignEvaluationScalarFieldEnum]
+
+
+export const InterviewSessionScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  topic: 'topic',
+  interviewType: 'interviewType',
+  difficulty: 'difficulty',
+  status: 'status',
+  currentTurn: 'currentTurn',
+  messagesJson: 'messagesJson',
+  reportJson: 'reportJson',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type InterviewSessionScalarFieldEnum = (typeof InterviewSessionScalarFieldEnum)[keyof typeof InterviewSessionScalarFieldEnum]
+
+
+export const DsaProjectBlueprintScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  slug: 'slug',
+  title: 'title',
+  level: 'level',
+  dsaConceptsJson: 'dsaConceptsJson',
+  summary: 'summary',
+  whyThisProject: 'whyThisProject',
+  aiExplanation: 'aiExplanation',
+  milestonesJson: 'milestonesJson',
+  architectureJson: 'architectureJson',
+  estimatedHours: 'estimatedHours',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DsaProjectBlueprintScalarFieldEnum = (typeof DsaProjectBlueprintScalarFieldEnum)[keyof typeof DsaProjectBlueprintScalarFieldEnum]
+
+
+export const ProjectBuildSessionScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  projectSlug: 'projectSlug',
+  title: 'title',
+  currentStep: 'currentStep',
+  completedStepsJson: 'completedStepsJson',
+  codeByStepJson: 'codeByStepJson',
+  lastRunOutputJson: 'lastRunOutputJson',
+  aiReviewJson: 'aiReviewJson',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ProjectBuildSessionScalarFieldEnum = (typeof ProjectBuildSessionScalarFieldEnum)[keyof typeof ProjectBuildSessionScalarFieldEnum]
+
+
+export const CodePlaybackTraceScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  title: 'title',
+  algorithmKey: 'algorithmKey',
+  code: 'code',
+  inputJson: 'inputJson',
+  framesJson: 'framesJson',
+  metricsJson: 'metricsJson',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CodePlaybackTraceScalarFieldEnum = (typeof CodePlaybackTraceScalarFieldEnum)[keyof typeof CodePlaybackTraceScalarFieldEnum]
+
+
+export const BrowserWorkspaceScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  name: 'name',
+  template: 'template',
+  filesJson: 'filesJson',
+  activeFilePath: 'activeFilePath',
+  runtimeLogsJson: 'runtimeLogsJson',
+  lastBuildStatus: 'lastBuildStatus',
+  previewHtml: 'previewHtml',
+  terminalHistoryJson: 'terminalHistoryJson',
+  envVarsJson: 'envVarsJson',
+  gitHistoryJson: 'gitHistoryJson',
+  visibility: 'visibility',
+  collaboratorsJson: 'collaboratorsJson',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type BrowserWorkspaceScalarFieldEnum = (typeof BrowserWorkspaceScalarFieldEnum)[keyof typeof BrowserWorkspaceScalarFieldEnum]
+
+
+export const WorkspaceSnapshotScalarFieldEnum = {
+  id: 'id',
+  workspaceId: 'workspaceId',
+  userId: 'userId',
+  label: 'label',
+  filesJson: 'filesJson',
+  envVarsJson: 'envVarsJson',
+  activeFilePath: 'activeFilePath',
+  createdAt: 'createdAt'
+} as const
+
+export type WorkspaceSnapshotScalarFieldEnum = (typeof WorkspaceSnapshotScalarFieldEnum)[keyof typeof WorkspaceSnapshotScalarFieldEnum]
+
+
+export const CollaborationSessionScalarFieldEnum = {
+  id: 'id',
+  workspaceId: 'workspaceId',
+  hostUserId: 'hostUserId',
+  roomCode: 'roomCode',
+  activeFilePath: 'activeFilePath',
+  sharedContent: 'sharedContent',
+  revision: 'revision',
+  participantsJson: 'participantsJson',
+  historyJson: 'historyJson',
+  commentsJson: 'commentsJson',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CollaborationSessionScalarFieldEnum = (typeof CollaborationSessionScalarFieldEnum)[keyof typeof CollaborationSessionScalarFieldEnum]
+
+
+export const StudyGroupScalarFieldEnum = {
+  id: 'id',
+  ownerId: 'ownerId',
+  name: 'name',
+  description: 'description',
+  inviteCode: 'inviteCode',
+  roadmapJson: 'roadmapJson',
+  challengesJson: 'challengesJson',
+  membersJson: 'membersJson',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type StudyGroupScalarFieldEnum = (typeof StudyGroupScalarFieldEnum)[keyof typeof StudyGroupScalarFieldEnum]
+
+
+export const ForumPostScalarFieldEnum = {
+  id: 'id',
+  authorId: 'authorId',
+  authorName: 'authorName',
+  title: 'title',
+  body: 'body',
+  tagsJson: 'tagsJson',
+  reactionsJson: 'reactionsJson',
+  repliesJson: 'repliesJson',
+  acceptedReplyId: 'acceptedReplyId',
+  reportsJson: 'reportsJson',
+  moderationStatus: 'moderationStatus',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ForumPostScalarFieldEnum = (typeof ForumPostScalarFieldEnum)[keyof typeof ForumPostScalarFieldEnum]
+
+
+export const UserBlockScalarFieldEnum = {
+  id: 'id',
+  blockerId: 'blockerId',
+  blockedUserId: 'blockedUserId',
+  createdAt: 'createdAt'
+} as const
+
+export type UserBlockScalarFieldEnum = (typeof UserBlockScalarFieldEnum)[keyof typeof UserBlockScalarFieldEnum]
+
+
+export const SocialFollowScalarFieldEnum = {
+  id: 'id',
+  followerId: 'followerId',
+  targetType: 'targetType',
+  targetId: 'targetId',
+  targetName: 'targetName',
+  createdAt: 'createdAt'
+} as const
+
+export type SocialFollowScalarFieldEnum = (typeof SocialFollowScalarFieldEnum)[keyof typeof SocialFollowScalarFieldEnum]
+
+
+export const SocialActivityScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  authorName: 'authorName',
+  kind: 'kind',
+  title: 'title',
+  summary: 'summary',
+  visibility: 'visibility',
+  metadataJson: 'metadataJson',
+  createdAt: 'createdAt'
+} as const
+
+export type SocialActivityScalarFieldEnum = (typeof SocialActivityScalarFieldEnum)[keyof typeof SocialActivityScalarFieldEnum]
+
+
+export const GamificationProfileScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  xp: 'xp',
+  level: 'level',
+  currentStreak: 'currentStreak',
+  longestStreak: 'longestStreak',
+  badgesJson: 'badgesJson',
+  achievementsJson: 'achievementsJson',
+  lastActivityDate: 'lastActivityDate',
+  updatedAt: 'updatedAt'
+} as const
+
+export type GamificationProfileScalarFieldEnum = (typeof GamificationProfileScalarFieldEnum)[keyof typeof GamificationProfileScalarFieldEnum]
+
+
+export const GamificationCertificateScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  recipientName: 'recipientName',
+  title: 'title',
+  verificationCode: 'verificationCode',
+  issuedAt: 'issuedAt',
+  metadataJson: 'metadataJson'
+} as const
+
+export type GamificationCertificateScalarFieldEnum = (typeof GamificationCertificateScalarFieldEnum)[keyof typeof GamificationCertificateScalarFieldEnum]
+
+
+export const JobPostingScalarFieldEnum = {
+  id: 'id',
+  slug: 'slug',
+  title: 'title',
+  company: 'company',
+  roleType: 'roleType',
+  location: 'location',
+  workMode: 'workMode',
+  skillsJson: 'skillsJson',
+  salaryRange: 'salaryRange',
+  applyUrl: 'applyUrl',
+  expiresAt: 'expiresAt',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type JobPostingScalarFieldEnum = (typeof JobPostingScalarFieldEnum)[keyof typeof JobPostingScalarFieldEnum]
+
+
+export const JobApplicationScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  jobId: 'jobId',
+  status: 'status',
+  notes: 'notes',
+  appliedAt: 'appliedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type JobApplicationScalarFieldEnum = (typeof JobApplicationScalarFieldEnum)[keyof typeof JobApplicationScalarFieldEnum]
+
+
+export const JobSkillGapSnapshotScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  jobId: 'jobId',
+  matchPercent: 'matchPercent',
+  requiredSkillsJson: 'requiredSkillsJson',
+  currentSkillsJson: 'currentSkillsJson',
+  missingSkillsJson: 'missingSkillsJson',
+  recommendationsJson: 'recommendationsJson',
+  passportLinked: 'passportLinked',
+  createdAt: 'createdAt'
+} as const
+
+export type JobSkillGapSnapshotScalarFieldEnum = (typeof JobSkillGapSnapshotScalarFieldEnum)[keyof typeof JobSkillGapSnapshotScalarFieldEnum]
+
+
+export const RecruiterOrgScalarFieldEnum = {
+  id: 'id',
+  ownerId: 'ownerId',
+  name: 'name',
+  slug: 'slug',
+  domain: 'domain',
+  planTier: 'planTier',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type RecruiterOrgScalarFieldEnum = (typeof RecruiterOrgScalarFieldEnum)[keyof typeof RecruiterOrgScalarFieldEnum]
+
+
+export const RecruiterMemberScalarFieldEnum = {
+  id: 'id',
+  orgId: 'orgId',
+  userId: 'userId',
+  email: 'email',
+  role: 'role',
+  permissionsJson: 'permissionsJson',
+  createdAt: 'createdAt'
+} as const
+
+export type RecruiterMemberScalarFieldEnum = (typeof RecruiterMemberScalarFieldEnum)[keyof typeof RecruiterMemberScalarFieldEnum]
+
+
+export const RecruiterAssessmentScalarFieldEnum = {
+  id: 'id',
+  orgId: 'orgId',
+  createdById: 'createdById',
+  title: 'title',
+  roleTitle: 'roleTitle',
+  skillsJson: 'skillsJson',
+  difficulty: 'difficulty',
+  durationMinutes: 'durationMinutes',
+  inviteCode: 'inviteCode',
+  createdAt: 'createdAt'
+} as const
+
+export type RecruiterAssessmentScalarFieldEnum = (typeof RecruiterAssessmentScalarFieldEnum)[keyof typeof RecruiterAssessmentScalarFieldEnum]
+
+
+export const RecruiterCandidatePipelineScalarFieldEnum = {
+  id: 'id',
+  orgId: 'orgId',
+  assessmentId: 'assessmentId',
+  candidateEmail: 'candidateEmail',
+  candidateName: 'candidateName',
+  stage: 'stage',
+  score: 'score',
+  shortlisted: 'shortlisted',
+  inviteToken: 'inviteToken',
+  notes: 'notes',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type RecruiterCandidatePipelineScalarFieldEnum = (typeof RecruiterCandidatePipelineScalarFieldEnum)[keyof typeof RecruiterCandidatePipelineScalarFieldEnum]
+
+
+export const RecruiterAuditLogScalarFieldEnum = {
+  id: 'id',
+  orgId: 'orgId',
+  actorId: 'actorId',
+  actorEmail: 'actorEmail',
+  action: 'action',
+  target: 'target',
+  metadataJson: 'metadataJson',
+  createdAt: 'createdAt'
+} as const
+
+export type RecruiterAuditLogScalarFieldEnum = (typeof RecruiterAuditLogScalarFieldEnum)[keyof typeof RecruiterAuditLogScalarFieldEnum]
+
+
+export const SaasSubscriptionScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  orgId: 'orgId',
+  planKey: 'planKey',
+  status: 'status',
+  entitlementsJson: 'entitlementsJson',
+  usageLimitsJson: 'usageLimitsJson',
+  usageCountersJson: 'usageCountersJson',
+  featureFlagsJson: 'featureFlagsJson',
+  currentPeriodEnd: 'currentPeriodEnd',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SaasSubscriptionScalarFieldEnum = (typeof SaasSubscriptionScalarFieldEnum)[keyof typeof SaasSubscriptionScalarFieldEnum]
+
+
+export const BillingInvoiceScalarFieldEnum = {
+  id: 'id',
+  subscriptionId: 'subscriptionId',
+  userId: 'userId',
+  invoiceNumber: 'invoiceNumber',
+  amountCents: 'amountCents',
+  currency: 'currency',
+  status: 'status',
+  idempotencyKey: 'idempotencyKey',
+  refundedAmountCents: 'refundedAmountCents',
+  createdAt: 'createdAt'
+} as const
+
+export type BillingInvoiceScalarFieldEnum = (typeof BillingInvoiceScalarFieldEnum)[keyof typeof BillingInvoiceScalarFieldEnum]
+
+
+export const BillingWebhookEventScalarFieldEnum = {
+  id: 'id',
+  eventId: 'eventId',
+  eventType: 'eventType',
+  payloadJson: 'payloadJson',
+  processedAt: 'processedAt'
+} as const
+
+export type BillingWebhookEventScalarFieldEnum = (typeof BillingWebhookEventScalarFieldEnum)[keyof typeof BillingWebhookEventScalarFieldEnum]
+
+
+export const BillingAuditLogScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  action: 'action',
+  detailsJson: 'detailsJson',
+  createdAt: 'createdAt'
+} as const
+
+export type BillingAuditLogScalarFieldEnum = (typeof BillingAuditLogScalarFieldEnum)[keyof typeof BillingAuditLogScalarFieldEnum]
+
+
+export const IntegrityPolicyScalarFieldEnum = {
+  id: 'id',
+  scope: 'scope',
+  allowCopy: 'allowCopy',
+  allowPaste: 'allowPaste',
+  blockExternalPaste: 'blockExternalPaste',
+  visibleNotice: 'visibleNotice',
+  updatedAt: 'updatedAt'
+} as const
+
+export type IntegrityPolicyScalarFieldEnum = (typeof IntegrityPolicyScalarFieldEnum)[keyof typeof IntegrityPolicyScalarFieldEnum]
+
+
+export const IntegrityAuditEventScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  scope: 'scope',
+  eventType: 'eventType',
+  severity: 'severity',
+  detailsJson: 'detailsJson',
+  createdAt: 'createdAt'
+} as const
+
+export type IntegrityAuditEventScalarFieldEnum = (typeof IntegrityAuditEventScalarFieldEnum)[keyof typeof IntegrityAuditEventScalarFieldEnum]
+
+
+export const AntiCheatFlagScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  submissionRef: 'submissionRef',
+  signalType: 'signalType',
+  confidenceScore: 'confidenceScore',
+  status: 'status',
+  evidenceJson: 'evidenceJson',
+  reviewerNotes: 'reviewerNotes',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AntiCheatFlagScalarFieldEnum = (typeof AntiCheatFlagScalarFieldEnum)[keyof typeof AntiCheatFlagScalarFieldEnum]
+
+
+export const ProctoringSessionScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  assessmentRef: 'assessmentRef',
+  consentGiven: 'consentGiven',
+  requireFullscreen: 'requireFullscreen',
+  trackFocus: 'trackFocus',
+  transparencyNotice: 'transparencyNotice',
+  focusEventsJson: 'focusEventsJson',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ProctoringSessionScalarFieldEnum = (typeof ProctoringSessionScalarFieldEnum)[keyof typeof ProctoringSessionScalarFieldEnum]
+
+
+export const UserNotificationScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  channel: 'channel',
+  category: 'category',
+  title: 'title',
+  message: 'message',
+  isRead: 'isRead',
+  scheduledFor: 'scheduledFor',
+  createdAt: 'createdAt'
+} as const
+
+export type UserNotificationScalarFieldEnum = (typeof UserNotificationScalarFieldEnum)[keyof typeof UserNotificationScalarFieldEnum]
+
+
+export const NotificationPreferenceScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  inAppEnabled: 'inAppEnabled',
+  emailEnabled: 'emailEnabled',
+  pushEnabled: 'pushEnabled',
+  remindersEnabled: 'remindersEnabled',
+  contestReminders: 'contestReminders',
+  submissionAlerts: 'submissionAlerts',
+  commentAlerts: 'commentAlerts',
+  replyMentionAlerts: 'replyMentionAlerts',
+  followAlerts: 'followAlerts',
+  achievementAlerts: 'achievementAlerts',
+  announcementAlerts: 'announcementAlerts',
+  updatedAt: 'updatedAt'
+} as const
+
+export type NotificationPreferenceScalarFieldEnum = (typeof NotificationPreferenceScalarFieldEnum)[keyof typeof NotificationPreferenceScalarFieldEnum]
+
+
+export const AccessibilityAuditRecordScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  routePath: 'routePath',
+  score: 'score',
+  findingsJson: 'findingsJson',
+  voiceRate: 'voiceRate',
+  highContrast: 'highContrast',
+  screenReaderMode: 'screenReaderMode',
+  createdAt: 'createdAt'
+} as const
+
+export type AccessibilityAuditRecordScalarFieldEnum = (typeof AccessibilityAuditRecordScalarFieldEnum)[keyof typeof AccessibilityAuditRecordScalarFieldEnum]
+
+
+export const ProductionHardeningAuditScalarFieldEnum = {
+  id: 'id',
+  triggeredBy: 'triggeredBy',
+  overallScore: 'overallScore',
+  passedChecks: 'passedChecks',
+  totalChecks: 'totalChecks',
+  checksJson: 'checksJson',
+  metricsJson: 'metricsJson',
+  notes: 'notes',
+  createdAt: 'createdAt'
+} as const
+
+export type ProductionHardeningAuditScalarFieldEnum = (typeof ProductionHardeningAuditScalarFieldEnum)[keyof typeof ProductionHardeningAuditScalarFieldEnum]
+
+
+export const ProblemBookmarkScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  problemId: 'problemId',
+  note: 'note',
+  revisionStatus: 'revisionStatus',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ProblemBookmarkScalarFieldEnum = (typeof ProblemBookmarkScalarFieldEnum)[keyof typeof ProblemBookmarkScalarFieldEnum]
+
+
+export const BookmarkCollectionScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  name: 'name',
+  description: 'description',
+  isPublic: 'isPublic',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type BookmarkCollectionScalarFieldEnum = (typeof BookmarkCollectionScalarFieldEnum)[keyof typeof BookmarkCollectionScalarFieldEnum]
+
+
+export const BookmarkCollectionItemScalarFieldEnum = {
+  id: 'id',
+  collectionId: 'collectionId',
+  bookmarkId: 'bookmarkId',
+  createdAt: 'createdAt'
+} as const
+
+export type BookmarkCollectionItemScalarFieldEnum = (typeof BookmarkCollectionItemScalarFieldEnum)[keyof typeof BookmarkCollectionItemScalarFieldEnum]
+
+
+export const CommunityPostScalarFieldEnum = {
+  id: 'id',
+  authorId: 'authorId',
+  postType: 'postType',
+  title: 'title',
+  content: 'content',
+  topicCategory: 'topicCategory',
+  tags: 'tags',
+  difficulty: 'difficulty',
+  problemSlug: 'problemSlug',
+  codeSnippet: 'codeSnippet',
+  codeLanguage: 'codeLanguage',
+  bruteApproach: 'bruteApproach',
+  optimizedApproach: 'optimizedApproach',
+  timeComplexity: 'timeComplexity',
+  spaceComplexity: 'spaceComplexity',
+  edgeCases: 'edgeCases',
+  status: 'status',
+  likesCount: 'likesCount',
+  commentsCount: 'commentsCount',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CommunityPostScalarFieldEnum = (typeof CommunityPostScalarFieldEnum)[keyof typeof CommunityPostScalarFieldEnum]
+
+
+export const CommunityCommentScalarFieldEnum = {
+  id: 'id',
+  postId: 'postId',
+  authorId: 'authorId',
+  parentId: 'parentId',
+  content: 'content',
+  isAccepted: 'isAccepted',
+  likesCount: 'likesCount',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CommunityCommentScalarFieldEnum = (typeof CommunityCommentScalarFieldEnum)[keyof typeof CommunityCommentScalarFieldEnum]
+
+
+export const CommunityLikeScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  postId: 'postId',
+  commentId: 'commentId',
+  createdAt: 'createdAt'
+} as const
+
+export type CommunityLikeScalarFieldEnum = (typeof CommunityLikeScalarFieldEnum)[keyof typeof CommunityLikeScalarFieldEnum]
+
+
+export const CommunityReportScalarFieldEnum = {
+  id: 'id',
+  reporterId: 'reporterId',
+  targetType: 'targetType',
+  targetId: 'targetId',
+  reason: 'reason',
+  status: 'status',
+  reviewedBy: 'reviewedBy',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CommunityReportScalarFieldEnum = (typeof CommunityReportScalarFieldEnum)[keyof typeof CommunityReportScalarFieldEnum]
+
+
+export const AccountRestrictionScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  actorId: 'actorId',
+  actionType: 'actionType',
+  reason: 'reason',
+  previousState: 'previousState',
+  newState: 'newState',
+  expiresAt: 'expiresAt',
+  createdAt: 'createdAt'
+} as const
+
+export type AccountRestrictionScalarFieldEnum = (typeof AccountRestrictionScalarFieldEnum)[keyof typeof AccountRestrictionScalarFieldEnum]
+
+
+export const PlatformAnnouncementScalarFieldEnum = {
+  id: 'id',
+  authorId: 'authorId',
+  title: 'title',
+  content: 'content',
+  audience: 'audience',
+  status: 'status',
+  scheduledFor: 'scheduledFor',
+  publishedAt: 'publishedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PlatformAnnouncementScalarFieldEnum = (typeof PlatformAnnouncementScalarFieldEnum)[keyof typeof PlatformAnnouncementScalarFieldEnum]
+
+
+export const PlatformSettingScalarFieldEnum = {
+  key: 'key',
+  valueJson: 'valueJson',
+  updatedBy: 'updatedBy',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PlatformSettingScalarFieldEnum = (typeof PlatformSettingScalarFieldEnum)[keyof typeof PlatformSettingScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -484,6 +2134,13 @@ export const NullableJsonNullValueInput = {
 } as const
 
 export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
+
+
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
 
 
 export const QueryMode = {

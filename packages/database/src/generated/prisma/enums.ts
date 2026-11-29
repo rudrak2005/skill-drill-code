@@ -96,3 +96,63 @@ export const ProblemLanguage = {
 } as const
 
 export type ProblemLanguage = (typeof ProblemLanguage)[keyof typeof ProblemLanguage]
+
+
+export const ExecutionJobKind = {
+  RUN: 'RUN',
+  SUBMIT: 'SUBMIT'
+} as const
+
+export type ExecutionJobKind = (typeof ExecutionJobKind)[keyof typeof ExecutionJobKind]
+
+
+export const ExecutionJobStatus = {
+  QUEUED: 'QUEUED',
+  PROCESSING: 'PROCESSING',
+  COMPLETED: 'COMPLETED',
+  FAILED: 'FAILED'
+} as const
+
+export type ExecutionJobStatus = (typeof ExecutionJobStatus)[keyof typeof ExecutionJobStatus]
+
+
+export const ProblemSubmissionVerdict = {
+  ACCEPTED: 'ACCEPTED',
+  WRONG_ANSWER: 'WRONG_ANSWER',
+  COMPILATION_ERROR: 'COMPILATION_ERROR',
+  RUNTIME_ERROR: 'RUNTIME_ERROR',
+  TIME_LIMIT_EXCEEDED: 'TIME_LIMIT_EXCEEDED',
+  MEMORY_LIMIT_EXCEEDED: 'MEMORY_LIMIT_EXCEEDED',
+  OUTPUT_LIMIT_EXCEEDED: 'OUTPUT_LIMIT_EXCEEDED',
+  INTERNAL_ERROR: 'INTERNAL_ERROR'
+} as const
+
+export type ProblemSubmissionVerdict = (typeof ProblemSubmissionVerdict)[keyof typeof ProblemSubmissionVerdict]
+
+
+export const ContestStatus = {
+  DRAFT: 'DRAFT',
+  PUBLISHED: 'PUBLISHED',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type ContestStatus = (typeof ContestStatus)[keyof typeof ContestStatus]
+
+
+export const AiJobStatus = {
+  QUEUED: 'QUEUED',
+  PROCESSING: 'PROCESSING',
+  COMPLETED: 'COMPLETED',
+  FAILED: 'FAILED'
+} as const
+
+export type AiJobStatus = (typeof AiJobStatus)[keyof typeof AiJobStatus]
+
+
+export const AiJobAttemptStatus = {
+  PROCESSING: 'PROCESSING',
+  COMPLETED: 'COMPLETED',
+  FAILED: 'FAILED'
+} as const
+
+export type AiJobAttemptStatus = (typeof AiJobAttemptStatus)[keyof typeof AiJobAttemptStatus]

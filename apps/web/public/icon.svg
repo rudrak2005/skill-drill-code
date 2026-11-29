@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="sdc-bg" x1="48" y1="32" x2="464" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3b82f6" />
+      <stop offset="55%" stop-color="#2563eb" />
+      <stop offset="100%" stop-color="#1d4ed8" />
+    </linearGradient>
+    <linearGradient id="sdc-bolt" x1="200" y1="120" x2="312" y2="392" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#dbeafe" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="120" fill="url(#sdc-bg)" />
+  <rect
+    x="22"
+    y="22"
+    width="468"
+    height="468"
+    rx="102"
+    stroke="#ffffff"
+    stroke-opacity="0.18"
+    stroke-width="4"
+  />
+  <!-- Left & Right Code Brackets -->
+  <path
+    d="M158 176L88 256L158 336"
+    stroke="#ffffff"
+    stroke-width="34"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M354 176L424 256L354 336"
+    stroke="#ffffff"
+    stroke-width="34"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <!-- Stepped Skill Drill / Precision Spark -->
+  <path
+    d="M278 122L206 260H264L234 390L314 244H256L278 122Z"
+    fill="url(#sdc-bolt)"
+    stroke="#ffffff"
+    stroke-width="10"
+    stroke-linejoin="round"
+  />
+</svg>

@@ -282,7 +282,11 @@ export type ProblemVersionWhereInput = {
   editorial?: Prisma.XOR<Prisma.ProblemEditorialNullableScalarRelationFilter, Prisma.ProblemEditorialWhereInput> | null
   topics?: Prisma.ProblemVersionTopicListRelationFilter
   tags?: Prisma.ProblemVersionTagListRelationFilter
+  submissions?: Prisma.ProblemSubmissionListRelationFilter
   publishedFor?: Prisma.XOR<Prisma.ProblemNullableScalarRelationFilter, Prisma.ProblemWhereInput> | null
+  executionJobs?: Prisma.ExecutionJobListRelationFilter
+  dailyChallenges?: Prisma.DailyChallengeListRelationFilter
+  contestProblems?: Prisma.ContestProblemListRelationFilter
 }
 
 export type ProblemVersionOrderByWithRelationInput = {
@@ -307,7 +311,11 @@ export type ProblemVersionOrderByWithRelationInput = {
   editorial?: Prisma.ProblemEditorialOrderByWithRelationInput
   topics?: Prisma.ProblemVersionTopicOrderByRelationAggregateInput
   tags?: Prisma.ProblemVersionTagOrderByRelationAggregateInput
+  submissions?: Prisma.ProblemSubmissionOrderByRelationAggregateInput
   publishedFor?: Prisma.ProblemOrderByWithRelationInput
+  executionJobs?: Prisma.ExecutionJobOrderByRelationAggregateInput
+  dailyChallenges?: Prisma.DailyChallengeOrderByRelationAggregateInput
+  contestProblems?: Prisma.ContestProblemOrderByRelationAggregateInput
 }
 
 export type ProblemVersionWhereUniqueInput = Prisma.AtLeast<{
@@ -336,7 +344,11 @@ export type ProblemVersionWhereUniqueInput = Prisma.AtLeast<{
   editorial?: Prisma.XOR<Prisma.ProblemEditorialNullableScalarRelationFilter, Prisma.ProblemEditorialWhereInput> | null
   topics?: Prisma.ProblemVersionTopicListRelationFilter
   tags?: Prisma.ProblemVersionTagListRelationFilter
+  submissions?: Prisma.ProblemSubmissionListRelationFilter
   publishedFor?: Prisma.XOR<Prisma.ProblemNullableScalarRelationFilter, Prisma.ProblemWhereInput> | null
+  executionJobs?: Prisma.ExecutionJobListRelationFilter
+  dailyChallenges?: Prisma.DailyChallengeListRelationFilter
+  contestProblems?: Prisma.ContestProblemListRelationFilter
 }, "id" | "problemId_versionNumber">
 
 export type ProblemVersionOrderByWithAggregationInput = {
@@ -396,7 +408,11 @@ export type ProblemVersionCreateInput = {
   editorial?: Prisma.ProblemEditorialCreateNestedOneWithoutProblemVersionInput
   topics?: Prisma.ProblemVersionTopicCreateNestedManyWithoutProblemVersionInput
   tags?: Prisma.ProblemVersionTagCreateNestedManyWithoutProblemVersionInput
+  submissions?: Prisma.ProblemSubmissionCreateNestedManyWithoutProblemVersionInput
   publishedFor?: Prisma.ProblemCreateNestedOneWithoutPublishedVersionInput
+  executionJobs?: Prisma.ExecutionJobCreateNestedManyWithoutProblemVersionInput
+  dailyChallenges?: Prisma.DailyChallengeCreateNestedManyWithoutProblemVersionInput
+  contestProblems?: Prisma.ContestProblemCreateNestedManyWithoutProblemVersionInput
 }
 
 export type ProblemVersionUncheckedCreateInput = {
@@ -420,7 +436,11 @@ export type ProblemVersionUncheckedCreateInput = {
   editorial?: Prisma.ProblemEditorialUncheckedCreateNestedOneWithoutProblemVersionInput
   topics?: Prisma.ProblemVersionTopicUncheckedCreateNestedManyWithoutProblemVersionInput
   tags?: Prisma.ProblemVersionTagUncheckedCreateNestedManyWithoutProblemVersionInput
+  submissions?: Prisma.ProblemSubmissionUncheckedCreateNestedManyWithoutProblemVersionInput
   publishedFor?: Prisma.ProblemUncheckedCreateNestedOneWithoutPublishedVersionInput
+  executionJobs?: Prisma.ExecutionJobUncheckedCreateNestedManyWithoutProblemVersionInput
+  dailyChallenges?: Prisma.DailyChallengeUncheckedCreateNestedManyWithoutProblemVersionInput
+  contestProblems?: Prisma.ContestProblemUncheckedCreateNestedManyWithoutProblemVersionInput
 }
 
 export type ProblemVersionUpdateInput = {
@@ -444,7 +464,11 @@ export type ProblemVersionUpdateInput = {
   editorial?: Prisma.ProblemEditorialUpdateOneWithoutProblemVersionNestedInput
   topics?: Prisma.ProblemVersionTopicUpdateManyWithoutProblemVersionNestedInput
   tags?: Prisma.ProblemVersionTagUpdateManyWithoutProblemVersionNestedInput
+  submissions?: Prisma.ProblemSubmissionUpdateManyWithoutProblemVersionNestedInput
   publishedFor?: Prisma.ProblemUpdateOneWithoutPublishedVersionNestedInput
+  executionJobs?: Prisma.ExecutionJobUpdateManyWithoutProblemVersionNestedInput
+  dailyChallenges?: Prisma.DailyChallengeUpdateManyWithoutProblemVersionNestedInput
+  contestProblems?: Prisma.ContestProblemUpdateManyWithoutProblemVersionNestedInput
 }
 
 export type ProblemVersionUncheckedUpdateInput = {
@@ -468,7 +492,11 @@ export type ProblemVersionUncheckedUpdateInput = {
   editorial?: Prisma.ProblemEditorialUncheckedUpdateOneWithoutProblemVersionNestedInput
   topics?: Prisma.ProblemVersionTopicUncheckedUpdateManyWithoutProblemVersionNestedInput
   tags?: Prisma.ProblemVersionTagUncheckedUpdateManyWithoutProblemVersionNestedInput
+  submissions?: Prisma.ProblemSubmissionUncheckedUpdateManyWithoutProblemVersionNestedInput
   publishedFor?: Prisma.ProblemUncheckedUpdateOneWithoutPublishedVersionNestedInput
+  executionJobs?: Prisma.ExecutionJobUncheckedUpdateManyWithoutProblemVersionNestedInput
+  dailyChallenges?: Prisma.DailyChallengeUncheckedUpdateManyWithoutProblemVersionNestedInput
+  contestProblems?: Prisma.ContestProblemUncheckedUpdateManyWithoutProblemVersionNestedInput
 }
 
 export type ProblemVersionCreateManyInput = {
@@ -781,6 +809,62 @@ export type ProblemVersionUpdateOneRequiredWithoutTagsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ProblemVersionUpdateToOneWithWhereWithoutTagsInput, Prisma.ProblemVersionUpdateWithoutTagsInput>, Prisma.ProblemVersionUncheckedUpdateWithoutTagsInput>
 }
 
+export type ProblemVersionCreateNestedOneWithoutSubmissionsInput = {
+  create?: Prisma.XOR<Prisma.ProblemVersionCreateWithoutSubmissionsInput, Prisma.ProblemVersionUncheckedCreateWithoutSubmissionsInput>
+  connectOrCreate?: Prisma.ProblemVersionCreateOrConnectWithoutSubmissionsInput
+  connect?: Prisma.ProblemVersionWhereUniqueInput
+}
+
+export type ProblemVersionUpdateOneRequiredWithoutSubmissionsNestedInput = {
+  create?: Prisma.XOR<Prisma.ProblemVersionCreateWithoutSubmissionsInput, Prisma.ProblemVersionUncheckedCreateWithoutSubmissionsInput>
+  connectOrCreate?: Prisma.ProblemVersionCreateOrConnectWithoutSubmissionsInput
+  upsert?: Prisma.ProblemVersionUpsertWithoutSubmissionsInput
+  connect?: Prisma.ProblemVersionWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProblemVersionUpdateToOneWithWhereWithoutSubmissionsInput, Prisma.ProblemVersionUpdateWithoutSubmissionsInput>, Prisma.ProblemVersionUncheckedUpdateWithoutSubmissionsInput>
+}
+
+export type ProblemVersionCreateNestedOneWithoutExecutionJobsInput = {
+  create?: Prisma.XOR<Prisma.ProblemVersionCreateWithoutExecutionJobsInput, Prisma.ProblemVersionUncheckedCreateWithoutExecutionJobsInput>
+  connectOrCreate?: Prisma.ProblemVersionCreateOrConnectWithoutExecutionJobsInput
+  connect?: Prisma.ProblemVersionWhereUniqueInput
+}
+
+export type ProblemVersionUpdateOneRequiredWithoutExecutionJobsNestedInput = {
+  create?: Prisma.XOR<Prisma.ProblemVersionCreateWithoutExecutionJobsInput, Prisma.ProblemVersionUncheckedCreateWithoutExecutionJobsInput>
+  connectOrCreate?: Prisma.ProblemVersionCreateOrConnectWithoutExecutionJobsInput
+  upsert?: Prisma.ProblemVersionUpsertWithoutExecutionJobsInput
+  connect?: Prisma.ProblemVersionWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProblemVersionUpdateToOneWithWhereWithoutExecutionJobsInput, Prisma.ProblemVersionUpdateWithoutExecutionJobsInput>, Prisma.ProblemVersionUncheckedUpdateWithoutExecutionJobsInput>
+}
+
+export type ProblemVersionCreateNestedOneWithoutDailyChallengesInput = {
+  create?: Prisma.XOR<Prisma.ProblemVersionCreateWithoutDailyChallengesInput, Prisma.ProblemVersionUncheckedCreateWithoutDailyChallengesInput>
+  connectOrCreate?: Prisma.ProblemVersionCreateOrConnectWithoutDailyChallengesInput
+  connect?: Prisma.ProblemVersionWhereUniqueInput
+}
+
+export type ProblemVersionUpdateOneRequiredWithoutDailyChallengesNestedInput = {
+  create?: Prisma.XOR<Prisma.ProblemVersionCreateWithoutDailyChallengesInput, Prisma.ProblemVersionUncheckedCreateWithoutDailyChallengesInput>
+  connectOrCreate?: Prisma.ProblemVersionCreateOrConnectWithoutDailyChallengesInput
+  upsert?: Prisma.ProblemVersionUpsertWithoutDailyChallengesInput
+  connect?: Prisma.ProblemVersionWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProblemVersionUpdateToOneWithWhereWithoutDailyChallengesInput, Prisma.ProblemVersionUpdateWithoutDailyChallengesInput>, Prisma.ProblemVersionUncheckedUpdateWithoutDailyChallengesInput>
+}
+
+export type ProblemVersionCreateNestedOneWithoutContestProblemsInput = {
+  create?: Prisma.XOR<Prisma.ProblemVersionCreateWithoutContestProblemsInput, Prisma.ProblemVersionUncheckedCreateWithoutContestProblemsInput>
+  connectOrCreate?: Prisma.ProblemVersionCreateOrConnectWithoutContestProblemsInput
+  connect?: Prisma.ProblemVersionWhereUniqueInput
+}
+
+export type ProblemVersionUpdateOneRequiredWithoutContestProblemsNestedInput = {
+  create?: Prisma.XOR<Prisma.ProblemVersionCreateWithoutContestProblemsInput, Prisma.ProblemVersionUncheckedCreateWithoutContestProblemsInput>
+  connectOrCreate?: Prisma.ProblemVersionCreateOrConnectWithoutContestProblemsInput
+  upsert?: Prisma.ProblemVersionUpsertWithoutContestProblemsInput
+  connect?: Prisma.ProblemVersionWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProblemVersionUpdateToOneWithWhereWithoutContestProblemsInput, Prisma.ProblemVersionUpdateWithoutContestProblemsInput>, Prisma.ProblemVersionUncheckedUpdateWithoutContestProblemsInput>
+}
+
 export type ProblemVersionCreateWithoutPublishedForInput = {
   id?: string
   versionNumber: number
@@ -802,6 +886,10 @@ export type ProblemVersionCreateWithoutPublishedForInput = {
   editorial?: Prisma.ProblemEditorialCreateNestedOneWithoutProblemVersionInput
   topics?: Prisma.ProblemVersionTopicCreateNestedManyWithoutProblemVersionInput
   tags?: Prisma.ProblemVersionTagCreateNestedManyWithoutProblemVersionInput
+  submissions?: Prisma.ProblemSubmissionCreateNestedManyWithoutProblemVersionInput
+  executionJobs?: Prisma.ExecutionJobCreateNestedManyWithoutProblemVersionInput
+  dailyChallenges?: Prisma.DailyChallengeCreateNestedManyWithoutProblemVersionInput
+  contestProblems?: Prisma.ContestProblemCreateNestedManyWithoutProblemVersionInput
 }
 
 export type ProblemVersionUncheckedCreateWithoutPublishedForInput = {
@@ -825,6 +913,10 @@ export type ProblemVersionUncheckedCreateWithoutPublishedForInput = {
   editorial?: Prisma.ProblemEditorialUncheckedCreateNestedOneWithoutProblemVersionInput
   topics?: Prisma.ProblemVersionTopicUncheckedCreateNestedManyWithoutProblemVersionInput
   tags?: Prisma.ProblemVersionTagUncheckedCreateNestedManyWithoutProblemVersionInput
+  submissions?: Prisma.ProblemSubmissionUncheckedCreateNestedManyWithoutProblemVersionInput
+  executionJobs?: Prisma.ExecutionJobUncheckedCreateNestedManyWithoutProblemVersionInput
+  dailyChallenges?: Prisma.DailyChallengeUncheckedCreateNestedManyWithoutProblemVersionInput
+  contestProblems?: Prisma.ContestProblemUncheckedCreateNestedManyWithoutProblemVersionInput
 }
 
 export type ProblemVersionCreateOrConnectWithoutPublishedForInput = {
@@ -852,7 +944,11 @@ export type ProblemVersionCreateWithoutReviewedForInput = {
   editorial?: Prisma.ProblemEditorialCreateNestedOneWithoutProblemVersionInput
   topics?: Prisma.ProblemVersionTopicCreateNestedManyWithoutProblemVersionInput
   tags?: Prisma.ProblemVersionTagCreateNestedManyWithoutProblemVersionInput
+  submissions?: Prisma.ProblemSubmissionCreateNestedManyWithoutProblemVersionInput
   publishedFor?: Prisma.ProblemCreateNestedOneWithoutPublishedVersionInput
+  executionJobs?: Prisma.ExecutionJobCreateNestedManyWithoutProblemVersionInput
+  dailyChallenges?: Prisma.DailyChallengeCreateNestedManyWithoutProblemVersionInput
+  contestProblems?: Prisma.ContestProblemCreateNestedManyWithoutProblemVersionInput
 }
 
 export type ProblemVersionUncheckedCreateWithoutReviewedForInput = {
@@ -875,7 +971,11 @@ export type ProblemVersionUncheckedCreateWithoutReviewedForInput = {
   editorial?: Prisma.ProblemEditorialUncheckedCreateNestedOneWithoutProblemVersionInput
   topics?: Prisma.ProblemVersionTopicUncheckedCreateNestedManyWithoutProblemVersionInput
   tags?: Prisma.ProblemVersionTagUncheckedCreateNestedManyWithoutProblemVersionInput
+  submissions?: Prisma.ProblemSubmissionUncheckedCreateNestedManyWithoutProblemVersionInput
   publishedFor?: Prisma.ProblemUncheckedCreateNestedOneWithoutPublishedVersionInput
+  executionJobs?: Prisma.ExecutionJobUncheckedCreateNestedManyWithoutProblemVersionInput
+  dailyChallenges?: Prisma.DailyChallengeUncheckedCreateNestedManyWithoutProblemVersionInput
+  contestProblems?: Prisma.ContestProblemUncheckedCreateNestedManyWithoutProblemVersionInput
 }
 
 export type ProblemVersionCreateOrConnectWithoutReviewedForInput = {
@@ -903,7 +1003,11 @@ export type ProblemVersionCreateWithoutProblemInput = {
   editorial?: Prisma.ProblemEditorialCreateNestedOneWithoutProblemVersionInput
   topics?: Prisma.ProblemVersionTopicCreateNestedManyWithoutProblemVersionInput
   tags?: Prisma.ProblemVersionTagCreateNestedManyWithoutProblemVersionInput
+  submissions?: Prisma.ProblemSubmissionCreateNestedManyWithoutProblemVersionInput
   publishedFor?: Prisma.ProblemCreateNestedOneWithoutPublishedVersionInput
+  executionJobs?: Prisma.ExecutionJobCreateNestedManyWithoutProblemVersionInput
+  dailyChallenges?: Prisma.DailyChallengeCreateNestedManyWithoutProblemVersionInput
+  contestProblems?: Prisma.ContestProblemCreateNestedManyWithoutProblemVersionInput
 }
 
 export type ProblemVersionUncheckedCreateWithoutProblemInput = {
@@ -926,7 +1030,11 @@ export type ProblemVersionUncheckedCreateWithoutProblemInput = {
   editorial?: Prisma.ProblemEditorialUncheckedCreateNestedOneWithoutProblemVersionInput
   topics?: Prisma.ProblemVersionTopicUncheckedCreateNestedManyWithoutProblemVersionInput
   tags?: Prisma.ProblemVersionTagUncheckedCreateNestedManyWithoutProblemVersionInput
+  submissions?: Prisma.ProblemSubmissionUncheckedCreateNestedManyWithoutProblemVersionInput
   publishedFor?: Prisma.ProblemUncheckedCreateNestedOneWithoutPublishedVersionInput
+  executionJobs?: Prisma.ExecutionJobUncheckedCreateNestedManyWithoutProblemVersionInput
+  dailyChallenges?: Prisma.DailyChallengeUncheckedCreateNestedManyWithoutProblemVersionInput
+  contestProblems?: Prisma.ContestProblemUncheckedCreateNestedManyWithoutProblemVersionInput
 }
 
 export type ProblemVersionCreateOrConnectWithoutProblemInput = {
@@ -971,6 +1079,10 @@ export type ProblemVersionUpdateWithoutPublishedForInput = {
   editorial?: Prisma.ProblemEditorialUpdateOneWithoutProblemVersionNestedInput
   topics?: Prisma.ProblemVersionTopicUpdateManyWithoutProblemVersionNestedInput
   tags?: Prisma.ProblemVersionTagUpdateManyWithoutProblemVersionNestedInput
+  submissions?: Prisma.ProblemSubmissionUpdateManyWithoutProblemVersionNestedInput
+  executionJobs?: Prisma.ExecutionJobUpdateManyWithoutProblemVersionNestedInput
+  dailyChallenges?: Prisma.DailyChallengeUpdateManyWithoutProblemVersionNestedInput
+  contestProblems?: Prisma.ContestProblemUpdateManyWithoutProblemVersionNestedInput
 }
 
 export type ProblemVersionUncheckedUpdateWithoutPublishedForInput = {
@@ -994,6 +1106,10 @@ export type ProblemVersionUncheckedUpdateWithoutPublishedForInput = {
   editorial?: Prisma.ProblemEditorialUncheckedUpdateOneWithoutProblemVersionNestedInput
   topics?: Prisma.ProblemVersionTopicUncheckedUpdateManyWithoutProblemVersionNestedInput
   tags?: Prisma.ProblemVersionTagUncheckedUpdateManyWithoutProblemVersionNestedInput
+  submissions?: Prisma.ProblemSubmissionUncheckedUpdateManyWithoutProblemVersionNestedInput
+  executionJobs?: Prisma.ExecutionJobUncheckedUpdateManyWithoutProblemVersionNestedInput
+  dailyChallenges?: Prisma.DailyChallengeUncheckedUpdateManyWithoutProblemVersionNestedInput
+  contestProblems?: Prisma.ContestProblemUncheckedUpdateManyWithoutProblemVersionNestedInput
 }
 
 export type ProblemVersionUpsertWithoutReviewedForInput = {
@@ -1027,7 +1143,11 @@ export type ProblemVersionUpdateWithoutReviewedForInput = {
   editorial?: Prisma.ProblemEditorialUpdateOneWithoutProblemVersionNestedInput
   topics?: Prisma.ProblemVersionTopicUpdateManyWithoutProblemVersionNestedInput
   tags?: Prisma.ProblemVersionTagUpdateManyWithoutProblemVersionNestedInput
+  submissions?: Prisma.ProblemSubmissionUpdateManyWithoutProblemVersionNestedInput
   publishedFor?: Prisma.ProblemUpdateOneWithoutPublishedVersionNestedInput
+  executionJobs?: Prisma.ExecutionJobUpdateManyWithoutProblemVersionNestedInput
+  dailyChallenges?: Prisma.DailyChallengeUpdateManyWithoutProblemVersionNestedInput
+  contestProblems?: Prisma.ContestProblemUpdateManyWithoutProblemVersionNestedInput
 }
 
 export type ProblemVersionUncheckedUpdateWithoutReviewedForInput = {
@@ -1050,7 +1170,11 @@ export type ProblemVersionUncheckedUpdateWithoutReviewedForInput = {
   editorial?: Prisma.ProblemEditorialUncheckedUpdateOneWithoutProblemVersionNestedInput
   topics?: Prisma.ProblemVersionTopicUncheckedUpdateManyWithoutProblemVersionNestedInput
   tags?: Prisma.ProblemVersionTagUncheckedUpdateManyWithoutProblemVersionNestedInput
+  submissions?: Prisma.ProblemSubmissionUncheckedUpdateManyWithoutProblemVersionNestedInput
   publishedFor?: Prisma.ProblemUncheckedUpdateOneWithoutPublishedVersionNestedInput
+  executionJobs?: Prisma.ExecutionJobUncheckedUpdateManyWithoutProblemVersionNestedInput
+  dailyChallenges?: Prisma.DailyChallengeUncheckedUpdateManyWithoutProblemVersionNestedInput
+  contestProblems?: Prisma.ContestProblemUncheckedUpdateManyWithoutProblemVersionNestedInput
 }
 
 export type ProblemVersionUpsertWithWhereUniqueWithoutProblemInput = {
@@ -1106,7 +1230,11 @@ export type ProblemVersionCreateWithoutConstraintsInput = {
   editorial?: Prisma.ProblemEditorialCreateNestedOneWithoutProblemVersionInput
   topics?: Prisma.ProblemVersionTopicCreateNestedManyWithoutProblemVersionInput
   tags?: Prisma.ProblemVersionTagCreateNestedManyWithoutProblemVersionInput
+  submissions?: Prisma.ProblemSubmissionCreateNestedManyWithoutProblemVersionInput
   publishedFor?: Prisma.ProblemCreateNestedOneWithoutPublishedVersionInput
+  executionJobs?: Prisma.ExecutionJobCreateNestedManyWithoutProblemVersionInput
+  dailyChallenges?: Prisma.DailyChallengeCreateNestedManyWithoutProblemVersionInput
+  contestProblems?: Prisma.ContestProblemCreateNestedManyWithoutProblemVersionInput
 }
 
 export type ProblemVersionUncheckedCreateWithoutConstraintsInput = {
@@ -1129,7 +1257,11 @@ export type ProblemVersionUncheckedCreateWithoutConstraintsInput = {
   editorial?: Prisma.ProblemEditorialUncheckedCreateNestedOneWithoutProblemVersionInput
   topics?: Prisma.ProblemVersionTopicUncheckedCreateNestedManyWithoutProblemVersionInput
   tags?: Prisma.ProblemVersionTagUncheckedCreateNestedManyWithoutProblemVersionInput
+  submissions?: Prisma.ProblemSubmissionUncheckedCreateNestedManyWithoutProblemVersionInput
   publishedFor?: Prisma.ProblemUncheckedCreateNestedOneWithoutPublishedVersionInput
+  executionJobs?: Prisma.ExecutionJobUncheckedCreateNestedManyWithoutProblemVersionInput
+  dailyChallenges?: Prisma.DailyChallengeUncheckedCreateNestedManyWithoutProblemVersionInput
+  contestProblems?: Prisma.ContestProblemUncheckedCreateNestedManyWithoutProblemVersionInput
 }
 
 export type ProblemVersionCreateOrConnectWithoutConstraintsInput = {
@@ -1168,7 +1300,11 @@ export type ProblemVersionUpdateWithoutConstraintsInput = {
   editorial?: Prisma.ProblemEditorialUpdateOneWithoutProblemVersionNestedInput
   topics?: Prisma.ProblemVersionTopicUpdateManyWithoutProblemVersionNestedInput
   tags?: Prisma.ProblemVersionTagUpdateManyWithoutProblemVersionNestedInput
+  submissions?: Prisma.ProblemSubmissionUpdateManyWithoutProblemVersionNestedInput
   publishedFor?: Prisma.ProblemUpdateOneWithoutPublishedVersionNestedInput
+  executionJobs?: Prisma.ExecutionJobUpdateManyWithoutProblemVersionNestedInput
+  dailyChallenges?: Prisma.DailyChallengeUpdateManyWithoutProblemVersionNestedInput
+  contestProblems?: Prisma.ContestProblemUpdateManyWithoutProblemVersionNestedInput
 }
 
 export type ProblemVersionUncheckedUpdateWithoutConstraintsInput = {
@@ -1191,7 +1327,11 @@ export type ProblemVersionUncheckedUpdateWithoutConstraintsInput = {
   editorial?: Prisma.ProblemEditorialUncheckedUpdateOneWithoutProblemVersionNestedInput
   topics?: Prisma.ProblemVersionTopicUncheckedUpdateManyWithoutProblemVersionNestedInput
   tags?: Prisma.ProblemVersionTagUncheckedUpdateManyWithoutProblemVersionNestedInput
+  submissions?: Prisma.ProblemSubmissionUncheckedUpdateManyWithoutProblemVersionNestedInput
   publishedFor?: Prisma.ProblemUncheckedUpdateOneWithoutPublishedVersionNestedInput
+  executionJobs?: Prisma.ExecutionJobUncheckedUpdateManyWithoutProblemVersionNestedInput
+  dailyChallenges?: Prisma.DailyChallengeUncheckedUpdateManyWithoutProblemVersionNestedInput
+  contestProblems?: Prisma.ContestProblemUncheckedUpdateManyWithoutProblemVersionNestedInput
 }
 
 export type ProblemVersionCreateWithoutExamplesInput = {
@@ -1214,7 +1354,11 @@ export type ProblemVersionCreateWithoutExamplesInput = {
   editorial?: Prisma.ProblemEditorialCreateNestedOneWithoutProblemVersionInput
   topics?: Prisma.ProblemVersionTopicCreateNestedManyWithoutProblemVersionInput
   tags?: Prisma.ProblemVersionTagCreateNestedManyWithoutProblemVersionInput
+  submissions?: Prisma.ProblemSubmissionCreateNestedManyWithoutProblemVersionInput
   publishedFor?: Prisma.ProblemCreateNestedOneWithoutPublishedVersionInput
+  executionJobs?: Prisma.ExecutionJobCreateNestedManyWithoutProblemVersionInput
+  dailyChallenges?: Prisma.DailyChallengeCreateNestedManyWithoutProblemVersionInput
+  contestProblems?: Prisma.ContestProblemCreateNestedManyWithoutProblemVersionInput
 }
 
 export type ProblemVersionUncheckedCreateWithoutExamplesInput = {
@@ -1237,7 +1381,11 @@ export type ProblemVersionUncheckedCreateWithoutExamplesInput = {
   editorial?: Prisma.ProblemEditorialUncheckedCreateNestedOneWithoutProblemVersionInput
   topics?: Prisma.ProblemVersionTopicUncheckedCreateNestedManyWithoutProblemVersionInput
   tags?: Prisma.ProblemVersionTagUncheckedCreateNestedManyWithoutProblemVersionInput
+  submissions?: Prisma.ProblemSubmissionUncheckedCreateNestedManyWithoutProblemVersionInput
   publishedFor?: Prisma.ProblemUncheckedCreateNestedOneWithoutPublishedVersionInput
+  executionJobs?: Prisma.ExecutionJobUncheckedCreateNestedManyWithoutProblemVersionInput
+  dailyChallenges?: Prisma.DailyChallengeUncheckedCreateNestedManyWithoutProblemVersionInput
+  contestProblems?: Prisma.ContestProblemUncheckedCreateNestedManyWithoutProblemVersionInput
 }
 
 export type ProblemVersionCreateOrConnectWithoutExamplesInput = {
@@ -1276,7 +1424,11 @@ export type ProblemVersionUpdateWithoutExamplesInput = {
   editorial?: Prisma.ProblemEditorialUpdateOneWithoutProblemVersionNestedInput
   topics?: Prisma.ProblemVersionTopicUpdateManyWithoutProblemVersionNestedInput
   tags?: Prisma.ProblemVersionTagUpdateManyWithoutProblemVersionNestedInput
+  submissions?: Prisma.ProblemSubmissionUpdateManyWithoutProblemVersionNestedInput
   publishedFor?: Prisma.ProblemUpdateOneWithoutPublishedVersionNestedInput
+  executionJobs?: Prisma.ExecutionJobUpdateManyWithoutProblemVersionNestedInput
+  dailyChallenges?: Prisma.DailyChallengeUpdateManyWithoutProblemVersionNestedInput
+  contestProblems?: Prisma.ContestProblemUpdateManyWithoutProblemVersionNestedInput
 }
 
 export type ProblemVersionUncheckedUpdateWithoutExamplesInput = {
@@ -1299,7 +1451,11 @@ export type ProblemVersionUncheckedUpdateWithoutExamplesInput = {
   editorial?: Prisma.ProblemEditorialUncheckedUpdateOneWithoutProblemVersionNestedInput
   topics?: Prisma.ProblemVersionTopicUncheckedUpdateManyWithoutProblemVersionNestedInput
   tags?: Prisma.ProblemVersionTagUncheckedUpdateManyWithoutProblemVersionNestedInput
+  submissions?: Prisma.ProblemSubmissionUncheckedUpdateManyWithoutProblemVersionNestedInput
   publishedFor?: Prisma.ProblemUncheckedUpdateOneWithoutPublishedVersionNestedInput
+  executionJobs?: Prisma.ExecutionJobUncheckedUpdateManyWithoutProblemVersionNestedInput
+  dailyChallenges?: Prisma.DailyChallengeUncheckedUpdateManyWithoutProblemVersionNestedInput
+  contestProblems?: Prisma.ContestProblemUncheckedUpdateManyWithoutProblemVersionNestedInput
 }
 
 export type ProblemVersionCreateWithoutTestCasesInput = {
@@ -1322,7 +1478,11 @@ export type ProblemVersionCreateWithoutTestCasesInput = {
   editorial?: Prisma.ProblemEditorialCreateNestedOneWithoutProblemVersionInput
   topics?: Prisma.ProblemVersionTopicCreateNestedManyWithoutProblemVersionInput
   tags?: Prisma.ProblemVersionTagCreateNestedManyWithoutProblemVersionInput
+  submissions?: Prisma.ProblemSubmissionCreateNestedManyWithoutProblemVersionInput
   publishedFor?: Prisma.ProblemCreateNestedOneWithoutPublishedVersionInput
+  executionJobs?: Prisma.ExecutionJobCreateNestedManyWithoutProblemVersionInput
+  dailyChallenges?: Prisma.DailyChallengeCreateNestedManyWithoutProblemVersionInput
+  contestProblems?: Prisma.ContestProblemCreateNestedManyWithoutProblemVersionInput
 }
 
 export type ProblemVersionUncheckedCreateWithoutTestCasesInput = {
@@ -1345,7 +1505,11 @@ export type ProblemVersionUncheckedCreateWithoutTestCasesInput = {
   editorial?: Prisma.ProblemEditorialUncheckedCreateNestedOneWithoutProblemVersionInput
   topics?: Prisma.ProblemVersionTopicUncheckedCreateNestedManyWithoutProblemVersionInput
   tags?: Prisma.ProblemVersionTagUncheckedCreateNestedManyWithoutProblemVersionInput
+  submissions?: Prisma.ProblemSubmissionUncheckedCreateNestedManyWithoutProblemVersionInput
   publishedFor?: Prisma.ProblemUncheckedCreateNestedOneWithoutPublishedVersionInput
+  executionJobs?: Prisma.ExecutionJobUncheckedCreateNestedManyWithoutProblemVersionInput
+  dailyChallenges?: Prisma.DailyChallengeUncheckedCreateNestedManyWithoutProblemVersionInput
+  contestProblems?: Prisma.ContestProblemUncheckedCreateNestedManyWithoutProblemVersionInput
 }
 
 export type ProblemVersionCreateOrConnectWithoutTestCasesInput = {
@@ -1384,7 +1548,11 @@ export type ProblemVersionUpdateWithoutTestCasesInput = {
   editorial?: Prisma.ProblemEditorialUpdateOneWithoutProblemVersionNestedInput
   topics?: Prisma.ProblemVersionTopicUpdateManyWithoutProblemVersionNestedInput
   tags?: Prisma.ProblemVersionTagUpdateManyWithoutProblemVersionNestedInput
+  submissions?: Prisma.ProblemSubmissionUpdateManyWithoutProblemVersionNestedInput
   publishedFor?: Prisma.ProblemUpdateOneWithoutPublishedVersionNestedInput
+  executionJobs?: Prisma.ExecutionJobUpdateManyWithoutProblemVersionNestedInput
+  dailyChallenges?: Prisma.DailyChallengeUpdateManyWithoutProblemVersionNestedInput
+  contestProblems?: Prisma.ContestProblemUpdateManyWithoutProblemVersionNestedInput
 }
 
 export type ProblemVersionUncheckedUpdateWithoutTestCasesInput = {
@@ -1407,7 +1575,11 @@ export type ProblemVersionUncheckedUpdateWithoutTestCasesInput = {
   editorial?: Prisma.ProblemEditorialUncheckedUpdateOneWithoutProblemVersionNestedInput
   topics?: Prisma.ProblemVersionTopicUncheckedUpdateManyWithoutProblemVersionNestedInput
   tags?: Prisma.ProblemVersionTagUncheckedUpdateManyWithoutProblemVersionNestedInput
+  submissions?: Prisma.ProblemSubmissionUncheckedUpdateManyWithoutProblemVersionNestedInput
   publishedFor?: Prisma.ProblemUncheckedUpdateOneWithoutPublishedVersionNestedInput
+  executionJobs?: Prisma.ExecutionJobUncheckedUpdateManyWithoutProblemVersionNestedInput
+  dailyChallenges?: Prisma.DailyChallengeUncheckedUpdateManyWithoutProblemVersionNestedInput
+  contestProblems?: Prisma.ContestProblemUncheckedUpdateManyWithoutProblemVersionNestedInput
 }
 
 export type ProblemVersionCreateWithoutReferenceSolutionsInput = {
@@ -1430,7 +1602,11 @@ export type ProblemVersionCreateWithoutReferenceSolutionsInput = {
   editorial?: Prisma.ProblemEditorialCreateNestedOneWithoutProblemVersionInput
   topics?: Prisma.ProblemVersionTopicCreateNestedManyWithoutProblemVersionInput
   tags?: Prisma.ProblemVersionTagCreateNestedManyWithoutProblemVersionInput
+  submissions?: Prisma.ProblemSubmissionCreateNestedManyWithoutProblemVersionInput
   publishedFor?: Prisma.ProblemCreateNestedOneWithoutPublishedVersionInput
+  executionJobs?: Prisma.ExecutionJobCreateNestedManyWithoutProblemVersionInput
+  dailyChallenges?: Prisma.DailyChallengeCreateNestedManyWithoutProblemVersionInput
+  contestProblems?: Prisma.ContestProblemCreateNestedManyWithoutProblemVersionInput
 }
 
 export type ProblemVersionUncheckedCreateWithoutReferenceSolutionsInput = {
@@ -1453,7 +1629,11 @@ export type ProblemVersionUncheckedCreateWithoutReferenceSolutionsInput = {
   editorial?: Prisma.ProblemEditorialUncheckedCreateNestedOneWithoutProblemVersionInput
   topics?: Prisma.ProblemVersionTopicUncheckedCreateNestedManyWithoutProblemVersionInput
   tags?: Prisma.ProblemVersionTagUncheckedCreateNestedManyWithoutProblemVersionInput
+  submissions?: Prisma.ProblemSubmissionUncheckedCreateNestedManyWithoutProblemVersionInput
   publishedFor?: Prisma.ProblemUncheckedCreateNestedOneWithoutPublishedVersionInput
+  executionJobs?: Prisma.ExecutionJobUncheckedCreateNestedManyWithoutProblemVersionInput
+  dailyChallenges?: Prisma.DailyChallengeUncheckedCreateNestedManyWithoutProblemVersionInput
+  contestProblems?: Prisma.ContestProblemUncheckedCreateNestedManyWithoutProblemVersionInput
 }
 
 export type ProblemVersionCreateOrConnectWithoutReferenceSolutionsInput = {
@@ -1492,7 +1672,11 @@ export type ProblemVersionUpdateWithoutReferenceSolutionsInput = {
   editorial?: Prisma.ProblemEditorialUpdateOneWithoutProblemVersionNestedInput
   topics?: Prisma.ProblemVersionTopicUpdateManyWithoutProblemVersionNestedInput
   tags?: Prisma.ProblemVersionTagUpdateManyWithoutProblemVersionNestedInput
+  submissions?: Prisma.ProblemSubmissionUpdateManyWithoutProblemVersionNestedInput
   publishedFor?: Prisma.ProblemUpdateOneWithoutPublishedVersionNestedInput
+  executionJobs?: Prisma.ExecutionJobUpdateManyWithoutProblemVersionNestedInput
+  dailyChallenges?: Prisma.DailyChallengeUpdateManyWithoutProblemVersionNestedInput
+  contestProblems?: Prisma.ContestProblemUpdateManyWithoutProblemVersionNestedInput
 }
 
 export type ProblemVersionUncheckedUpdateWithoutReferenceSolutionsInput = {
@@ -1515,7 +1699,11 @@ export type ProblemVersionUncheckedUpdateWithoutReferenceSolutionsInput = {
   editorial?: Prisma.ProblemEditorialUncheckedUpdateOneWithoutProblemVersionNestedInput
   topics?: Prisma.ProblemVersionTopicUncheckedUpdateManyWithoutProblemVersionNestedInput
   tags?: Prisma.ProblemVersionTagUncheckedUpdateManyWithoutProblemVersionNestedInput
+  submissions?: Prisma.ProblemSubmissionUncheckedUpdateManyWithoutProblemVersionNestedInput
   publishedFor?: Prisma.ProblemUncheckedUpdateOneWithoutPublishedVersionNestedInput
+  executionJobs?: Prisma.ExecutionJobUncheckedUpdateManyWithoutProblemVersionNestedInput
+  dailyChallenges?: Prisma.DailyChallengeUncheckedUpdateManyWithoutProblemVersionNestedInput
+  contestProblems?: Prisma.ContestProblemUncheckedUpdateManyWithoutProblemVersionNestedInput
 }
 
 export type ProblemVersionCreateWithoutHintsInput = {
@@ -1538,7 +1726,11 @@ export type ProblemVersionCreateWithoutHintsInput = {
   editorial?: Prisma.ProblemEditorialCreateNestedOneWithoutProblemVersionInput
   topics?: Prisma.ProblemVersionTopicCreateNestedManyWithoutProblemVersionInput
   tags?: Prisma.ProblemVersionTagCreateNestedManyWithoutProblemVersionInput
+  submissions?: Prisma.ProblemSubmissionCreateNestedManyWithoutProblemVersionInput
   publishedFor?: Prisma.ProblemCreateNestedOneWithoutPublishedVersionInput
+  executionJobs?: Prisma.ExecutionJobCreateNestedManyWithoutProblemVersionInput
+  dailyChallenges?: Prisma.DailyChallengeCreateNestedManyWithoutProblemVersionInput
+  contestProblems?: Prisma.ContestProblemCreateNestedManyWithoutProblemVersionInput
 }
 
 export type ProblemVersionUncheckedCreateWithoutHintsInput = {
@@ -1561,7 +1753,11 @@ export type ProblemVersionUncheckedCreateWithoutHintsInput = {
   editorial?: Prisma.ProblemEditorialUncheckedCreateNestedOneWithoutProblemVersionInput
   topics?: Prisma.ProblemVersionTopicUncheckedCreateNestedManyWithoutProblemVersionInput
   tags?: Prisma.ProblemVersionTagUncheckedCreateNestedManyWithoutProblemVersionInput
+  submissions?: Prisma.ProblemSubmissionUncheckedCreateNestedManyWithoutProblemVersionInput
   publishedFor?: Prisma.ProblemUncheckedCreateNestedOneWithoutPublishedVersionInput
+  executionJobs?: Prisma.ExecutionJobUncheckedCreateNestedManyWithoutProblemVersionInput
+  dailyChallenges?: Prisma.DailyChallengeUncheckedCreateNestedManyWithoutProblemVersionInput
+  contestProblems?: Prisma.ContestProblemUncheckedCreateNestedManyWithoutProblemVersionInput
 }
 
 export type ProblemVersionCreateOrConnectWithoutHintsInput = {
@@ -1600,7 +1796,11 @@ export type ProblemVersionUpdateWithoutHintsInput = {
   editorial?: Prisma.ProblemEditorialUpdateOneWithoutProblemVersionNestedInput
   topics?: Prisma.ProblemVersionTopicUpdateManyWithoutProblemVersionNestedInput
   tags?: Prisma.ProblemVersionTagUpdateManyWithoutProblemVersionNestedInput
+  submissions?: Prisma.ProblemSubmissionUpdateManyWithoutProblemVersionNestedInput
   publishedFor?: Prisma.ProblemUpdateOneWithoutPublishedVersionNestedInput
+  executionJobs?: Prisma.ExecutionJobUpdateManyWithoutProblemVersionNestedInput
+  dailyChallenges?: Prisma.DailyChallengeUpdateManyWithoutProblemVersionNestedInput
+  contestProblems?: Prisma.ContestProblemUpdateManyWithoutProblemVersionNestedInput
 }
 
 export type ProblemVersionUncheckedUpdateWithoutHintsInput = {
@@ -1623,7 +1823,11 @@ export type ProblemVersionUncheckedUpdateWithoutHintsInput = {
   editorial?: Prisma.ProblemEditorialUncheckedUpdateOneWithoutProblemVersionNestedInput
   topics?: Prisma.ProblemVersionTopicUncheckedUpdateManyWithoutProblemVersionNestedInput
   tags?: Prisma.ProblemVersionTagUncheckedUpdateManyWithoutProblemVersionNestedInput
+  submissions?: Prisma.ProblemSubmissionUncheckedUpdateManyWithoutProblemVersionNestedInput
   publishedFor?: Prisma.ProblemUncheckedUpdateOneWithoutPublishedVersionNestedInput
+  executionJobs?: Prisma.ExecutionJobUncheckedUpdateManyWithoutProblemVersionNestedInput
+  dailyChallenges?: Prisma.DailyChallengeUncheckedUpdateManyWithoutProblemVersionNestedInput
+  contestProblems?: Prisma.ContestProblemUncheckedUpdateManyWithoutProblemVersionNestedInput
 }
 
 export type ProblemVersionCreateWithoutEditorialInput = {
@@ -1646,7 +1850,11 @@ export type ProblemVersionCreateWithoutEditorialInput = {
   hints?: Prisma.ProblemHintCreateNestedManyWithoutProblemVersionInput
   topics?: Prisma.ProblemVersionTopicCreateNestedManyWithoutProblemVersionInput
   tags?: Prisma.ProblemVersionTagCreateNestedManyWithoutProblemVersionInput
+  submissions?: Prisma.ProblemSubmissionCreateNestedManyWithoutProblemVersionInput
   publishedFor?: Prisma.ProblemCreateNestedOneWithoutPublishedVersionInput
+  executionJobs?: Prisma.ExecutionJobCreateNestedManyWithoutProblemVersionInput
+  dailyChallenges?: Prisma.DailyChallengeCreateNestedManyWithoutProblemVersionInput
+  contestProblems?: Prisma.ContestProblemCreateNestedManyWithoutProblemVersionInput
 }
 
 export type ProblemVersionUncheckedCreateWithoutEditorialInput = {
@@ -1669,7 +1877,11 @@ export type ProblemVersionUncheckedCreateWithoutEditorialInput = {
   hints?: Prisma.ProblemHintUncheckedCreateNestedManyWithoutProblemVersionInput
   topics?: Prisma.ProblemVersionTopicUncheckedCreateNestedManyWithoutProblemVersionInput
   tags?: Prisma.ProblemVersionTagUncheckedCreateNestedManyWithoutProblemVersionInput
+  submissions?: Prisma.ProblemSubmissionUncheckedCreateNestedManyWithoutProblemVersionInput
   publishedFor?: Prisma.ProblemUncheckedCreateNestedOneWithoutPublishedVersionInput
+  executionJobs?: Prisma.ExecutionJobUncheckedCreateNestedManyWithoutProblemVersionInput
+  dailyChallenges?: Prisma.DailyChallengeUncheckedCreateNestedManyWithoutProblemVersionInput
+  contestProblems?: Prisma.ContestProblemUncheckedCreateNestedManyWithoutProblemVersionInput
 }
 
 export type ProblemVersionCreateOrConnectWithoutEditorialInput = {
@@ -1708,7 +1920,11 @@ export type ProblemVersionUpdateWithoutEditorialInput = {
   hints?: Prisma.ProblemHintUpdateManyWithoutProblemVersionNestedInput
   topics?: Prisma.ProblemVersionTopicUpdateManyWithoutProblemVersionNestedInput
   tags?: Prisma.ProblemVersionTagUpdateManyWithoutProblemVersionNestedInput
+  submissions?: Prisma.ProblemSubmissionUpdateManyWithoutProblemVersionNestedInput
   publishedFor?: Prisma.ProblemUpdateOneWithoutPublishedVersionNestedInput
+  executionJobs?: Prisma.ExecutionJobUpdateManyWithoutProblemVersionNestedInput
+  dailyChallenges?: Prisma.DailyChallengeUpdateManyWithoutProblemVersionNestedInput
+  contestProblems?: Prisma.ContestProblemUpdateManyWithoutProblemVersionNestedInput
 }
 
 export type ProblemVersionUncheckedUpdateWithoutEditorialInput = {
@@ -1731,7 +1947,11 @@ export type ProblemVersionUncheckedUpdateWithoutEditorialInput = {
   hints?: Prisma.ProblemHintUncheckedUpdateManyWithoutProblemVersionNestedInput
   topics?: Prisma.ProblemVersionTopicUncheckedUpdateManyWithoutProblemVersionNestedInput
   tags?: Prisma.ProblemVersionTagUncheckedUpdateManyWithoutProblemVersionNestedInput
+  submissions?: Prisma.ProblemSubmissionUncheckedUpdateManyWithoutProblemVersionNestedInput
   publishedFor?: Prisma.ProblemUncheckedUpdateOneWithoutPublishedVersionNestedInput
+  executionJobs?: Prisma.ExecutionJobUncheckedUpdateManyWithoutProblemVersionNestedInput
+  dailyChallenges?: Prisma.DailyChallengeUncheckedUpdateManyWithoutProblemVersionNestedInput
+  contestProblems?: Prisma.ContestProblemUncheckedUpdateManyWithoutProblemVersionNestedInput
 }
 
 export type ProblemVersionCreateWithoutTopicsInput = {
@@ -1754,7 +1974,11 @@ export type ProblemVersionCreateWithoutTopicsInput = {
   hints?: Prisma.ProblemHintCreateNestedManyWithoutProblemVersionInput
   editorial?: Prisma.ProblemEditorialCreateNestedOneWithoutProblemVersionInput
   tags?: Prisma.ProblemVersionTagCreateNestedManyWithoutProblemVersionInput
+  submissions?: Prisma.ProblemSubmissionCreateNestedManyWithoutProblemVersionInput
   publishedFor?: Prisma.ProblemCreateNestedOneWithoutPublishedVersionInput
+  executionJobs?: Prisma.ExecutionJobCreateNestedManyWithoutProblemVersionInput
+  dailyChallenges?: Prisma.DailyChallengeCreateNestedManyWithoutProblemVersionInput
+  contestProblems?: Prisma.ContestProblemCreateNestedManyWithoutProblemVersionInput
 }
 
 export type ProblemVersionUncheckedCreateWithoutTopicsInput = {
@@ -1777,7 +2001,11 @@ export type ProblemVersionUncheckedCreateWithoutTopicsInput = {
   hints?: Prisma.ProblemHintUncheckedCreateNestedManyWithoutProblemVersionInput
   editorial?: Prisma.ProblemEditorialUncheckedCreateNestedOneWithoutProblemVersionInput
   tags?: Prisma.ProblemVersionTagUncheckedCreateNestedManyWithoutProblemVersionInput
+  submissions?: Prisma.ProblemSubmissionUncheckedCreateNestedManyWithoutProblemVersionInput
   publishedFor?: Prisma.ProblemUncheckedCreateNestedOneWithoutPublishedVersionInput
+  executionJobs?: Prisma.ExecutionJobUncheckedCreateNestedManyWithoutProblemVersionInput
+  dailyChallenges?: Prisma.DailyChallengeUncheckedCreateNestedManyWithoutProblemVersionInput
+  contestProblems?: Prisma.ContestProblemUncheckedCreateNestedManyWithoutProblemVersionInput
 }
 
 export type ProblemVersionCreateOrConnectWithoutTopicsInput = {
@@ -1816,7 +2044,11 @@ export type ProblemVersionUpdateWithoutTopicsInput = {
   hints?: Prisma.ProblemHintUpdateManyWithoutProblemVersionNestedInput
   editorial?: Prisma.ProblemEditorialUpdateOneWithoutProblemVersionNestedInput
   tags?: Prisma.ProblemVersionTagUpdateManyWithoutProblemVersionNestedInput
+  submissions?: Prisma.ProblemSubmissionUpdateManyWithoutProblemVersionNestedInput
   publishedFor?: Prisma.ProblemUpdateOneWithoutPublishedVersionNestedInput
+  executionJobs?: Prisma.ExecutionJobUpdateManyWithoutProblemVersionNestedInput
+  dailyChallenges?: Prisma.DailyChallengeUpdateManyWithoutProblemVersionNestedInput
+  contestProblems?: Prisma.ContestProblemUpdateManyWithoutProblemVersionNestedInput
 }
 
 export type ProblemVersionUncheckedUpdateWithoutTopicsInput = {
@@ -1839,7 +2071,11 @@ export type ProblemVersionUncheckedUpdateWithoutTopicsInput = {
   hints?: Prisma.ProblemHintUncheckedUpdateManyWithoutProblemVersionNestedInput
   editorial?: Prisma.ProblemEditorialUncheckedUpdateOneWithoutProblemVersionNestedInput
   tags?: Prisma.ProblemVersionTagUncheckedUpdateManyWithoutProblemVersionNestedInput
+  submissions?: Prisma.ProblemSubmissionUncheckedUpdateManyWithoutProblemVersionNestedInput
   publishedFor?: Prisma.ProblemUncheckedUpdateOneWithoutPublishedVersionNestedInput
+  executionJobs?: Prisma.ExecutionJobUncheckedUpdateManyWithoutProblemVersionNestedInput
+  dailyChallenges?: Prisma.DailyChallengeUncheckedUpdateManyWithoutProblemVersionNestedInput
+  contestProblems?: Prisma.ContestProblemUncheckedUpdateManyWithoutProblemVersionNestedInput
 }
 
 export type ProblemVersionCreateWithoutTagsInput = {
@@ -1862,7 +2098,11 @@ export type ProblemVersionCreateWithoutTagsInput = {
   hints?: Prisma.ProblemHintCreateNestedManyWithoutProblemVersionInput
   editorial?: Prisma.ProblemEditorialCreateNestedOneWithoutProblemVersionInput
   topics?: Prisma.ProblemVersionTopicCreateNestedManyWithoutProblemVersionInput
+  submissions?: Prisma.ProblemSubmissionCreateNestedManyWithoutProblemVersionInput
   publishedFor?: Prisma.ProblemCreateNestedOneWithoutPublishedVersionInput
+  executionJobs?: Prisma.ExecutionJobCreateNestedManyWithoutProblemVersionInput
+  dailyChallenges?: Prisma.DailyChallengeCreateNestedManyWithoutProblemVersionInput
+  contestProblems?: Prisma.ContestProblemCreateNestedManyWithoutProblemVersionInput
 }
 
 export type ProblemVersionUncheckedCreateWithoutTagsInput = {
@@ -1885,7 +2125,11 @@ export type ProblemVersionUncheckedCreateWithoutTagsInput = {
   hints?: Prisma.ProblemHintUncheckedCreateNestedManyWithoutProblemVersionInput
   editorial?: Prisma.ProblemEditorialUncheckedCreateNestedOneWithoutProblemVersionInput
   topics?: Prisma.ProblemVersionTopicUncheckedCreateNestedManyWithoutProblemVersionInput
+  submissions?: Prisma.ProblemSubmissionUncheckedCreateNestedManyWithoutProblemVersionInput
   publishedFor?: Prisma.ProblemUncheckedCreateNestedOneWithoutPublishedVersionInput
+  executionJobs?: Prisma.ExecutionJobUncheckedCreateNestedManyWithoutProblemVersionInput
+  dailyChallenges?: Prisma.DailyChallengeUncheckedCreateNestedManyWithoutProblemVersionInput
+  contestProblems?: Prisma.ContestProblemUncheckedCreateNestedManyWithoutProblemVersionInput
 }
 
 export type ProblemVersionCreateOrConnectWithoutTagsInput = {
@@ -1924,7 +2168,11 @@ export type ProblemVersionUpdateWithoutTagsInput = {
   hints?: Prisma.ProblemHintUpdateManyWithoutProblemVersionNestedInput
   editorial?: Prisma.ProblemEditorialUpdateOneWithoutProblemVersionNestedInput
   topics?: Prisma.ProblemVersionTopicUpdateManyWithoutProblemVersionNestedInput
+  submissions?: Prisma.ProblemSubmissionUpdateManyWithoutProblemVersionNestedInput
   publishedFor?: Prisma.ProblemUpdateOneWithoutPublishedVersionNestedInput
+  executionJobs?: Prisma.ExecutionJobUpdateManyWithoutProblemVersionNestedInput
+  dailyChallenges?: Prisma.DailyChallengeUpdateManyWithoutProblemVersionNestedInput
+  contestProblems?: Prisma.ContestProblemUpdateManyWithoutProblemVersionNestedInput
 }
 
 export type ProblemVersionUncheckedUpdateWithoutTagsInput = {
@@ -1947,7 +2195,507 @@ export type ProblemVersionUncheckedUpdateWithoutTagsInput = {
   hints?: Prisma.ProblemHintUncheckedUpdateManyWithoutProblemVersionNestedInput
   editorial?: Prisma.ProblemEditorialUncheckedUpdateOneWithoutProblemVersionNestedInput
   topics?: Prisma.ProblemVersionTopicUncheckedUpdateManyWithoutProblemVersionNestedInput
+  submissions?: Prisma.ProblemSubmissionUncheckedUpdateManyWithoutProblemVersionNestedInput
   publishedFor?: Prisma.ProblemUncheckedUpdateOneWithoutPublishedVersionNestedInput
+  executionJobs?: Prisma.ExecutionJobUncheckedUpdateManyWithoutProblemVersionNestedInput
+  dailyChallenges?: Prisma.DailyChallengeUncheckedUpdateManyWithoutProblemVersionNestedInput
+  contestProblems?: Prisma.ContestProblemUncheckedUpdateManyWithoutProblemVersionNestedInput
+}
+
+export type ProblemVersionCreateWithoutSubmissionsInput = {
+  id?: string
+  versionNumber: number
+  title: string
+  statement: string
+  inputFormat: string
+  outputFormat: string
+  difficulty: $Enums.ProblemDifficulty
+  timeLimitMs?: number
+  memoryLimitMb?: number
+  createdAt?: Date | string
+  problem: Prisma.ProblemCreateNestedOneWithoutVersionsInput
+  reviewedFor?: Prisma.ProblemCreateNestedOneWithoutReviewedVersionInput
+  constraints?: Prisma.ProblemConstraintCreateNestedManyWithoutProblemVersionInput
+  examples?: Prisma.ProblemExampleCreateNestedManyWithoutProblemVersionInput
+  testCases?: Prisma.ProblemTestCaseCreateNestedManyWithoutProblemVersionInput
+  referenceSolutions?: Prisma.ProblemReferenceSolutionCreateNestedManyWithoutProblemVersionInput
+  hints?: Prisma.ProblemHintCreateNestedManyWithoutProblemVersionInput
+  editorial?: Prisma.ProblemEditorialCreateNestedOneWithoutProblemVersionInput
+  topics?: Prisma.ProblemVersionTopicCreateNestedManyWithoutProblemVersionInput
+  tags?: Prisma.ProblemVersionTagCreateNestedManyWithoutProblemVersionInput
+  publishedFor?: Prisma.ProblemCreateNestedOneWithoutPublishedVersionInput
+  executionJobs?: Prisma.ExecutionJobCreateNestedManyWithoutProblemVersionInput
+  dailyChallenges?: Prisma.DailyChallengeCreateNestedManyWithoutProblemVersionInput
+  contestProblems?: Prisma.ContestProblemCreateNestedManyWithoutProblemVersionInput
+}
+
+export type ProblemVersionUncheckedCreateWithoutSubmissionsInput = {
+  id?: string
+  problemId: string
+  versionNumber: number
+  title: string
+  statement: string
+  inputFormat: string
+  outputFormat: string
+  difficulty: $Enums.ProblemDifficulty
+  timeLimitMs?: number
+  memoryLimitMb?: number
+  createdAt?: Date | string
+  reviewedFor?: Prisma.ProblemUncheckedCreateNestedOneWithoutReviewedVersionInput
+  constraints?: Prisma.ProblemConstraintUncheckedCreateNestedManyWithoutProblemVersionInput
+  examples?: Prisma.ProblemExampleUncheckedCreateNestedManyWithoutProblemVersionInput
+  testCases?: Prisma.ProblemTestCaseUncheckedCreateNestedManyWithoutProblemVersionInput
+  referenceSolutions?: Prisma.ProblemReferenceSolutionUncheckedCreateNestedManyWithoutProblemVersionInput
+  hints?: Prisma.ProblemHintUncheckedCreateNestedManyWithoutProblemVersionInput
+  editorial?: Prisma.ProblemEditorialUncheckedCreateNestedOneWithoutProblemVersionInput
+  topics?: Prisma.ProblemVersionTopicUncheckedCreateNestedManyWithoutProblemVersionInput
+  tags?: Prisma.ProblemVersionTagUncheckedCreateNestedManyWithoutProblemVersionInput
+  publishedFor?: Prisma.ProblemUncheckedCreateNestedOneWithoutPublishedVersionInput
+  executionJobs?: Prisma.ExecutionJobUncheckedCreateNestedManyWithoutProblemVersionInput
+  dailyChallenges?: Prisma.DailyChallengeUncheckedCreateNestedManyWithoutProblemVersionInput
+  contestProblems?: Prisma.ContestProblemUncheckedCreateNestedManyWithoutProblemVersionInput
+}
+
+export type ProblemVersionCreateOrConnectWithoutSubmissionsInput = {
+  where: Prisma.ProblemVersionWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProblemVersionCreateWithoutSubmissionsInput, Prisma.ProblemVersionUncheckedCreateWithoutSubmissionsInput>
+}
+
+export type ProblemVersionUpsertWithoutSubmissionsInput = {
+  update: Prisma.XOR<Prisma.ProblemVersionUpdateWithoutSubmissionsInput, Prisma.ProblemVersionUncheckedUpdateWithoutSubmissionsInput>
+  create: Prisma.XOR<Prisma.ProblemVersionCreateWithoutSubmissionsInput, Prisma.ProblemVersionUncheckedCreateWithoutSubmissionsInput>
+  where?: Prisma.ProblemVersionWhereInput
+}
+
+export type ProblemVersionUpdateToOneWithWhereWithoutSubmissionsInput = {
+  where?: Prisma.ProblemVersionWhereInput
+  data: Prisma.XOR<Prisma.ProblemVersionUpdateWithoutSubmissionsInput, Prisma.ProblemVersionUncheckedUpdateWithoutSubmissionsInput>
+}
+
+export type ProblemVersionUpdateWithoutSubmissionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  versionNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  statement?: Prisma.StringFieldUpdateOperationsInput | string
+  inputFormat?: Prisma.StringFieldUpdateOperationsInput | string
+  outputFormat?: Prisma.StringFieldUpdateOperationsInput | string
+  difficulty?: Prisma.EnumProblemDifficultyFieldUpdateOperationsInput | $Enums.ProblemDifficulty
+  timeLimitMs?: Prisma.IntFieldUpdateOperationsInput | number
+  memoryLimitMb?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  problem?: Prisma.ProblemUpdateOneRequiredWithoutVersionsNestedInput
+  reviewedFor?: Prisma.ProblemUpdateOneWithoutReviewedVersionNestedInput
+  constraints?: Prisma.ProblemConstraintUpdateManyWithoutProblemVersionNestedInput
+  examples?: Prisma.ProblemExampleUpdateManyWithoutProblemVersionNestedInput
+  testCases?: Prisma.ProblemTestCaseUpdateManyWithoutProblemVersionNestedInput
+  referenceSolutions?: Prisma.ProblemReferenceSolutionUpdateManyWithoutProblemVersionNestedInput
+  hints?: Prisma.ProblemHintUpdateManyWithoutProblemVersionNestedInput
+  editorial?: Prisma.ProblemEditorialUpdateOneWithoutProblemVersionNestedInput
+  topics?: Prisma.ProblemVersionTopicUpdateManyWithoutProblemVersionNestedInput
+  tags?: Prisma.ProblemVersionTagUpdateManyWithoutProblemVersionNestedInput
+  publishedFor?: Prisma.ProblemUpdateOneWithoutPublishedVersionNestedInput
+  executionJobs?: Prisma.ExecutionJobUpdateManyWithoutProblemVersionNestedInput
+  dailyChallenges?: Prisma.DailyChallengeUpdateManyWithoutProblemVersionNestedInput
+  contestProblems?: Prisma.ContestProblemUpdateManyWithoutProblemVersionNestedInput
+}
+
+export type ProblemVersionUncheckedUpdateWithoutSubmissionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  problemId?: Prisma.StringFieldUpdateOperationsInput | string
+  versionNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  statement?: Prisma.StringFieldUpdateOperationsInput | string
+  inputFormat?: Prisma.StringFieldUpdateOperationsInput | string
+  outputFormat?: Prisma.StringFieldUpdateOperationsInput | string
+  difficulty?: Prisma.EnumProblemDifficultyFieldUpdateOperationsInput | $Enums.ProblemDifficulty
+  timeLimitMs?: Prisma.IntFieldUpdateOperationsInput | number
+  memoryLimitMb?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reviewedFor?: Prisma.ProblemUncheckedUpdateOneWithoutReviewedVersionNestedInput
+  constraints?: Prisma.ProblemConstraintUncheckedUpdateManyWithoutProblemVersionNestedInput
+  examples?: Prisma.ProblemExampleUncheckedUpdateManyWithoutProblemVersionNestedInput
+  testCases?: Prisma.ProblemTestCaseUncheckedUpdateManyWithoutProblemVersionNestedInput
+  referenceSolutions?: Prisma.ProblemReferenceSolutionUncheckedUpdateManyWithoutProblemVersionNestedInput
+  hints?: Prisma.ProblemHintUncheckedUpdateManyWithoutProblemVersionNestedInput
+  editorial?: Prisma.ProblemEditorialUncheckedUpdateOneWithoutProblemVersionNestedInput
+  topics?: Prisma.ProblemVersionTopicUncheckedUpdateManyWithoutProblemVersionNestedInput
+  tags?: Prisma.ProblemVersionTagUncheckedUpdateManyWithoutProblemVersionNestedInput
+  publishedFor?: Prisma.ProblemUncheckedUpdateOneWithoutPublishedVersionNestedInput
+  executionJobs?: Prisma.ExecutionJobUncheckedUpdateManyWithoutProblemVersionNestedInput
+  dailyChallenges?: Prisma.DailyChallengeUncheckedUpdateManyWithoutProblemVersionNestedInput
+  contestProblems?: Prisma.ContestProblemUncheckedUpdateManyWithoutProblemVersionNestedInput
+}
+
+export type ProblemVersionCreateWithoutExecutionJobsInput = {
+  id?: string
+  versionNumber: number
+  title: string
+  statement: string
+  inputFormat: string
+  outputFormat: string
+  difficulty: $Enums.ProblemDifficulty
+  timeLimitMs?: number
+  memoryLimitMb?: number
+  createdAt?: Date | string
+  problem: Prisma.ProblemCreateNestedOneWithoutVersionsInput
+  reviewedFor?: Prisma.ProblemCreateNestedOneWithoutReviewedVersionInput
+  constraints?: Prisma.ProblemConstraintCreateNestedManyWithoutProblemVersionInput
+  examples?: Prisma.ProblemExampleCreateNestedManyWithoutProblemVersionInput
+  testCases?: Prisma.ProblemTestCaseCreateNestedManyWithoutProblemVersionInput
+  referenceSolutions?: Prisma.ProblemReferenceSolutionCreateNestedManyWithoutProblemVersionInput
+  hints?: Prisma.ProblemHintCreateNestedManyWithoutProblemVersionInput
+  editorial?: Prisma.ProblemEditorialCreateNestedOneWithoutProblemVersionInput
+  topics?: Prisma.ProblemVersionTopicCreateNestedManyWithoutProblemVersionInput
+  tags?: Prisma.ProblemVersionTagCreateNestedManyWithoutProblemVersionInput
+  submissions?: Prisma.ProblemSubmissionCreateNestedManyWithoutProblemVersionInput
+  publishedFor?: Prisma.ProblemCreateNestedOneWithoutPublishedVersionInput
+  dailyChallenges?: Prisma.DailyChallengeCreateNestedManyWithoutProblemVersionInput
+  contestProblems?: Prisma.ContestProblemCreateNestedManyWithoutProblemVersionInput
+}
+
+export type ProblemVersionUncheckedCreateWithoutExecutionJobsInput = {
+  id?: string
+  problemId: string
+  versionNumber: number
+  title: string
+  statement: string
+  inputFormat: string
+  outputFormat: string
+  difficulty: $Enums.ProblemDifficulty
+  timeLimitMs?: number
+  memoryLimitMb?: number
+  createdAt?: Date | string
+  reviewedFor?: Prisma.ProblemUncheckedCreateNestedOneWithoutReviewedVersionInput
+  constraints?: Prisma.ProblemConstraintUncheckedCreateNestedManyWithoutProblemVersionInput
+  examples?: Prisma.ProblemExampleUncheckedCreateNestedManyWithoutProblemVersionInput
+  testCases?: Prisma.ProblemTestCaseUncheckedCreateNestedManyWithoutProblemVersionInput
+  referenceSolutions?: Prisma.ProblemReferenceSolutionUncheckedCreateNestedManyWithoutProblemVersionInput
+  hints?: Prisma.ProblemHintUncheckedCreateNestedManyWithoutProblemVersionInput
+  editorial?: Prisma.ProblemEditorialUncheckedCreateNestedOneWithoutProblemVersionInput
+  topics?: Prisma.ProblemVersionTopicUncheckedCreateNestedManyWithoutProblemVersionInput
+  tags?: Prisma.ProblemVersionTagUncheckedCreateNestedManyWithoutProblemVersionInput
+  submissions?: Prisma.ProblemSubmissionUncheckedCreateNestedManyWithoutProblemVersionInput
+  publishedFor?: Prisma.ProblemUncheckedCreateNestedOneWithoutPublishedVersionInput
+  dailyChallenges?: Prisma.DailyChallengeUncheckedCreateNestedManyWithoutProblemVersionInput
+  contestProblems?: Prisma.ContestProblemUncheckedCreateNestedManyWithoutProblemVersionInput
+}
+
+export type ProblemVersionCreateOrConnectWithoutExecutionJobsInput = {
+  where: Prisma.ProblemVersionWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProblemVersionCreateWithoutExecutionJobsInput, Prisma.ProblemVersionUncheckedCreateWithoutExecutionJobsInput>
+}
+
+export type ProblemVersionUpsertWithoutExecutionJobsInput = {
+  update: Prisma.XOR<Prisma.ProblemVersionUpdateWithoutExecutionJobsInput, Prisma.ProblemVersionUncheckedUpdateWithoutExecutionJobsInput>
+  create: Prisma.XOR<Prisma.ProblemVersionCreateWithoutExecutionJobsInput, Prisma.ProblemVersionUncheckedCreateWithoutExecutionJobsInput>
+  where?: Prisma.ProblemVersionWhereInput
+}
+
+export type ProblemVersionUpdateToOneWithWhereWithoutExecutionJobsInput = {
+  where?: Prisma.ProblemVersionWhereInput
+  data: Prisma.XOR<Prisma.ProblemVersionUpdateWithoutExecutionJobsInput, Prisma.ProblemVersionUncheckedUpdateWithoutExecutionJobsInput>
+}
+
+export type ProblemVersionUpdateWithoutExecutionJobsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  versionNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  statement?: Prisma.StringFieldUpdateOperationsInput | string
+  inputFormat?: Prisma.StringFieldUpdateOperationsInput | string
+  outputFormat?: Prisma.StringFieldUpdateOperationsInput | string
+  difficulty?: Prisma.EnumProblemDifficultyFieldUpdateOperationsInput | $Enums.ProblemDifficulty
+  timeLimitMs?: Prisma.IntFieldUpdateOperationsInput | number
+  memoryLimitMb?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  problem?: Prisma.ProblemUpdateOneRequiredWithoutVersionsNestedInput
+  reviewedFor?: Prisma.ProblemUpdateOneWithoutReviewedVersionNestedInput
+  constraints?: Prisma.ProblemConstraintUpdateManyWithoutProblemVersionNestedInput
+  examples?: Prisma.ProblemExampleUpdateManyWithoutProblemVersionNestedInput
+  testCases?: Prisma.ProblemTestCaseUpdateManyWithoutProblemVersionNestedInput
+  referenceSolutions?: Prisma.ProblemReferenceSolutionUpdateManyWithoutProblemVersionNestedInput
+  hints?: Prisma.ProblemHintUpdateManyWithoutProblemVersionNestedInput
+  editorial?: Prisma.ProblemEditorialUpdateOneWithoutProblemVersionNestedInput
+  topics?: Prisma.ProblemVersionTopicUpdateManyWithoutProblemVersionNestedInput
+  tags?: Prisma.ProblemVersionTagUpdateManyWithoutProblemVersionNestedInput
+  submissions?: Prisma.ProblemSubmissionUpdateManyWithoutProblemVersionNestedInput
+  publishedFor?: Prisma.ProblemUpdateOneWithoutPublishedVersionNestedInput
+  dailyChallenges?: Prisma.DailyChallengeUpdateManyWithoutProblemVersionNestedInput
+  contestProblems?: Prisma.ContestProblemUpdateManyWithoutProblemVersionNestedInput
+}
+
+export type ProblemVersionUncheckedUpdateWithoutExecutionJobsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  problemId?: Prisma.StringFieldUpdateOperationsInput | string
+  versionNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  statement?: Prisma.StringFieldUpdateOperationsInput | string
+  inputFormat?: Prisma.StringFieldUpdateOperationsInput | string
+  outputFormat?: Prisma.StringFieldUpdateOperationsInput | string
+  difficulty?: Prisma.EnumProblemDifficultyFieldUpdateOperationsInput | $Enums.ProblemDifficulty
+  timeLimitMs?: Prisma.IntFieldUpdateOperationsInput | number
+  memoryLimitMb?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reviewedFor?: Prisma.ProblemUncheckedUpdateOneWithoutReviewedVersionNestedInput
+  constraints?: Prisma.ProblemConstraintUncheckedUpdateManyWithoutProblemVersionNestedInput
+  examples?: Prisma.ProblemExampleUncheckedUpdateManyWithoutProblemVersionNestedInput
+  testCases?: Prisma.ProblemTestCaseUncheckedUpdateManyWithoutProblemVersionNestedInput
+  referenceSolutions?: Prisma.ProblemReferenceSolutionUncheckedUpdateManyWithoutProblemVersionNestedInput
+  hints?: Prisma.ProblemHintUncheckedUpdateManyWithoutProblemVersionNestedInput
+  editorial?: Prisma.ProblemEditorialUncheckedUpdateOneWithoutProblemVersionNestedInput
+  topics?: Prisma.ProblemVersionTopicUncheckedUpdateManyWithoutProblemVersionNestedInput
+  tags?: Prisma.ProblemVersionTagUncheckedUpdateManyWithoutProblemVersionNestedInput
+  submissions?: Prisma.ProblemSubmissionUncheckedUpdateManyWithoutProblemVersionNestedInput
+  publishedFor?: Prisma.ProblemUncheckedUpdateOneWithoutPublishedVersionNestedInput
+  dailyChallenges?: Prisma.DailyChallengeUncheckedUpdateManyWithoutProblemVersionNestedInput
+  contestProblems?: Prisma.ContestProblemUncheckedUpdateManyWithoutProblemVersionNestedInput
+}
+
+export type ProblemVersionCreateWithoutDailyChallengesInput = {
+  id?: string
+  versionNumber: number
+  title: string
+  statement: string
+  inputFormat: string
+  outputFormat: string
+  difficulty: $Enums.ProblemDifficulty
+  timeLimitMs?: number
+  memoryLimitMb?: number
+  createdAt?: Date | string
+  problem: Prisma.ProblemCreateNestedOneWithoutVersionsInput
+  reviewedFor?: Prisma.ProblemCreateNestedOneWithoutReviewedVersionInput
+  constraints?: Prisma.ProblemConstraintCreateNestedManyWithoutProblemVersionInput
+  examples?: Prisma.ProblemExampleCreateNestedManyWithoutProblemVersionInput
+  testCases?: Prisma.ProblemTestCaseCreateNestedManyWithoutProblemVersionInput
+  referenceSolutions?: Prisma.ProblemReferenceSolutionCreateNestedManyWithoutProblemVersionInput
+  hints?: Prisma.ProblemHintCreateNestedManyWithoutProblemVersionInput
+  editorial?: Prisma.ProblemEditorialCreateNestedOneWithoutProblemVersionInput
+  topics?: Prisma.ProblemVersionTopicCreateNestedManyWithoutProblemVersionInput
+  tags?: Prisma.ProblemVersionTagCreateNestedManyWithoutProblemVersionInput
+  submissions?: Prisma.ProblemSubmissionCreateNestedManyWithoutProblemVersionInput
+  publishedFor?: Prisma.ProblemCreateNestedOneWithoutPublishedVersionInput
+  executionJobs?: Prisma.ExecutionJobCreateNestedManyWithoutProblemVersionInput
+  contestProblems?: Prisma.ContestProblemCreateNestedManyWithoutProblemVersionInput
+}
+
+export type ProblemVersionUncheckedCreateWithoutDailyChallengesInput = {
+  id?: string
+  problemId: string
+  versionNumber: number
+  title: string
+  statement: string
+  inputFormat: string
+  outputFormat: string
+  difficulty: $Enums.ProblemDifficulty
+  timeLimitMs?: number
+  memoryLimitMb?: number
+  createdAt?: Date | string
+  reviewedFor?: Prisma.ProblemUncheckedCreateNestedOneWithoutReviewedVersionInput
+  constraints?: Prisma.ProblemConstraintUncheckedCreateNestedManyWithoutProblemVersionInput
+  examples?: Prisma.ProblemExampleUncheckedCreateNestedManyWithoutProblemVersionInput
+  testCases?: Prisma.ProblemTestCaseUncheckedCreateNestedManyWithoutProblemVersionInput
+  referenceSolutions?: Prisma.ProblemReferenceSolutionUncheckedCreateNestedManyWithoutProblemVersionInput
+  hints?: Prisma.ProblemHintUncheckedCreateNestedManyWithoutProblemVersionInput
+  editorial?: Prisma.ProblemEditorialUncheckedCreateNestedOneWithoutProblemVersionInput
+  topics?: Prisma.ProblemVersionTopicUncheckedCreateNestedManyWithoutProblemVersionInput
+  tags?: Prisma.ProblemVersionTagUncheckedCreateNestedManyWithoutProblemVersionInput
+  submissions?: Prisma.ProblemSubmissionUncheckedCreateNestedManyWithoutProblemVersionInput
+  publishedFor?: Prisma.ProblemUncheckedCreateNestedOneWithoutPublishedVersionInput
+  executionJobs?: Prisma.ExecutionJobUncheckedCreateNestedManyWithoutProblemVersionInput
+  contestProblems?: Prisma.ContestProblemUncheckedCreateNestedManyWithoutProblemVersionInput
+}
+
+export type ProblemVersionCreateOrConnectWithoutDailyChallengesInput = {
+  where: Prisma.ProblemVersionWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProblemVersionCreateWithoutDailyChallengesInput, Prisma.ProblemVersionUncheckedCreateWithoutDailyChallengesInput>
+}
+
+export type ProblemVersionUpsertWithoutDailyChallengesInput = {
+  update: Prisma.XOR<Prisma.ProblemVersionUpdateWithoutDailyChallengesInput, Prisma.ProblemVersionUncheckedUpdateWithoutDailyChallengesInput>
+  create: Prisma.XOR<Prisma.ProblemVersionCreateWithoutDailyChallengesInput, Prisma.ProblemVersionUncheckedCreateWithoutDailyChallengesInput>
+  where?: Prisma.ProblemVersionWhereInput
+}
+
+export type ProblemVersionUpdateToOneWithWhereWithoutDailyChallengesInput = {
+  where?: Prisma.ProblemVersionWhereInput
+  data: Prisma.XOR<Prisma.ProblemVersionUpdateWithoutDailyChallengesInput, Prisma.ProblemVersionUncheckedUpdateWithoutDailyChallengesInput>
+}
+
+export type ProblemVersionUpdateWithoutDailyChallengesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  versionNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  statement?: Prisma.StringFieldUpdateOperationsInput | string
+  inputFormat?: Prisma.StringFieldUpdateOperationsInput | string
+  outputFormat?: Prisma.StringFieldUpdateOperationsInput | string
+  difficulty?: Prisma.EnumProblemDifficultyFieldUpdateOperationsInput | $Enums.ProblemDifficulty
+  timeLimitMs?: Prisma.IntFieldUpdateOperationsInput | number
+  memoryLimitMb?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  problem?: Prisma.ProblemUpdateOneRequiredWithoutVersionsNestedInput
+  reviewedFor?: Prisma.ProblemUpdateOneWithoutReviewedVersionNestedInput
+  constraints?: Prisma.ProblemConstraintUpdateManyWithoutProblemVersionNestedInput
+  examples?: Prisma.ProblemExampleUpdateManyWithoutProblemVersionNestedInput
+  testCases?: Prisma.ProblemTestCaseUpdateManyWithoutProblemVersionNestedInput
+  referenceSolutions?: Prisma.ProblemReferenceSolutionUpdateManyWithoutProblemVersionNestedInput
+  hints?: Prisma.ProblemHintUpdateManyWithoutProblemVersionNestedInput
+  editorial?: Prisma.ProblemEditorialUpdateOneWithoutProblemVersionNestedInput
+  topics?: Prisma.ProblemVersionTopicUpdateManyWithoutProblemVersionNestedInput
+  tags?: Prisma.ProblemVersionTagUpdateManyWithoutProblemVersionNestedInput
+  submissions?: Prisma.ProblemSubmissionUpdateManyWithoutProblemVersionNestedInput
+  publishedFor?: Prisma.ProblemUpdateOneWithoutPublishedVersionNestedInput
+  executionJobs?: Prisma.ExecutionJobUpdateManyWithoutProblemVersionNestedInput
+  contestProblems?: Prisma.ContestProblemUpdateManyWithoutProblemVersionNestedInput
+}
+
+export type ProblemVersionUncheckedUpdateWithoutDailyChallengesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  problemId?: Prisma.StringFieldUpdateOperationsInput | string
+  versionNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  statement?: Prisma.StringFieldUpdateOperationsInput | string
+  inputFormat?: Prisma.StringFieldUpdateOperationsInput | string
+  outputFormat?: Prisma.StringFieldUpdateOperationsInput | string
+  difficulty?: Prisma.EnumProblemDifficultyFieldUpdateOperationsInput | $Enums.ProblemDifficulty
+  timeLimitMs?: Prisma.IntFieldUpdateOperationsInput | number
+  memoryLimitMb?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reviewedFor?: Prisma.ProblemUncheckedUpdateOneWithoutReviewedVersionNestedInput
+  constraints?: Prisma.ProblemConstraintUncheckedUpdateManyWithoutProblemVersionNestedInput
+  examples?: Prisma.ProblemExampleUncheckedUpdateManyWithoutProblemVersionNestedInput
+  testCases?: Prisma.ProblemTestCaseUncheckedUpdateManyWithoutProblemVersionNestedInput
+  referenceSolutions?: Prisma.ProblemReferenceSolutionUncheckedUpdateManyWithoutProblemVersionNestedInput
+  hints?: Prisma.ProblemHintUncheckedUpdateManyWithoutProblemVersionNestedInput
+  editorial?: Prisma.ProblemEditorialUncheckedUpdateOneWithoutProblemVersionNestedInput
+  topics?: Prisma.ProblemVersionTopicUncheckedUpdateManyWithoutProblemVersionNestedInput
+  tags?: Prisma.ProblemVersionTagUncheckedUpdateManyWithoutProblemVersionNestedInput
+  submissions?: Prisma.ProblemSubmissionUncheckedUpdateManyWithoutProblemVersionNestedInput
+  publishedFor?: Prisma.ProblemUncheckedUpdateOneWithoutPublishedVersionNestedInput
+  executionJobs?: Prisma.ExecutionJobUncheckedUpdateManyWithoutProblemVersionNestedInput
+  contestProblems?: Prisma.ContestProblemUncheckedUpdateManyWithoutProblemVersionNestedInput
+}
+
+export type ProblemVersionCreateWithoutContestProblemsInput = {
+  id?: string
+  versionNumber: number
+  title: string
+  statement: string
+  inputFormat: string
+  outputFormat: string
+  difficulty: $Enums.ProblemDifficulty
+  timeLimitMs?: number
+  memoryLimitMb?: number
+  createdAt?: Date | string
+  problem: Prisma.ProblemCreateNestedOneWithoutVersionsInput
+  reviewedFor?: Prisma.ProblemCreateNestedOneWithoutReviewedVersionInput
+  constraints?: Prisma.ProblemConstraintCreateNestedManyWithoutProblemVersionInput
+  examples?: Prisma.ProblemExampleCreateNestedManyWithoutProblemVersionInput
+  testCases?: Prisma.ProblemTestCaseCreateNestedManyWithoutProblemVersionInput
+  referenceSolutions?: Prisma.ProblemReferenceSolutionCreateNestedManyWithoutProblemVersionInput
+  hints?: Prisma.ProblemHintCreateNestedManyWithoutProblemVersionInput
+  editorial?: Prisma.ProblemEditorialCreateNestedOneWithoutProblemVersionInput
+  topics?: Prisma.ProblemVersionTopicCreateNestedManyWithoutProblemVersionInput
+  tags?: Prisma.ProblemVersionTagCreateNestedManyWithoutProblemVersionInput
+  submissions?: Prisma.ProblemSubmissionCreateNestedManyWithoutProblemVersionInput
+  publishedFor?: Prisma.ProblemCreateNestedOneWithoutPublishedVersionInput
+  executionJobs?: Prisma.ExecutionJobCreateNestedManyWithoutProblemVersionInput
+  dailyChallenges?: Prisma.DailyChallengeCreateNestedManyWithoutProblemVersionInput
+}
+
+export type ProblemVersionUncheckedCreateWithoutContestProblemsInput = {
+  id?: string
+  problemId: string
+  versionNumber: number
+  title: string
+  statement: string
+  inputFormat: string
+  outputFormat: string
+  difficulty: $Enums.ProblemDifficulty
+  timeLimitMs?: number
+  memoryLimitMb?: number
+  createdAt?: Date | string
+  reviewedFor?: Prisma.ProblemUncheckedCreateNestedOneWithoutReviewedVersionInput
+  constraints?: Prisma.ProblemConstraintUncheckedCreateNestedManyWithoutProblemVersionInput
+  examples?: Prisma.ProblemExampleUncheckedCreateNestedManyWithoutProblemVersionInput
+  testCases?: Prisma.ProblemTestCaseUncheckedCreateNestedManyWithoutProblemVersionInput
+  referenceSolutions?: Prisma.ProblemReferenceSolutionUncheckedCreateNestedManyWithoutProblemVersionInput
+  hints?: Prisma.ProblemHintUncheckedCreateNestedManyWithoutProblemVersionInput
+  editorial?: Prisma.ProblemEditorialUncheckedCreateNestedOneWithoutProblemVersionInput
+  topics?: Prisma.ProblemVersionTopicUncheckedCreateNestedManyWithoutProblemVersionInput
+  tags?: Prisma.ProblemVersionTagUncheckedCreateNestedManyWithoutProblemVersionInput
+  submissions?: Prisma.ProblemSubmissionUncheckedCreateNestedManyWithoutProblemVersionInput
+  publishedFor?: Prisma.ProblemUncheckedCreateNestedOneWithoutPublishedVersionInput
+  executionJobs?: Prisma.ExecutionJobUncheckedCreateNestedManyWithoutProblemVersionInput
+  dailyChallenges?: Prisma.DailyChallengeUncheckedCreateNestedManyWithoutProblemVersionInput
+}
+
+export type ProblemVersionCreateOrConnectWithoutContestProblemsInput = {
+  where: Prisma.ProblemVersionWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProblemVersionCreateWithoutContestProblemsInput, Prisma.ProblemVersionUncheckedCreateWithoutContestProblemsInput>
+}
+
+export type ProblemVersionUpsertWithoutContestProblemsInput = {
+  update: Prisma.XOR<Prisma.ProblemVersionUpdateWithoutContestProblemsInput, Prisma.ProblemVersionUncheckedUpdateWithoutContestProblemsInput>
+  create: Prisma.XOR<Prisma.ProblemVersionCreateWithoutContestProblemsInput, Prisma.ProblemVersionUncheckedCreateWithoutContestProblemsInput>
+  where?: Prisma.ProblemVersionWhereInput
+}
+
+export type ProblemVersionUpdateToOneWithWhereWithoutContestProblemsInput = {
+  where?: Prisma.ProblemVersionWhereInput
+  data: Prisma.XOR<Prisma.ProblemVersionUpdateWithoutContestProblemsInput, Prisma.ProblemVersionUncheckedUpdateWithoutContestProblemsInput>
+}
+
+export type ProblemVersionUpdateWithoutContestProblemsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  versionNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  statement?: Prisma.StringFieldUpdateOperationsInput | string
+  inputFormat?: Prisma.StringFieldUpdateOperationsInput | string
+  outputFormat?: Prisma.StringFieldUpdateOperationsInput | string
+  difficulty?: Prisma.EnumProblemDifficultyFieldUpdateOperationsInput | $Enums.ProblemDifficulty
+  timeLimitMs?: Prisma.IntFieldUpdateOperationsInput | number
+  memoryLimitMb?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  problem?: Prisma.ProblemUpdateOneRequiredWithoutVersionsNestedInput
+  reviewedFor?: Prisma.ProblemUpdateOneWithoutReviewedVersionNestedInput
+  constraints?: Prisma.ProblemConstraintUpdateManyWithoutProblemVersionNestedInput
+  examples?: Prisma.ProblemExampleUpdateManyWithoutProblemVersionNestedInput
+  testCases?: Prisma.ProblemTestCaseUpdateManyWithoutProblemVersionNestedInput
+  referenceSolutions?: Prisma.ProblemReferenceSolutionUpdateManyWithoutProblemVersionNestedInput
+  hints?: Prisma.ProblemHintUpdateManyWithoutProblemVersionNestedInput
+  editorial?: Prisma.ProblemEditorialUpdateOneWithoutProblemVersionNestedInput
+  topics?: Prisma.ProblemVersionTopicUpdateManyWithoutProblemVersionNestedInput
+  tags?: Prisma.ProblemVersionTagUpdateManyWithoutProblemVersionNestedInput
+  submissions?: Prisma.ProblemSubmissionUpdateManyWithoutProblemVersionNestedInput
+  publishedFor?: Prisma.ProblemUpdateOneWithoutPublishedVersionNestedInput
+  executionJobs?: Prisma.ExecutionJobUpdateManyWithoutProblemVersionNestedInput
+  dailyChallenges?: Prisma.DailyChallengeUpdateManyWithoutProblemVersionNestedInput
+}
+
+export type ProblemVersionUncheckedUpdateWithoutContestProblemsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  problemId?: Prisma.StringFieldUpdateOperationsInput | string
+  versionNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  statement?: Prisma.StringFieldUpdateOperationsInput | string
+  inputFormat?: Prisma.StringFieldUpdateOperationsInput | string
+  outputFormat?: Prisma.StringFieldUpdateOperationsInput | string
+  difficulty?: Prisma.EnumProblemDifficultyFieldUpdateOperationsInput | $Enums.ProblemDifficulty
+  timeLimitMs?: Prisma.IntFieldUpdateOperationsInput | number
+  memoryLimitMb?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reviewedFor?: Prisma.ProblemUncheckedUpdateOneWithoutReviewedVersionNestedInput
+  constraints?: Prisma.ProblemConstraintUncheckedUpdateManyWithoutProblemVersionNestedInput
+  examples?: Prisma.ProblemExampleUncheckedUpdateManyWithoutProblemVersionNestedInput
+  testCases?: Prisma.ProblemTestCaseUncheckedUpdateManyWithoutProblemVersionNestedInput
+  referenceSolutions?: Prisma.ProblemReferenceSolutionUncheckedUpdateManyWithoutProblemVersionNestedInput
+  hints?: Prisma.ProblemHintUncheckedUpdateManyWithoutProblemVersionNestedInput
+  editorial?: Prisma.ProblemEditorialUncheckedUpdateOneWithoutProblemVersionNestedInput
+  topics?: Prisma.ProblemVersionTopicUncheckedUpdateManyWithoutProblemVersionNestedInput
+  tags?: Prisma.ProblemVersionTagUncheckedUpdateManyWithoutProblemVersionNestedInput
+  submissions?: Prisma.ProblemSubmissionUncheckedUpdateManyWithoutProblemVersionNestedInput
+  publishedFor?: Prisma.ProblemUncheckedUpdateOneWithoutPublishedVersionNestedInput
+  executionJobs?: Prisma.ExecutionJobUncheckedUpdateManyWithoutProblemVersionNestedInput
+  dailyChallenges?: Prisma.DailyChallengeUncheckedUpdateManyWithoutProblemVersionNestedInput
 }
 
 export type ProblemVersionCreateManyProblemInput = {
@@ -1983,7 +2731,11 @@ export type ProblemVersionUpdateWithoutProblemInput = {
   editorial?: Prisma.ProblemEditorialUpdateOneWithoutProblemVersionNestedInput
   topics?: Prisma.ProblemVersionTopicUpdateManyWithoutProblemVersionNestedInput
   tags?: Prisma.ProblemVersionTagUpdateManyWithoutProblemVersionNestedInput
+  submissions?: Prisma.ProblemSubmissionUpdateManyWithoutProblemVersionNestedInput
   publishedFor?: Prisma.ProblemUpdateOneWithoutPublishedVersionNestedInput
+  executionJobs?: Prisma.ExecutionJobUpdateManyWithoutProblemVersionNestedInput
+  dailyChallenges?: Prisma.DailyChallengeUpdateManyWithoutProblemVersionNestedInput
+  contestProblems?: Prisma.ContestProblemUpdateManyWithoutProblemVersionNestedInput
 }
 
 export type ProblemVersionUncheckedUpdateWithoutProblemInput = {
@@ -2006,7 +2758,11 @@ export type ProblemVersionUncheckedUpdateWithoutProblemInput = {
   editorial?: Prisma.ProblemEditorialUncheckedUpdateOneWithoutProblemVersionNestedInput
   topics?: Prisma.ProblemVersionTopicUncheckedUpdateManyWithoutProblemVersionNestedInput
   tags?: Prisma.ProblemVersionTagUncheckedUpdateManyWithoutProblemVersionNestedInput
+  submissions?: Prisma.ProblemSubmissionUncheckedUpdateManyWithoutProblemVersionNestedInput
   publishedFor?: Prisma.ProblemUncheckedUpdateOneWithoutPublishedVersionNestedInput
+  executionJobs?: Prisma.ExecutionJobUncheckedUpdateManyWithoutProblemVersionNestedInput
+  dailyChallenges?: Prisma.DailyChallengeUncheckedUpdateManyWithoutProblemVersionNestedInput
+  contestProblems?: Prisma.ContestProblemUncheckedUpdateManyWithoutProblemVersionNestedInput
 }
 
 export type ProblemVersionUncheckedUpdateManyWithoutProblemInput = {
@@ -2035,6 +2791,10 @@ export type ProblemVersionCountOutputType = {
   hints: number
   topics: number
   tags: number
+  submissions: number
+  executionJobs: number
+  dailyChallenges: number
+  contestProblems: number
 }
 
 export type ProblemVersionCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2045,6 +2805,10 @@ export type ProblemVersionCountOutputTypeSelect<ExtArgs extends runtime.Types.Ex
   hints?: boolean | ProblemVersionCountOutputTypeCountHintsArgs
   topics?: boolean | ProblemVersionCountOutputTypeCountTopicsArgs
   tags?: boolean | ProblemVersionCountOutputTypeCountTagsArgs
+  submissions?: boolean | ProblemVersionCountOutputTypeCountSubmissionsArgs
+  executionJobs?: boolean | ProblemVersionCountOutputTypeCountExecutionJobsArgs
+  dailyChallenges?: boolean | ProblemVersionCountOutputTypeCountDailyChallengesArgs
+  contestProblems?: boolean | ProblemVersionCountOutputTypeCountContestProblemsArgs
 }
 
 /**
@@ -2106,6 +2870,34 @@ export type ProblemVersionCountOutputTypeCountTagsArgs<ExtArgs extends runtime.T
   where?: Prisma.ProblemVersionTagWhereInput
 }
 
+/**
+ * ProblemVersionCountOutputType without action
+ */
+export type ProblemVersionCountOutputTypeCountSubmissionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ProblemSubmissionWhereInput
+}
+
+/**
+ * ProblemVersionCountOutputType without action
+ */
+export type ProblemVersionCountOutputTypeCountExecutionJobsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ExecutionJobWhereInput
+}
+
+/**
+ * ProblemVersionCountOutputType without action
+ */
+export type ProblemVersionCountOutputTypeCountDailyChallengesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DailyChallengeWhereInput
+}
+
+/**
+ * ProblemVersionCountOutputType without action
+ */
+export type ProblemVersionCountOutputTypeCountContestProblemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ContestProblemWhereInput
+}
+
 
 export type ProblemVersionSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -2129,7 +2921,11 @@ export type ProblemVersionSelect<ExtArgs extends runtime.Types.Extensions.Intern
   editorial?: boolean | Prisma.ProblemVersion$editorialArgs<ExtArgs>
   topics?: boolean | Prisma.ProblemVersion$topicsArgs<ExtArgs>
   tags?: boolean | Prisma.ProblemVersion$tagsArgs<ExtArgs>
+  submissions?: boolean | Prisma.ProblemVersion$submissionsArgs<ExtArgs>
   publishedFor?: boolean | Prisma.ProblemVersion$publishedForArgs<ExtArgs>
+  executionJobs?: boolean | Prisma.ProblemVersion$executionJobsArgs<ExtArgs>
+  dailyChallenges?: boolean | Prisma.ProblemVersion$dailyChallengesArgs<ExtArgs>
+  contestProblems?: boolean | Prisma.ProblemVersion$contestProblemsArgs<ExtArgs>
   _count?: boolean | Prisma.ProblemVersionCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["problemVersion"]>
 
@@ -2189,7 +2985,11 @@ export type ProblemVersionInclude<ExtArgs extends runtime.Types.Extensions.Inter
   editorial?: boolean | Prisma.ProblemVersion$editorialArgs<ExtArgs>
   topics?: boolean | Prisma.ProblemVersion$topicsArgs<ExtArgs>
   tags?: boolean | Prisma.ProblemVersion$tagsArgs<ExtArgs>
+  submissions?: boolean | Prisma.ProblemVersion$submissionsArgs<ExtArgs>
   publishedFor?: boolean | Prisma.ProblemVersion$publishedForArgs<ExtArgs>
+  executionJobs?: boolean | Prisma.ProblemVersion$executionJobsArgs<ExtArgs>
+  dailyChallenges?: boolean | Prisma.ProblemVersion$dailyChallengesArgs<ExtArgs>
+  contestProblems?: boolean | Prisma.ProblemVersion$contestProblemsArgs<ExtArgs>
   _count?: boolean | Prisma.ProblemVersionCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ProblemVersionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2212,7 +3012,11 @@ export type $ProblemVersionPayload<ExtArgs extends runtime.Types.Extensions.Inte
     editorial: Prisma.$ProblemEditorialPayload<ExtArgs> | null
     topics: Prisma.$ProblemVersionTopicPayload<ExtArgs>[]
     tags: Prisma.$ProblemVersionTagPayload<ExtArgs>[]
+    submissions: Prisma.$ProblemSubmissionPayload<ExtArgs>[]
     publishedFor: Prisma.$ProblemPayload<ExtArgs> | null
+    executionJobs: Prisma.$ExecutionJobPayload<ExtArgs>[]
+    dailyChallenges: Prisma.$DailyChallengePayload<ExtArgs>[]
+    contestProblems: Prisma.$ContestProblemPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2630,7 +3434,11 @@ export interface Prisma__ProblemVersionClient<T, Null = never, ExtArgs extends r
   editorial<T extends Prisma.ProblemVersion$editorialArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProblemVersion$editorialArgs<ExtArgs>>): Prisma.Prisma__ProblemEditorialClient<runtime.Types.Result.GetResult<Prisma.$ProblemEditorialPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   topics<T extends Prisma.ProblemVersion$topicsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProblemVersion$topicsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProblemVersionTopicPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   tags<T extends Prisma.ProblemVersion$tagsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProblemVersion$tagsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProblemVersionTagPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  submissions<T extends Prisma.ProblemVersion$submissionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProblemVersion$submissionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProblemSubmissionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   publishedFor<T extends Prisma.ProblemVersion$publishedForArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProblemVersion$publishedForArgs<ExtArgs>>): Prisma.Prisma__ProblemClient<runtime.Types.Result.GetResult<Prisma.$ProblemPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  executionJobs<T extends Prisma.ProblemVersion$executionJobsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProblemVersion$executionJobsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExecutionJobPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  dailyChallenges<T extends Prisma.ProblemVersion$dailyChallengesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProblemVersion$dailyChallengesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DailyChallengePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  contestProblems<T extends Prisma.ProblemVersion$contestProblemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProblemVersion$contestProblemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ContestProblemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3278,6 +4086,30 @@ export type ProblemVersion$tagsArgs<ExtArgs extends runtime.Types.Extensions.Int
 }
 
 /**
+ * ProblemVersion.submissions
+ */
+export type ProblemVersion$submissionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ProblemSubmission
+   */
+  select?: Prisma.ProblemSubmissionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ProblemSubmission
+   */
+  omit?: Prisma.ProblemSubmissionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProblemSubmissionInclude<ExtArgs> | null
+  where?: Prisma.ProblemSubmissionWhereInput
+  orderBy?: Prisma.ProblemSubmissionOrderByWithRelationInput | Prisma.ProblemSubmissionOrderByWithRelationInput[]
+  cursor?: Prisma.ProblemSubmissionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ProblemSubmissionScalarFieldEnum | Prisma.ProblemSubmissionScalarFieldEnum[]
+}
+
+/**
  * ProblemVersion.publishedFor
  */
 export type ProblemVersion$publishedForArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3294,6 +4126,78 @@ export type ProblemVersion$publishedForArgs<ExtArgs extends runtime.Types.Extens
    */
   include?: Prisma.ProblemInclude<ExtArgs> | null
   where?: Prisma.ProblemWhereInput
+}
+
+/**
+ * ProblemVersion.executionJobs
+ */
+export type ProblemVersion$executionJobsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ExecutionJob
+   */
+  select?: Prisma.ExecutionJobSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ExecutionJob
+   */
+  omit?: Prisma.ExecutionJobOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ExecutionJobInclude<ExtArgs> | null
+  where?: Prisma.ExecutionJobWhereInput
+  orderBy?: Prisma.ExecutionJobOrderByWithRelationInput | Prisma.ExecutionJobOrderByWithRelationInput[]
+  cursor?: Prisma.ExecutionJobWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ExecutionJobScalarFieldEnum | Prisma.ExecutionJobScalarFieldEnum[]
+}
+
+/**
+ * ProblemVersion.dailyChallenges
+ */
+export type ProblemVersion$dailyChallengesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DailyChallenge
+   */
+  select?: Prisma.DailyChallengeSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DailyChallenge
+   */
+  omit?: Prisma.DailyChallengeOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DailyChallengeInclude<ExtArgs> | null
+  where?: Prisma.DailyChallengeWhereInput
+  orderBy?: Prisma.DailyChallengeOrderByWithRelationInput | Prisma.DailyChallengeOrderByWithRelationInput[]
+  cursor?: Prisma.DailyChallengeWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DailyChallengeScalarFieldEnum | Prisma.DailyChallengeScalarFieldEnum[]
+}
+
+/**
+ * ProblemVersion.contestProblems
+ */
+export type ProblemVersion$contestProblemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ContestProblem
+   */
+  select?: Prisma.ContestProblemSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ContestProblem
+   */
+  omit?: Prisma.ContestProblemOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ContestProblemInclude<ExtArgs> | null
+  where?: Prisma.ContestProblemWhereInput
+  orderBy?: Prisma.ContestProblemOrderByWithRelationInput | Prisma.ContestProblemOrderByWithRelationInput[]
+  cursor?: Prisma.ContestProblemWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ContestProblemScalarFieldEnum | Prisma.ContestProblemScalarFieldEnum[]
 }
 
 /**

@@ -27,7 +27,7 @@ export function AppNavigation() {
           </span>
           <span>
             <span className="block text-sm font-semibold tracking-tight text-[var(--foreground)]">
-              AlgoArenaAi
+              SkillDrillCode
             </span>
             <span className="block text-[10px] font-medium uppercase tracking-[0.18em] text-[var(--muted-foreground)]">
               foundation
