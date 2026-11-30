@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { MermaidDiagram } from "./mermaid-diagram";
 
 function renderInline(text: string): ReactNode[] {
   const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
@@ -27,6 +28,7 @@ function renderInline(text: string): ReactNode[] {
 }
 
 type Block =
+  | { type: "mermaid"; content: string }
   | { type: "diagram"; content: string }
   | { type: "code"; lang: string; content: string }
   | { type: "heading"; level: number; text: string }
@@ -56,7 +58,9 @@ function parseBlocks(markdown: string): Block[] {
         i += 1;
       }
       i += 1;
-      if (lang === "diagram") {
+      if (lang === "mermaid") {
+        blocks.push({ type: "mermaid", content: body.join("\n") });
+      } else if (lang === "diagram") {
         blocks.push({ type: "diagram", content: body.join("\n") });
       } else {
         blocks.push({ type: "code", lang, content: body.join("\n") });
@@ -128,6 +132,10 @@ export function ProblemStatementRenderer({ content }: { content: string }) {
               {renderInline(block.text)}
             </h3>
           );
+        }
+
+        if (block.type === "mermaid") {
+          return <MermaidDiagram key={index} chart={block.content} />;
         }
 
         if (block.type === "diagram") {

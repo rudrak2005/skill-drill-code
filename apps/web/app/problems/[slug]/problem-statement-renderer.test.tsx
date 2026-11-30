@@ -28,4 +28,12 @@ describe("ProblemStatementRenderer", () => {
     expect(container.textContent).not.toContain("**");
     expect(container.textContent).not.toContain("```diagram");
   });
+
+  it("renders mermaid diagram blocks inside a Visual Diagram container", () => {
+    const mermaidStatement = `### Visual Diagram\n\`\`\`mermaid\nflowchart LR\n  A[Start] --> B[End]\n\`\`\``;
+    const { container } = render(<ProblemStatementRenderer content={mermaidStatement} />);
+
+    expect(screen.getAllByText("Visual Diagram")).toHaveLength(2);
+    expect(container.textContent).not.toContain("```mermaid");
+  });
 });
