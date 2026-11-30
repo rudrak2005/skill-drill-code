@@ -15,6 +15,7 @@ const PUBLIC_ROUTES = [
   "/roadmap",
   "/sql-workspace",
   "/dbms",
+  "/oop",
   "/system-design",
   "/interview",
   "/projects",

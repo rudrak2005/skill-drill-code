@@ -1,0 +1,1191 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { Icon } from "../../components/ui/icons";
+
+type OopLanguage = "Java" | "C++" | "Python" | "TypeScript";
+type OopPillar =
+  | "All"
+  | "Encapsulation"
+  | "Inheritance"
+  | "Polymorphism"
+  | "Abstraction & SOLID"
+  | "Design Patterns"
+  | "LLD Scenarios";
+
+type OopDifficulty = "Rookie" | "Core" | "Elite" | "Apex";
+
+interface OopChallenge {
+  id: string;
+  code: string;
+  title: string;
+  pillar: Exclude<OopPillar, "All">;
+  difficulty: OopDifficulty;
+  summary: string;
+  requirements: string[];
+  requiredTokens: Record<OopLanguage, string[]>;
+  starterCode: Record<OopLanguage, string>;
+  solutionCode: Record<OopLanguage, string>;
+}
+
+const OOP_CHALLENGES: OopChallenge[] = [
+  {
+    id: "encap-bank-vault",
+    code: "OOP-01",
+    title: "Bank Account Vault (Encapsulation)",
+    pillar: "Encapsulation",
+    difficulty: "Rookie",
+    summary:
+      "Design a BankAccount class that protects its balance from direct mutation and enforces non-negative deposits and overdraft checks.",
+    requirements: [
+      "Keep balance private so external callers cannot set it directly.",
+      "Expose deposit(amount) and withdraw(amount) methods with validation.",
+      "Provide a read-only getBalance() accessor.",
+    ],
+    requiredTokens: {
+      Java: ["private", "class", "deposit", "withdraw", "getBalance"],
+      "C++": ["private:", "class", "deposit", "withdraw", "getBalance"],
+      Python: ["class", "__balance", "def deposit", "def withdraw", "def get_balance"],
+      TypeScript: ["private", "class", "deposit", "withdraw", "getBalance"],
+    },
+    starterCode: {
+      Java: `public class BankAccount {
+  // TODO: Add private balance field
+
+  public BankAccount(double initialBalance) {
+    // TODO: Initialize safely
+  }
+
+  public void deposit(double amount) {
+    // TODO: Validate amount > 0
+  }
+
+  public boolean withdraw(double amount) {
+    // TODO: Reject if amount > balance
+    return false;
+  }
+
+  public double getBalance() {
+    return 0;
+  }
+}`,
+      "C++": `class BankAccount {
+private:
+  // TODO: Add private balance
+
+public:
+  BankAccount(double initialBalance) {}
+  void deposit(double amount) {}
+  bool withdraw(double amount) { return false; }
+  double getBalance() const { return 0; }
+};`,
+      Python: `class BankAccount:
+    def __init__(self, initial_balance: float):
+        # TODO: Store private __balance
+        pass
+
+    def deposit(self, amount: float) -> None:
+        pass
+
+    def withdraw(self, amount: float) -> bool:
+        return False
+
+    def get_balance(self) -> float:
+        return 0.0`,
+      TypeScript: `export class BankAccount {
+  // TODO: Add private balance
+
+  constructor(initialBalance: number) {}
+
+  deposit(amount: number): void {}
+
+  withdraw(amount: number): boolean {
+    return false;
+  }
+
+  getBalance(): number {
+    return 0;
+  }
+}`,
+    },
+    solutionCode: {
+      Java: `public class BankAccount {
+  private double balance;
+
+  public BankAccount(double initialBalance) {
+    this.balance = Math.max(0, initialBalance);
+  }
+
+  public void deposit(double amount) {
+    if (amount <= 0) throw new IllegalArgumentException("Amount must be positive");
+    this.balance += amount;
+  }
+
+  public boolean withdraw(double amount) {
+    if (amount <= 0 || amount > this.balance) return false;
+    this.balance -= amount;
+    return true;
+  }
+
+  public double getBalance() {
+    return this.balance;
+  }
+}`,
+      "C++": `class BankAccount {
+private:
+  double balance;
+
+public:
+  BankAccount(double initialBalance) : balance(initialBalance > 0 ? initialBalance : 0) {}
+
+  void deposit(double amount) {
+    if (amount > 0) balance += amount;
+  }
+
+  bool withdraw(double amount) {
+    if (amount <= 0 || amount > balance) return false;
+    balance -= amount;
+    return true;
+  }
+
+  double getBalance() const {
+    return balance;
+  }
+};`,
+      Python: `class BankAccount:
+    def __init__(self, initial_balance: float):
+        self.__balance = max(0.0, initial_balance)
+
+    def deposit(self, amount: float) -> None:
+        if amount <= 0:
+            raise ValueError("Deposit must be positive")
+        self.__balance += amount
+
+    def withdraw(self, amount: float) -> bool:
+        if amount <= 0 or amount > self.__balance:
+            return False
+        self.__balance -= amount
+        return True
+
+    def get_balance(self) -> float:
+        return self.__balance`,
+      TypeScript: `export class BankAccount {
+  private balance: number;
+
+  constructor(initialBalance: number) {
+    this.balance = Math.max(0, initialBalance);
+  }
+
+  deposit(amount: number): void {
+    if (amount <= 0) throw new Error("Amount must be positive");
+    this.balance += amount;
+  }
+
+  withdraw(amount: number): boolean {
+    if (amount <= 0 || amount > this.balance) return false;
+    this.balance -= amount;
+    return true;
+  }
+
+  getBalance(): number {
+    return this.balance;
+  }
+}`,
+    },
+  },
+  {
+    id: "poly-payment-gateway",
+    code: "OOP-02",
+    title: "Multi-Channel Payment Processor (Polymorphism)",
+    pillar: "Polymorphism",
+    difficulty: "Core",
+    summary:
+      "Model a unified PaymentMethod interface implemented by CardPayment and UpiPayment so CheckoutService processes any payment polymorphically.",
+    requirements: [
+      "Define a PaymentMethod abstraction with pay(amount).",
+      "Implement CardPayment and UpiPayment subclasses/implementations.",
+      "CheckoutService must depend only on PaymentMethod, not concrete classes.",
+    ],
+    requiredTokens: {
+      Java: ["interface", "implements", "pay", "class"],
+      "C++": ["virtual", "override", "class", "pay"],
+      Python: ["ABC", "abstractmethod", "def pay", "class"],
+      TypeScript: ["interface", "implements", "pay", "class"],
+    },
+    starterCode: {
+      Java: `interface PaymentMethod {
+  boolean pay(double amount);
+}
+
+// TODO: Implement CardPayment and UpiPayment`,
+      "C++": `class PaymentMethod {
+public:
+  virtual bool pay(double amount) = 0;
+  virtual ~PaymentMethod() = default;
+};
+
+// TODO: Implement CardPayment and UpiPayment`,
+      Python: `from abc import ABC, abstractmethod
+
+class PaymentMethod(ABC):
+    @abstractmethod
+    def pay(self, amount: float) -> bool:
+        pass
+
+# TODO: Implement CardPayment and UpiPayment`,
+      TypeScript: `export interface PaymentMethod {
+  pay(amount: number): boolean;
+}
+
+// TODO: Implement CardPayment and UpiPayment`,
+    },
+    solutionCode: {
+      Java: `interface PaymentMethod {
+  boolean pay(double amount);
+}
+
+class CardPayment implements PaymentMethod {
+  public boolean pay(double amount) {
+    return amount > 0;
+  }
+}
+
+class UpiPayment implements PaymentMethod {
+  public boolean pay(double amount) {
+    return amount > 0 && amount <= 100000;
+  }
+}
+
+class CheckoutService {
+  public boolean process(PaymentMethod method, double amount) {
+    return method.pay(amount);
+  }
+}`,
+      "C++": `class PaymentMethod {
+public:
+  virtual bool pay(double amount) = 0;
+  virtual ~PaymentMethod() = default;
+};
+
+class CardPayment : public PaymentMethod {
+public:
+  bool pay(double amount) override { return amount > 0; }
+};
+
+class UpiPayment : public PaymentMethod {
+public:
+  bool pay(double amount) override { return amount > 0 && amount <= 100000; }
+};`,
+      Python: `from abc import ABC, abstractmethod
+
+class PaymentMethod(ABC):
+    @abstractmethod
+    def pay(self, amount: float) -> bool:
+        pass
+
+class CardPayment(PaymentMethod):
+    def pay(self, amount: float) -> bool:
+        return amount > 0
+
+class UpiPayment(PaymentMethod):
+    def pay(self, amount: float) -> bool:
+        return 0 < amount <= 100000`,
+      TypeScript: `export interface PaymentMethod {
+  pay(amount: number): boolean;
+}
+
+export class CardPayment implements PaymentMethod {
+  pay(amount: number): boolean {
+    return amount > 0;
+  }
+}
+
+export class UpiPayment implements PaymentMethod {
+  pay(amount: number): boolean {
+    return amount > 0 && amount <= 100000;
+  }
+}`,
+    },
+  },
+  {
+    id: "inherit-notification",
+    code: "OOP-03",
+    title: "Notification Hierarchy & Composition (Inheritance)",
+    pillar: "Inheritance",
+    difficulty: "Core",
+    summary:
+      "Build a base Notification class with shared recipient & timestamp metadata, extended by EmailNotification and SmsNotification.",
+    requirements: [
+      "Base class stores protected recipient and createdAt fields.",
+      "Subclasses override send() while reusing base constructor logic.",
+      "Format output cleanly per channel.",
+    ],
+    requiredTokens: {
+      Java: ["extends", "super", "protected", "send"],
+      "C++": ["protected:", "virtual", "override", "send"],
+      Python: ["super()", "def send", "class"],
+      TypeScript: ["extends", "super", "protected", "send"],
+    },
+    starterCode: {
+      Java: `abstract class Notification {
+  protected final String recipient;
+
+  protected Notification(String recipient) {
+    this.recipient = recipient;
+  }
+
+  public abstract String send(String message);
+}`,
+      "C++": `#include <string>
+class Notification {
+protected:
+  std::string recipient;
+public:
+  explicit Notification(std::string r) : recipient(std::move(r)) {}
+  virtual std::string send(const std::string& msg) = 0;
+  virtual ~Notification() = default;
+};`,
+      Python: `class Notification:
+    def __init__(self, recipient: str):
+        self.recipient = recipient
+
+    def send(self, message: str) -> str:
+        raise NotImplementedError`,
+      TypeScript: `export abstract class Notification {
+  protected constructor(protected readonly recipient: string) {}
+  abstract send(message: string): string;
+}`,
+    },
+    solutionCode: {
+      Java: `abstract class Notification {
+  protected final String recipient;
+
+  protected Notification(String recipient) {
+    this.recipient = recipient;
+  }
+
+  public abstract String send(String message);
+}
+
+class EmailNotification extends Notification {
+  public EmailNotification(String recipient) {
+    super(recipient);
+  }
+
+  @Override
+  public String send(String message) {
+    return "Email to " + recipient + ": " + message;
+  }
+}`,
+      "C++": `#include <string>
+class Notification {
+protected:
+  std::string recipient;
+public:
+  explicit Notification(std::string r) : recipient(std::move(r)) {}
+  virtual std::string send(const std::string& msg) = 0;
+  virtual ~Notification() = default;
+};
+
+class EmailNotification : public Notification {
+public:
+  using Notification::Notification;
+  std::string send(const std::string& msg) override {
+    return "Email to " + recipient + ": " + msg;
+  }
+};`,
+      Python: `class Notification:
+    def __init__(self, recipient: str):
+        self.recipient = recipient
+
+    def send(self, message: str) -> str:
+        raise NotImplementedError
+
+class EmailNotification(Notification):
+    def __init__(self, recipient: str):
+        super().__init__(recipient)
+
+    def send(self, message: str) -> str:
+        return f"Email to {self.recipient}: {message}"`,
+      TypeScript: `export abstract class Notification {
+  protected constructor(protected readonly recipient: string) {}
+  abstract send(message: string): string;
+}
+
+export class EmailNotification extends Notification {
+  constructor(recipient: string) {
+    super(recipient);
+  }
+
+  send(message: string): string {
+    return \`Email to \${this.recipient}: \${message}\`;
+  }
+}`,
+    },
+  },
+  {
+    id: "solid-discount-engine",
+    code: "OOP-04",
+    title: "Open-Closed Discount Engine (Abstraction & SOLID)",
+    pillar: "Abstraction & SOLID",
+    difficulty: "Elite",
+    summary:
+      "Refactor a rigid if/else discount calculator to satisfy the Open-Closed Principle (OCP) using pluggable DiscountPolicy strategies.",
+    requirements: [
+      "Create a DiscountPolicy interface with apply(price).",
+      "Implement SeasonalDiscount and LoyaltyDiscount without modifying PriceCalculator.",
+      "Inject DiscountPolicy via constructor or method parameter.",
+    ],
+    requiredTokens: {
+      Java: ["interface", "implements", "apply", "PriceCalculator"],
+      "C++": ["virtual", "apply", "PriceCalculator", "override"],
+      Python: ["ABC", "abstractmethod", "apply", "PriceCalculator"],
+      TypeScript: ["interface", "implements", "apply", "PriceCalculator"],
+    },
+    starterCode: {
+      Java: `interface DiscountPolicy {
+  double apply(double price);
+}
+
+class PriceCalculator {
+  // TODO: Compute final price using injected DiscountPolicy
+}`,
+      "C++": `class DiscountPolicy {
+public:
+  virtual double apply(double price) const = 0;
+  virtual ~DiscountPolicy() = default;
+};
+
+class PriceCalculator {};`,
+      Python: `from abc import ABC, abstractmethod
+
+class DiscountPolicy(ABC):
+    @abstractmethod
+    def apply(self, price: float) -> float:
+        pass
+
+class PriceCalculator:
+    pass`,
+      TypeScript: `export interface DiscountPolicy {
+  apply(price: number): number;
+}
+
+export class PriceCalculator {}`,
+    },
+    solutionCode: {
+      Java: `interface DiscountPolicy {
+  double apply(double price);
+}
+
+class LoyaltyDiscount implements DiscountPolicy {
+  public double apply(double price) { return price * 0.85; }
+}
+
+class PriceCalculator {
+  public double finalPrice(double price, DiscountPolicy policy) {
+    return policy.apply(price);
+  }
+}`,
+      "C++": `class DiscountPolicy {
+public:
+  virtual double apply(double price) const = 0;
+  virtual ~DiscountPolicy() = default;
+};
+
+class LoyaltyDiscount : public DiscountPolicy {
+public:
+  double apply(double price) const override { return price * 0.85; }
+};
+
+class PriceCalculator {
+public:
+  double finalPrice(double price, const DiscountPolicy& policy) const {
+    return policy.apply(price);
+  }
+};`,
+      Python: `from abc import ABC, abstractmethod
+
+class DiscountPolicy(ABC):
+    @abstractmethod
+    def apply(self, price: float) -> float:
+        pass
+
+class LoyaltyDiscount(DiscountPolicy):
+    def apply(self, price: float) -> float:
+        return price * 0.85
+
+class PriceCalculator:
+    def final_price(self, price: float, policy: DiscountPolicy) -> float:
+        return policy.apply(price)`,
+      TypeScript: `export interface DiscountPolicy {
+  apply(price: number): number;
+}
+
+export class LoyaltyDiscount implements DiscountPolicy {
+  apply(price: number): number {
+    return price * 0.85;
+  }
+}
+
+export class PriceCalculator {
+  finalPrice(price: number, policy: DiscountPolicy): number {
+    return policy.apply(price);
+  }
+}`,
+    },
+  },
+  {
+    id: "pattern-observer-events",
+    code: "OOP-05",
+    title: "Contest Live Leaderboard (Observer Pattern)",
+    pillar: "Design Patterns",
+    difficulty: "Elite",
+    summary:
+      "Implement the Observer pattern so ContestBroker notifies subscribed LeaderboardView and AnalyticsLogger listeners whenever a submission is graded.",
+    requirements: [
+      "Define an Observer/Subscriber contract with update(event).",
+      "Support subscribe() and unsubscribe() on ContestBroker.",
+      "Broadcast submission events to all active subscribers.",
+    ],
+    requiredTokens: {
+      Java: ["interface", "subscribe", "notify", "update"],
+      "C++": ["virtual", "subscribe", "notify", "update"],
+      Python: ["subscribe", "notify", "update", "class"],
+      TypeScript: ["interface", "subscribe", "notify", "update"],
+    },
+    starterCode: {
+      Java: `interface ContestObserver {
+  void update(String event);
+}
+
+class ContestBroker {
+  // TODO: Maintain subscribers list + subscribe/notify
+}`,
+      "C++": `#include <string>
+class ContestObserver {
+public:
+  virtual void update(const std::string& event) = 0;
+  virtual ~ContestObserver() = default;
+};`,
+      Python: `class ContestBroker:
+    def __init__(self):
+        self.subscribers = []`,
+      TypeScript: `export interface ContestObserver {
+  update(event: string): void;
+}
+
+export class ContestBroker {}`,
+    },
+    solutionCode: {
+      Java: `import java.util.*;
+
+interface ContestObserver {
+  void update(String event);
+}
+
+class ContestBroker {
+  private final List<ContestObserver> subscribers = new ArrayList<>();
+
+  public void subscribe(ContestObserver observer) {
+    subscribers.add(observer);
+  }
+
+  public void notifyAllObservers(String event) {
+    for (ContestObserver obs : subscribers) obs.update(event);
+  }
+}`,
+      "C++": `#include <string>
+#include <vector>
+
+class ContestObserver {
+public:
+  virtual void update(const std::string& event) = 0;
+  virtual ~ContestObserver() = default;
+};
+
+class ContestBroker {
+  std::vector<ContestObserver*> subscribers;
+public:
+  void subscribe(ContestObserver* obs) { subscribers.push_back(obs); }
+  void notify(const std::string& event) {
+    for (auto* obs : subscribers) obs->update(event);
+  }
+};`,
+      Python: `class ContestBroker:
+    def __init__(self):
+        self._subscribers = []
+
+    def subscribe(self, observer) -> None:
+        self._subscribers.append(observer)
+
+    def notify(self, event: str) -> None:
+        for obs in self._subscribers:
+            obs.update(event)`,
+      TypeScript: `export interface ContestObserver {
+  update(event: string): void;
+}
+
+export class ContestBroker {
+  private subscribers = new Set<ContestObserver>();
+
+  subscribe(observer: ContestObserver): void {
+    this.subscribers.add(observer);
+  }
+
+  unsubscribe(observer: ContestObserver): void {
+    this.subscribers.delete(observer);
+  }
+
+  notify(event: string): void {
+    for (const obs of this.subscribers) obs.update(event);
+  }
+}`,
+    },
+  },
+  {
+    id: "lld-parking-lot",
+    code: "OOP-06",
+    title: "Modular Parking Lot System (LLD Scenario)",
+    pillar: "LLD Scenarios",
+    difficulty: "Apex",
+    summary:
+      "Design the core classes for a multi-floor ParkingLot supporting Bike, Car, and Truck spots, ticket issuance, and hourly fee calculation.",
+    requirements: [
+      "Separate Vehicle, ParkingSpot, Ticket, and ParkingLot responsibilities.",
+      "Use an enum or hierarchy for spot sizes (COMPACT, REGULAR, LARGE).",
+      "Support park(vehicle) and leave(ticketId) cleanly.",
+    ],
+    requiredTokens: {
+      Java: ["enum", "ParkingSpot", "Ticket", "park", "leave"],
+      "C++": ["enum", "ParkingSpot", "Ticket", "park", "leave"],
+      Python: ["Enum", "ParkingSpot", "Ticket", "def park", "def leave"],
+      TypeScript: ["enum", "ParkingSpot", "Ticket", "park", "leave"],
+    },
+    starterCode: {
+      Java: `enum SpotSize { COMPACT, REGULAR, LARGE }
+
+class ParkingSpot {
+  // TODO: spotId, size, occupied flag
+}
+
+class Ticket {
+  // TODO: ticketId, spotId, entryTimeMs
+}
+
+class ParkingLot {
+  // TODO: park() and leave()
+}`,
+      "C++": `enum class SpotSize { COMPACT, REGULAR, LARGE };
+
+class ParkingSpot {};
+class Ticket {};
+class ParkingLot {};`,
+      Python: `from enum import Enum
+
+class SpotSize(Enum):
+    COMPACT = "COMPACT"
+    REGULAR = "REGULAR"
+    LARGE = "LARGE"
+
+class ParkingSpot:
+    pass
+
+class Ticket:
+    pass
+
+class ParkingLot:
+    def park(self, vehicle_size: SpotSize):
+        pass
+
+    def leave(self, ticket_id: str) -> float:
+        return 0.0`,
+      TypeScript: `export enum SpotSize {
+  COMPACT = "COMPACT",
+  REGULAR = "REGULAR",
+  LARGE = "LARGE",
+}
+
+export class ParkingSpot {}
+export class Ticket {}
+export class ParkingLot {
+  park(size: SpotSize) {}
+  leave(ticketId: string): number { return 0; }
+}`,
+    },
+    solutionCode: {
+      Java: `import java.util.*;
+
+enum SpotSize { COMPACT, REGULAR, LARGE }
+
+class ParkingSpot {
+  final String id;
+  final SpotSize size;
+  boolean occupied = false;
+  ParkingSpot(String id, SpotSize size) { this.id = id; this.size = size; }
+}
+
+class Ticket {
+  final String id;
+  final ParkingSpot spot;
+  final long entryMs = System.currentTimeMillis();
+  Ticket(String id, ParkingSpot spot) { this.id = id; this.spot = spot; }
+}
+
+class ParkingLot {
+  private final List<ParkingSpot> spots = new ArrayList<>();
+  private final Map<String, Ticket> active = new HashMap<>();
+
+  public Ticket park(SpotSize needed) {
+    for (ParkingSpot s : spots) {
+      if (!s.occupied && s.size == needed) {
+        s.occupied = true;
+        Ticket t = new Ticket(UUID.randomUUID().toString(), s);
+        active.put(t.id, t);
+        return t;
+      }
+    }
+    return null;
+  }
+
+  public double leave(String ticketId) {
+    Ticket t = active.remove(ticketId);
+    if (t == null) return 0;
+    t.spot.occupied = false;
+    long hours = Math.max(1, (System.currentTimeMillis() - t.entryMs) / 3600000);
+    return hours * 5.0;
+  }
+}`,
+      "C++": `#include <string>
+#include <unordered_map>
+#include <vector>
+
+enum class SpotSize { COMPACT, REGULAR, LARGE };
+
+struct ParkingSpot {
+  std::string id;
+  SpotSize size;
+  bool occupied = false;
+};
+
+struct Ticket {
+  std::string id;
+  ParkingSpot* spot;
+};
+
+class ParkingLot {
+  std::vector<ParkingSpot> spots;
+  std::unordered_map<std::string, Ticket> active;
+public:
+  Ticket* park(SpotSize needed) {
+    for (auto& s : spots) {
+      if (!s.occupied && s.size == needed) {
+        s.occupied = true;
+        active[s.id] = Ticket{s.id, &s};
+        return &active[s.id];
+      }
+    }
+    return nullptr;
+  }
+  double leave(const std::string& ticketId) {
+    auto it = active.find(ticketId);
+    if (it == active.end()) return 0.0;
+    it->second.spot->occupied = false;
+    active.erase(it);
+    return 5.0;
+  }
+};`,
+      Python: `from enum import Enum
+import time, uuid
+
+class SpotSize(Enum):
+    COMPACT = "COMPACT"
+    REGULAR = "REGULAR"
+    LARGE = "LARGE"
+
+class ParkingSpot:
+    def __init__(self, spot_id: str, size: SpotSize):
+        self.spot_id = spot_id
+        self.size = size
+        self.occupied = False
+
+class Ticket:
+    def __init__(self, spot: ParkingSpot):
+        self.id = str(uuid.uuid4())
+        self.spot = spot
+        self.entry_at = time.time()
+
+class ParkingLot:
+    def __init__(self, spots: list[ParkingSpot]):
+        self.spots = spots
+        self.active: dict[str, Ticket] = {}
+
+    def park(self, size: SpotSize) -> Ticket | None:
+        for s in self.spots:
+            if not s.occupied and s.size == size:
+                s.occupied = True
+                t = Ticket(s)
+                self.active[t.id] = t
+                return t
+        return None
+
+    def leave(self, ticket_id: str) -> float:
+        t = self.active.pop(ticket_id, None)
+        if not t:
+            return 0.0
+        t.spot.occupied = False
+        return 5.0`,
+      TypeScript: `export enum SpotSize {
+  COMPACT = "COMPACT",
+  REGULAR = "REGULAR",
+  LARGE = "LARGE",
+}
+
+export class ParkingSpot {
+  occupied = false;
+  constructor(public readonly id: string, public readonly size: SpotSize) {}
+}
+
+export class Ticket {
+  public readonly entryAt = Date.now();
+  constructor(public readonly id: string, public readonly spot: ParkingSpot) {}
+}
+
+export class ParkingLot {
+  private active = new Map<string, Ticket>();
+  constructor(private spots: ParkingSpot[]) {}
+
+  park(size: SpotSize): Ticket | null {
+    const spot = this.spots.find((s) => !s.occupied && s.size === size);
+    if (!spot) return null;
+    spot.occupied = true;
+    const ticket = new Ticket(\`T-\${Date.now()}\`, spot);
+    this.active.set(ticket.id, ticket);
+    return ticket;
+  }
+
+  leave(ticketId: string): number {
+    const ticket = this.active.get(ticketId);
+    if (!ticket) return 0;
+    ticket.spot.occupied = false;
+    this.active.delete(ticketId);
+    return 5;
+  }
+}`,
+    },
+  },
+];
+
+const PILLARS: OopPillar[] = [
+  "All",
+  "Encapsulation",
+  "Inheritance",
+  "Polymorphism",
+  "Abstraction & SOLID",
+  "Design Patterns",
+  "LLD Scenarios",
+];
+
+const LANGUAGES: OopLanguage[] = ["Java", "C++", "Python", "TypeScript"];
+
+const STORAGE_KEY = "skilldrillcode-oop-completed";
+
+export function OopClient() {
+  const [selectedPillar, setSelectedPillar] = useState<OopPillar>("All");
+  const [selectedLang, setSelectedLang] = useState<OopLanguage>("Java");
+  const [selectedId, setSelectedId] = useState<string>(OOP_CHALLENGES[0].id);
+  const [code, setCode] = useState<string>(
+    OOP_CHALLENGES[0].starterCode["Java"],
+  );
+  const [showSolution, setShowSolution] = useState(false);
+  const [checkResult, setCheckResult] = useState<{
+    passed: boolean;
+    message: string;
+    missing: string[];
+  } | null>(null);
+  const [completedIds, setCompletedIds] = useState<string[]>([]);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) setCompletedIds(parsed);
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
+  const filteredChallenges = useMemo(() => {
+    if (selectedPillar === "All") return OOP_CHALLENGES;
+    return OOP_CHALLENGES.filter((c) => c.pillar === selectedPillar);
+  }, [selectedPillar]);
+
+  const activeChallenge = useMemo(
+    () =>
+      OOP_CHALLENGES.find((c) => c.id === selectedId) ?? OOP_CHALLENGES[0],
+    [selectedId],
+  );
+
+  const handleSelectChallenge = (challenge: OopChallenge) => {
+    setSelectedId(challenge.id);
+    setCode(challenge.starterCode[selectedLang]);
+    setShowSolution(false);
+    setCheckResult(null);
+  };
+
+  const handleSelectLang = (lang: OopLanguage) => {
+    setSelectedLang(lang);
+    setCode(
+      showSolution
+        ? activeChallenge.solutionCode[lang]
+        : activeChallenge.starterCode[lang],
+    );
+    setCheckResult(null);
+  };
+
+  const handleRunCheck = () => {
+    const tokens = activeChallenge.requiredTokens[selectedLang];
+    const missing = tokens.filter((token) => !code.includes(token));
+    if (missing.length === 0) {
+      setCheckResult({
+        passed: true,
+        message: `All ${tokens.length} core OOP structural checks passed for ${selectedLang}!`,
+        missing: [],
+      });
+      if (!completedIds.includes(activeChallenge.id)) {
+        const next = [...completedIds, activeChallenge.id];
+        setCompletedIds(next);
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+        } catch {
+          // Ignore storage errors
+        }
+      }
+    } else {
+      setCheckResult({
+        passed: false,
+        message: `Missing ${missing.length} expected OOP construct(s) for ${selectedLang}.`,
+        missing,
+      });
+    }
+  };
+
+  return (
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 pb-16">
+      {/* Header */}
+      <section className="rounded-2xl border border-border bg-surface p-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/25 bg-accent-soft px-3 py-1 text-[11px] font-semibold text-accent">
+              <Icon name="layers" size={13} />
+              OOP &amp; Low-Level Design Lab
+            </span>
+            <h1 className="mt-2.5 text-2xl font-bold tracking-tight text-foreground">
+              Object-Oriented Programming Practice
+            </h1>
+            <p className="mt-1 max-w-2xl text-sm text-muted">
+              Master Encapsulation, Inheritance, Polymorphism, SOLID principles,
+              Design Patterns, and LLD classes in Java, C++, Python, and TypeScript.
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-border bg-surface-muted px-4 py-3 text-right">
+            <p className="text-[11px] font-medium uppercase tracking-wider text-muted">
+              Completed
+            </p>
+            <p className="text-xl font-bold text-accent">
+              {completedIds.length} / {OOP_CHALLENGES.length}
+            </p>
+          </div>
+        </div>
+
+        {/* Pillar Filters */}
+        <div className="mt-5 flex flex-wrap gap-2">
+          {PILLARS.map((pillar) => {
+            const active = selectedPillar === pillar;
+            return (
+              <button
+                key={pillar}
+                type="button"
+                onClick={() => setSelectedPillar(pillar)}
+                className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
+                  active
+                    ? "bg-accent text-white shadow-xs"
+                    : "border border-border bg-surface-muted text-foreground hover:border-accent/40"
+                }`}
+              >
+                {pillar}
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Main Split Workspace */}
+      <div className="grid gap-5 lg:grid-cols-[320px_1fr]">
+        {/* Challenge Sidebar */}
+        <aside className="space-y-2.5">
+          {filteredChallenges.map((item) => {
+            const active = item.id === activeChallenge.id;
+            const done = completedIds.includes(item.id);
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => handleSelectChallenge(item)}
+                className={`w-full rounded-xl border p-3.5 text-left transition ${
+                  active
+                    ? "border-accent bg-accent-soft/50 shadow-xs"
+                    : "border-border bg-surface hover:border-accent/40"
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-[11px] font-semibold text-accent">
+                    {item.code}
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    {done && (
+                      <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
+                        Done
+                      </span>
+                    )}
+                    <span className="rounded-full border border-border bg-surface-muted px-2 py-0.5 text-[10px] font-medium text-muted">
+                      {item.difficulty}
+                    </span>
+                  </div>
+                </div>
+                <p className="mt-1.5 text-sm font-semibold text-foreground">
+                  {item.title}
+                </p>
+                <p className="mt-0.5 text-[11px] text-muted">{item.pillar}</p>
+              </button>
+            );
+          })}
+        </aside>
+
+        {/* Active Challenge + Code Editor */}
+        <section className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-5">
+          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-4">
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="rounded-md bg-accent-soft px-2 py-0.5 font-mono text-xs font-semibold text-accent">
+                  {activeChallenge.code}
+                </span>
+                <span className="text-xs font-medium text-muted">
+                  {activeChallenge.pillar} · {activeChallenge.difficulty}
+                </span>
+              </div>
+              <h2 className="mt-2 text-lg font-bold text-foreground">
+                {activeChallenge.title}
+              </h2>
+              <p className="mt-1 text-sm text-muted">
+                {activeChallenge.summary}
+              </p>
+            </div>
+
+            <div className="flex flex-wrap gap-1.5">
+              {LANGUAGES.map((lang) => (
+                <button
+                  key={lang}
+                  type="button"
+                  onClick={() => handleSelectLang(lang)}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                    selectedLang === lang
+                      ? "bg-accent text-white"
+                      : "border border-border bg-surface-muted text-foreground hover:border-accent/40"
+                  }`}
+                >
+                  {lang}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Design Requirements */}
+          <div className="rounded-xl border border-border bg-surface-muted/60 p-4">
+            <p className="text-xs font-semibold uppercase tracking-wider text-muted">
+              Class &amp; Design Requirements
+            </p>
+            <ul className="mt-2 space-y-1.5 text-xs text-foreground">
+              {activeChallenge.requirements.map((req) => (
+                <li key={req} className="flex items-start gap-2">
+                  <Icon
+                    name="check"
+                    size={14}
+                    className="mt-0.5 shrink-0 text-accent"
+                  />
+                  <span>{req}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Code Editor */}
+          <div>
+            <div className="mb-2 flex items-center justify-between">
+              <span className="text-xs font-semibold text-foreground">
+                {selectedLang} Implementation
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const nextShow = !showSolution;
+                    setShowSolution(nextShow);
+                    setCode(
+                      nextShow
+                        ? activeChallenge.solutionCode[selectedLang]
+                        : activeChallenge.starterCode[selectedLang],
+                    );
+                    setCheckResult(null);
+                  }}
+                  className="rounded-lg border border-border bg-surface-muted px-3 py-1.5 text-xs font-medium text-foreground hover:border-accent/40"
+                >
+                  {showSolution ? "Reset to Starter" : "View Reference Solution"}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleRunCheck}
+                  className="rounded-lg bg-accent px-4 py-1.5 text-xs font-semibold text-white transition hover:brightness-110"
+                >
+                  Check OOP Design
+                </button>
+              </div>
+            </div>
+
+            <textarea
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+              spellCheck={false}
+              rows={15}
+              aria-label="OOP code editor"
+              className="w-full rounded-xl border border-border bg-background p-4 font-mono text-xs leading-6 text-foreground outline-none focus:border-accent"
+            />
+          </div>
+
+          {checkResult && (
+            <div
+              role="status"
+              className={`rounded-xl border px-4 py-3 text-xs ${
+                checkResult.passed
+                  ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-800"
+                  : "border-amber-500/30 bg-amber-500/10 text-amber-800"
+              }`}
+            >
+              <p className="font-semibold">{checkResult.message}</p>
+              {checkResult.missing.length > 0 && (
+                <p className="mt-1">
+                  Expected keywords/methods:{" "}
+                  <span className="font-mono font-semibold">
+                    {checkResult.missing.join(", ")}
+                  </span>
+                </p>
+              )}
+            </div>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}

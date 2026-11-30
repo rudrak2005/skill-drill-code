@@ -485,6 +485,7 @@ export function AppShell({
               items={[
                 { label: "SQL Workspace", onSelect: () => router.push("/sql-workspace") },
                 { label: "DBMS Lab", onSelect: () => router.push("/dbms") },
+                { label: "OOP Practice", onSelect: () => router.push("/oop") },
                 { label: "System Design", onSelect: () => router.push("/system-design") },
                 { label: "DSA Projects", onSelect: () => router.push("/projects") },
                 { label: "Visualizer", onSelect: () => router.push("/visualization") },

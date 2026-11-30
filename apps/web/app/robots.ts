@@ -20,6 +20,7 @@ export default function robots(): MetadataRoute.Robots {
           "/roadmap",
           "/sql-workspace",
           "/dbms",
+          "/oop",
           "/system-design",
           "/interview",
           "/projects",
