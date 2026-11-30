@@ -346,16 +346,18 @@ async function main() {
   });
   if (!author) throw new Error("No user found in database.");
 
-  const topic = await prisma.topic.upsert({
-    where: { slug: "arrays-hashing" },
-    update: {},
-    create: {
-      id: randomUUID(),
-      slug: "arrays-hashing",
-      name: "Arrays & Hashing",
-      description: "Arrays & Hashing problems and algorithmic patterns",
-    },
-  });
+  const topic =
+    (await prisma.topic.findFirst({ where: { name: "Hashing" } })) ??
+    (await prisma.topic.upsert({
+      where: { slug: "hashing" },
+      update: {},
+      create: {
+        id: randomUUID(),
+        slug: "hashing",
+        name: "Hashing",
+        description: "Hashing problems and algorithmic patterns",
+      },
+    }));
 
   const now = new Date();
   let created = 0;
@@ -376,6 +378,15 @@ async function main() {
           statement: item.statement,
           inputFormat: item.inputFormat,
           outputFormat: item.outputFormat,
+        },
+      });
+      await prisma.problemVersionTopic.deleteMany({
+        where: { problemVersionId: existing.publishedVersionId },
+      });
+      await prisma.problemVersionTopic.create({
+        data: {
+          problemVersionId: existing.publishedVersionId,
+          topicId: topic.id,
         },
       });
       updated++;
