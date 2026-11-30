@@ -20,11 +20,11 @@ function ContentSection({
   children: ReactNode;
 }) {
   return (
-    <section className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
+    <section className="min-w-0 overflow-hidden rounded-2xl border border-border bg-surface p-5 sm:p-6">
       <h2 className="text-lg font-semibold text-foreground">
         {title}
       </h2>
-      <div className="mt-4">{children}</div>
+      <div className="mt-4 min-w-0">{children}</div>
     </section>
   );
 }
@@ -170,7 +170,11 @@ export default function ProblemDetailPage() {
       </header>
 
       <ContentSection title="Problem Statement">
-        <ProblemStatementRenderer content={problem.statement} />
+        <ProblemStatementRenderer
+          content={problem.statement}
+          topics={problem.topics}
+          title={problem.title}
+        />
       </ContentSection>
 
       {problem.constraints.length > 0 && (
@@ -222,16 +226,16 @@ export default function ProblemDetailPage() {
                 </h3>
 
                 <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                  <div>
+                  <div className="min-w-0">
                     <p className="mb-2 text-xs font-semibold text-muted">
                       Input
                     </p>
-                    <pre className="overflow-x-auto whitespace-pre-wrap break-words rounded-lg bg-surface-muted p-3 text-sm">
+                    <pre className="max-w-full overflow-x-auto whitespace-pre-wrap break-words rounded-lg bg-surface-muted p-3 text-sm">
                       {example.input}
                     </pre>
                   </div>
 
-                  <div>
+                  <div className="min-w-0">
                     <p className="mb-2 text-xs font-semibold text-muted">
                       Output
                     </p>

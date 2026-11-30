@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { MermaidDiagram } from "./mermaid-diagram";
+import { LeetCodeDiagram } from "./leetcode-diagram";
 
 function renderInline(text: string): ReactNode[] {
   const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
@@ -17,7 +17,7 @@ function renderInline(text: string): ReactNode[] {
       return (
         <code
           key={idx}
-          className="rounded bg-surface-muted px-1.5 py-0.5 font-mono text-[0.85em] text-foreground"
+          className="break-words rounded bg-surface-muted px-1.5 py-0.5 font-mono text-[0.85em] text-foreground"
         >
           {part.slice(1, -1)}
         </code>
@@ -117,17 +117,26 @@ function parseBlocks(markdown: string): Block[] {
   return blocks;
 }
 
-export function ProblemStatementRenderer({ content }: { content: string }) {
+export function ProblemStatementRenderer({
+  content,
+  topics = [],
+  title = "",
+}: {
+  content: string;
+  topics?: Array<{ name: string }>;
+  title?: string;
+}) {
   const blocks = parseBlocks(content);
+  const topicNames = topics.map((t) => t.name);
 
   return (
-    <div className="space-y-4 text-sm leading-7 text-foreground">
+    <div className="min-w-0 space-y-4 break-words text-sm leading-7 text-foreground">
       {blocks.map((block, index) => {
         if (block.type === "heading") {
           return (
             <h3
               key={index}
-              className="pt-2 text-base font-semibold tracking-tight text-foreground"
+              className="break-words pt-2 text-base font-semibold tracking-tight text-foreground"
             >
               {renderInline(block.text)}
             </h3>
@@ -135,21 +144,28 @@ export function ProblemStatementRenderer({ content }: { content: string }) {
         }
 
         if (block.type === "mermaid") {
-          return <MermaidDiagram key={index} chart={block.content} />;
+          return (
+            <LeetCodeDiagram
+              key={index}
+              chart={block.content}
+              topicNames={topicNames}
+              title={title}
+            />
+          );
         }
 
         if (block.type === "diagram") {
           return (
             <div
               key={index}
-              className="overflow-hidden rounded-xl border border-accent/25 bg-surface-muted/70"
+              className="min-w-0 overflow-hidden rounded-xl border border-accent/25 bg-surface-muted/70"
             >
               <div className="flex items-center justify-between border-b border-border/70 bg-surface-muted px-3.5 py-2">
                 <span className="text-[11px] font-semibold uppercase tracking-wider text-accent">
                   Visual Diagram
                 </span>
               </div>
-              <pre className="overflow-x-auto p-4 font-mono text-xs leading-6 text-foreground sm:text-[13px]">
+              <pre className="max-w-full overflow-x-auto p-4 font-mono text-xs leading-6 text-foreground sm:text-[13px]">
                 {block.content}
               </pre>
             </div>
@@ -160,7 +176,7 @@ export function ProblemStatementRenderer({ content }: { content: string }) {
           return (
             <pre
               key={index}
-              className="overflow-x-auto rounded-xl border border-border bg-surface-muted p-4 font-mono text-xs leading-6 text-foreground"
+              className="max-w-full overflow-x-auto rounded-xl border border-border bg-surface-muted p-4 font-mono text-xs leading-6 text-foreground"
             >
               {block.content}
             </pre>
@@ -174,12 +190,12 @@ export function ProblemStatementRenderer({ content }: { content: string }) {
               key={index}
               className={
                 block.ordered
-                  ? "list-decimal space-y-1.5 pl-5 text-foreground"
-                  : "list-disc space-y-1.5 pl-5 text-foreground"
+                  ? "min-w-0 list-decimal space-y-1.5 break-words pl-5 text-foreground"
+                  : "min-w-0 list-disc space-y-1.5 break-words pl-5 text-foreground"
               }
             >
               {block.items.map((item, itemIdx) => (
-                <li key={itemIdx} className="leading-7">
+                <li key={itemIdx} className="break-words leading-7">
                   {renderInline(item)}
                 </li>
               ))}
@@ -188,7 +204,7 @@ export function ProblemStatementRenderer({ content }: { content: string }) {
         }
 
         return (
-          <p key={index} className="leading-7 text-foreground">
+          <p key={index} className="min-w-0 break-words leading-7 text-foreground">
             {renderInline(block.text)}
           </p>
         );
