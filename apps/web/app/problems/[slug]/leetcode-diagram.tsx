@@ -1,477 +1,508 @@
 "use client";
 
+interface ExampleItem {
+  input: string;
+  output: string;
+  explanation?: string | null;
+}
+
 interface LeetCodeDiagramProps {
   chart: string;
   topicNames?: string[];
   title?: string;
+  slug?: string;
+  examples?: ExampleItem[];
 }
 
 type VisualKind =
+  | "matrix_rotate"
   | "matrix"
-  | "two_pointers"
-  | "binary_search"
+  | "linked_list_reverse"
   | "linked_list"
   | "tree"
   | "graph"
+  | "binary_search"
+  | "two_pointers"
   | "stack"
   | "queue"
-  | "heap"
   | "intervals"
   | "dp1d"
   | "bits"
-  | "hashing"
+  | "hashing_group"
+  | "hashing_pair"
+  | "hashing_freq"
   | "array";
+
+function hashSeed(str: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return Math.abs(h);
+}
+
+function seededNums(seedStr: string, count: number, min = 1, max = 19): number[] {
+  let s = hashSeed(seedStr || "algoarena");
+  const out: number[] = [];
+  for (let i = 0; i < count; i++) {
+    s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+    out.push(min + (s % (max - min + 1)));
+  }
+  return out;
+}
+
+function parse2DMatrix(text: string): string[][] | null {
+  const match = text.match(/\[\s*\[[^\]]+\](?:\s*,\s*\[[^\]]+\])+\s*\]/);
+  if (!match) return null;
+  try {
+    const parsed = JSON.parse(match[0]);
+    if (
+      Array.isArray(parsed) &&
+      parsed.length >= 2 &&
+      parsed.length <= 5 &&
+      parsed.every((r) => Array.isArray(r) && r.length >= 2 && r.length <= 5)
+    ) {
+      return parsed.map((r) => r.map((v: unknown) => String(v)));
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+function parse1DArray(text: string): string[] | null {
+  const match = text.match(/\[[^\[\]]+\]/);
+  if (!match) return null;
+  try {
+    const parsed = JSON.parse(match[0]);
+    if (Array.isArray(parsed) && parsed.length >= 1 && parsed.length <= 8) {
+      return parsed.map((v: unknown) => String(v));
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+function shortText(text: string, maxLen = 42): string {
+  const clean = text.replace(/\s+/g, " ").trim();
+  if (clean.length <= maxLen) return clean;
+  return `${clean.slice(0, maxLen - 3)}...`;
+}
 
 function detectVisualKind(
   topicNames: string[] = [],
   chart: string,
   title = "",
+  slug = "",
 ): VisualKind {
-  const haystack = `${topicNames.join(" ")} ${title} ${chart}`.toLowerCase();
+  const text = `${topicNames.join(" ")} ${title} ${slug} ${chart}`.toLowerCase();
 
-  if (
-    haystack.includes("matrix") ||
-    haystack.includes("grid") ||
-    haystack.includes("2-d dp") ||
-    haystack.includes("2d dp") ||
-    haystack.includes("subgrid") ||
-    haystack.includes("island")
-  ) {
+  if (text.includes("matrix") || text.includes("grid") || text.includes("2-d dp") || text.includes("2d dp") || text.includes("island") || text.includes("subgrid")) {
+    if (text.includes("rotate") || text.includes("transpose") || text.includes("shift") || text.includes("flip")) {
+      return "matrix_rotate";
+    }
     return "matrix";
   }
-  if (haystack.includes("linked list") || haystack.includes("coach")) {
+  if (text.includes("linked list") || text.includes("coach") || text.includes("train car")) {
+    if (text.includes("revers") || text.includes("swap")) return "linked_list_reverse";
     return "linked_list";
   }
-  if (
-    haystack.includes("tree") ||
-    haystack.includes("bst") ||
-    haystack.includes("trie") ||
-    haystack.includes("subtree")
-  ) {
+  if (text.includes("tree") || text.includes("bst") || text.includes("trie") || text.includes("subtree")) {
     return "tree";
   }
-  if (
-    haystack.includes("graph") ||
-    haystack.includes("bfs") ||
-    haystack.includes("dfs") ||
-    haystack.includes("topological") ||
-    haystack.includes("shortest path")
-  ) {
+  if (text.includes("graph") || text.includes("bfs") || text.includes("dfs") || text.includes("topological") || text.includes("shortest") || text.includes("circuit")) {
     return "graph";
   }
-  if (haystack.includes("binary search") || haystack.includes("search space")) {
+  if (text.includes("binary search") || text.includes("search space") || text.includes("median")) {
     return "binary_search";
   }
-  if (haystack.includes("sliding window") || haystack.includes("two pointer")) {
+  if (text.includes("sliding window") || text.includes("two pointer") || text.includes("triplet") || text.includes("reservoir")) {
     return "two_pointers";
   }
-  if (haystack.includes("stack")) {
+  if (text.includes("stack") || text.includes("bracket") || text.includes("postfix")) {
     return "stack";
   }
-  if (haystack.includes("queue") || haystack.includes("deque")) {
+  if (text.includes("queue") || text.includes("deque") || text.includes("circle")) {
     return "queue";
   }
-  if (haystack.includes("heap") || haystack.includes("priority")) {
-    return "heap";
-  }
-  if (haystack.includes("interval") || haystack.includes("sweep") || haystack.includes("geometry")) {
+  if (text.includes("interval") || text.includes("meeting") || text.includes("skyline") || text.includes("sweep") || text.includes("geometry")) {
     return "intervals";
   }
-  if (haystack.includes("1-d dp") || haystack.includes("dynamic programming")) {
+  if (text.includes("1-d dp") || text.includes("dynamic programming") || text.includes("dice") || text.includes("climb")) {
     return "dp1d";
   }
-  if (haystack.includes("bit")) {
+  if (text.includes("bit")) {
     return "bits";
   }
-  if (haystack.includes("hash")) {
-    return "hashing";
+  if (text.includes("anagram") || text.includes("group") || text.includes("bucket")) {
+    return "hashing_group";
+  }
+  if (text.includes("pair") || text.includes("two sum") || text.includes("day pass") || text.includes("complement") || text.includes("zero") || text.includes("divisible")) {
+    return "hashing_pair";
+  }
+  if (text.includes("hash") || text.includes("unique") || text.includes("repeat") || text.includes("frequency") || text.includes("consecutive") || text.includes("dedupe")) {
+    return "hashing_freq";
   }
   return "array";
 }
 
-function MatrixSvg() {
-  const rows = [
-    ["1", "3", "1", "2"],
-    ["1", "5", "1", "4"],
-    ["4", "2", "1", "1"],
-    ["2", "3", "6", "1"],
-  ];
-  const pathCells = new Set(["0,0", "0,1", "0,2", "1,2", "2,2", "2,3", "3,3"]);
+function MatrixBeforeAfterSvg({
+  title,
+  inGrid,
+  outGrid,
+  caption,
+}: {
+  title: string;
+  inGrid: string[][];
+  outGrid: string[][];
+  caption: string;
+}) {
+  const rows = inGrid.length;
+  const cols = inGrid[0]?.length ?? 3;
+  const cell = cols >= 4 ? 38 : 46;
+  const gridW = cols * cell;
+  const gridH = rows * cell;
+  const leftX = 36;
+  const rightX = Math.max(leftX + gridW + 96, 350);
+  const topY = 56;
+  const totalW = Math.max(640, rightX + gridW + 36);
+  const totalH = Math.max(210, topY + gridH + 54);
 
   return (
-    <svg viewBox="0 0 640 230" className="h-auto w-full max-w-[640px]" role="img" aria-label="2D Matrix Grid Diagram">
-      <defs>
-        <marker id="arr-blue" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
-          <path d="M0,1 L7,4 L0,7 Z" fill="#3b82f6" />
-        </marker>
-      </defs>
-
-      <text x="36" y="24" fontSize="12" fontWeight="600" fill="currentColor" opacity="0.7">
-        2D Grid / Matrix (r, c)
+    <svg viewBox={`0 0 ${totalW} ${totalH}`} className="h-auto w-full max-w-[660px]" role="img" aria-label={`${title} 2D Matrix Diagram`}>
+      <text x={leftX} y="26" fontSize="12" fontWeight="700" fill="currentColor" opacity="0.85">
+        {shortText(title, 48)} — Input
+      </text>
+      <text x={rightX} y="26" fontSize="12" fontWeight="700" fill="#2563eb">
+        Output / Transformed
       </text>
 
-      {[0, 1, 2, 3].map((c) => (
-        <text key={`col-${c}`} x={106 + c * 52} y="44" textAnchor="middle" fontSize="11" fill="currentColor" opacity="0.55" fontFamily="monospace">
-          c={c}
-        </text>
-      ))}
+      {inGrid.map((row, r) =>
+        row.map((val, c) => (
+          <g key={`in-${r}-${c}`}>
+            <rect
+              x={leftX + c * cell}
+              y={topY + r * cell}
+              width={cell - 2}
+              height={cell - 2}
+              rx="4"
+              fill="rgba(148,163,184,0.10)"
+              stroke="rgba(148,163,184,0.65)"
+              strokeWidth="1.4"
+            />
+            <text
+              x={leftX + c * cell + (cell - 2) / 2}
+              y={topY + r * cell + (cell - 2) / 2 + 5}
+              textAnchor="middle"
+              fontSize="14"
+              fontWeight="700"
+              fill="currentColor"
+              fontFamily="monospace"
+            >
+              {shortText(val, 4)}
+            </text>
+          </g>
+        )),
+      )}
 
-      {rows.map((row, r) => (
-        <g key={`row-${r}`}>
-          <text x="58" y={76 + r * 40} textAnchor="end" fontSize="11" fill="currentColor" opacity="0.55" fontFamily="monospace">
-            r={r}
-          </text>
-          {row.map((val, c) => {
-            const onPath = pathCells.has(`${r},${c}`);
-            const x = 80 + c * 52;
-            const y = 52 + r * 40;
-            return (
-              <g key={`cell-${r}-${c}`}>
-                <rect
-                  x={x}
-                  y={y}
-                  width="48"
-                  height="36"
-                  rx="6"
-                  fill={onPath ? "rgba(59,130,246,0.18)" : "rgba(148,163,184,0.10)"}
-                  stroke={onPath ? "#3b82f6" : "rgba(148,163,184,0.45)"}
-                  strokeWidth={onPath ? "2" : "1.2"}
-                />
-                <text
-                  x={x + 24}
-                  y={y + 22}
-                  textAnchor="middle"
-                  fontSize="13"
-                  fontWeight={onPath ? "700" : "500"}
-                  fill={onPath ? "#2563eb" : "currentColor"}
-                  fontFamily="monospace"
-                >
-                  {val}
-                </text>
-              </g>
-            );
-          })}
-        </g>
-      ))}
+      {/* LeetCode-style wide arrow */}
+      <g transform={`translate(${leftX + gridW + 24}, ${topY + gridH / 2 - 12})`}>
+        <path
+          d="M0,7 L34,7 L34,0 L50,12 L34,24 L34,17 L0,17 Z"
+          fill="rgba(59,130,246,0.18)"
+          stroke="#3b82f6"
+          strokeWidth="1.6"
+        />
+      </g>
 
-      <rect x="330" y="56" width="275" height="148" rx="12" fill="rgba(148,163,184,0.08)" stroke="rgba(148,163,184,0.35)" />
-      <text x="350" y="84" fontSize="12" fontWeight="700" fill="currentColor">
-        Cell Transition Model
-      </text>
-      <text x="350" y="108" fontSize="11.5" fill="currentColor" opacity="0.8" fontFamily="monospace">
-        state[r][c] = combine(
-      </text>
-      <text x="366" y="128" fontSize="11.5" fill="#3b82f6" fontFamily="monospace">
-        state[r-1][c],  // from top
-      </text>
-      <text x="366" y="148" fontSize="11.5" fill="#10b981" fontFamily="monospace">
-        state[r][c-1]   // from left
-      </text>
-      <text x="350" y="168" fontSize="11.5" fill="currentColor" opacity="0.8" fontFamily="monospace">
-        )
-      </text>
-      <text x="350" y="190" fontSize="11" fill="currentColor" opacity="0.6">
-        Highlighted cells show active traversal path
+      {outGrid.map((row, r) =>
+        row.map((val, c) => {
+          const highlight = val !== inGrid[r]?.[c];
+          return (
+            <g key={`out-${r}-${c}`}>
+              <rect
+                x={rightX + c * cell}
+                y={topY + r * cell}
+                width={cell - 2}
+                height={cell - 2}
+                rx="4"
+                fill={highlight ? "rgba(59,130,246,0.16)" : "rgba(16,185,129,0.14)"}
+                stroke={highlight ? "#3b82f6" : "#10b981"}
+                strokeWidth="1.5"
+              />
+              <text
+                x={rightX + c * cell + (cell - 2) / 2}
+                y={topY + r * cell + (cell - 2) / 2 + 5}
+                textAnchor="middle"
+                fontSize="14"
+                fontWeight="700"
+                fill="currentColor"
+                fontFamily="monospace"
+              >
+                {shortText(val, 4)}
+              </text>
+            </g>
+          );
+        }),
+      )}
+
+      <text x={leftX} y={topY + gridH + 30} fontSize="11.5" fill="currentColor" opacity="0.72">
+        {shortText(caption, 78)}
       </text>
     </svg>
   );
 }
 
-function HashingSvg() {
-  const arr = ["4", "9", "4", "7", "9", "2"];
-  const buckets = [
-    { k: "4", v: "count: 2", hit: false },
-    { k: "9", v: "count: 2", hit: false },
-    { k: "7", v: "count: 1 (unique)", hit: true },
-    { k: "2", v: "count: 1", hit: false },
-  ];
+function ArrayBeforeAfterSvg({
+  title,
+  items,
+  outputLabel,
+  highlightIndices,
+  sublabel,
+}: {
+  title: string;
+  items: string[];
+  outputLabel: string;
+  highlightIndices: number[];
+  sublabel: string;
+}) {
+  const shown = items.slice(0, 7);
+  const boxW = shown.length > 5 ? 68 : 78;
+  const gap = 8;
+  const startX = 32;
 
   return (
-    <svg viewBox="0 0 640 220" className="h-auto w-full max-w-[640px]" role="img" aria-label="Array and Hash Map Diagram">
-      <text x="32" y="24" fontSize="12" fontWeight="600" fill="currentColor" opacity="0.7">
-        Input Array
+    <svg viewBox="0 0 640 190" className="h-auto w-full max-w-[660px]" role="img" aria-label={`${title} Array Diagram`}>
+      <text x={startX} y="24" fontSize="12" fontWeight="700" fill="currentColor" opacity="0.85">
+        {shortText(title, 54)}
       </text>
-      {arr.map((val, idx) => {
-        const x = 32 + idx * 62;
-        const isHit = idx === 3;
+
+      {shown.map((val, idx) => {
+        const x = startX + idx * (boxW + gap);
+        const hi = highlightIndices.includes(idx);
         return (
-          <g key={`a-${idx}`}>
-            <text x={x + 28} y="42" textAnchor="middle" fontSize="10" fill="currentColor" opacity="0.55" fontFamily="monospace">
+          <g key={`arr-${idx}`}>
+            <text x={x + boxW / 2} y="48" textAnchor="middle" fontSize="10" fill="currentColor" opacity="0.55" fontFamily="monospace">
               [{idx}]
             </text>
             <rect
               x={x}
-              y="48"
-              width="56"
-              height="38"
+              y="55"
+              width={boxW}
+              height="42"
               rx="6"
-              fill={isHit ? "rgba(16,185,129,0.18)" : "rgba(148,163,184,0.10)"}
-              stroke={isHit ? "#10b981" : "rgba(148,163,184,0.45)"}
-              strokeWidth={isHit ? "2" : "1.2"}
+              fill={hi ? "rgba(16,185,129,0.18)" : "rgba(148,163,184,0.10)"}
+              stroke={hi ? "#10b981" : "rgba(148,163,184,0.55)"}
+              strokeWidth={hi ? "2" : "1.3"}
             />
-            <text x={x + 28} y="72" textAnchor="middle" fontSize="14" fontWeight="700" fill={isHit ? "#059669" : "currentColor"} fontFamily="monospace">
-              {val}
+            <text
+              x={x + boxW / 2}
+              y="81"
+              textAnchor="middle"
+              fontSize="13"
+              fontWeight="700"
+              fill={hi ? "#059669" : "currentColor"}
+              fontFamily="monospace"
+            >
+              {shortText(val, 7)}
             </text>
           </g>
         );
       })}
 
-      <text x="32" y="114" fontSize="12" fontWeight="600" fill="currentColor" opacity="0.7">
-        Hash Map (O(1) Lookup)
+      <rect x={startX} y="116" width="576" height="44" rx="8" fill="rgba(59,130,246,0.10)" stroke="rgba(59,130,246,0.4)" />
+      <text x={startX + 14} y="135" fontSize="11.5" fontWeight="700" fill="#2563eb" fontFamily="monospace">
+        Result: {shortText(outputLabel, 58)}
       </text>
-      {buckets.map((b, idx) => {
-        const y = 124 + idx * 22;
+      <text x={startX + 14} y="151" fontSize="11" fill="currentColor" opacity="0.75">
+        {shortText(sublabel, 76)}
+      </text>
+    </svg>
+  );
+}
+
+function HashingFreqSvg({
+  title,
+  items,
+  outputLabel,
+}: {
+  title: string;
+  items: string[];
+  outputLabel: string;
+}) {
+  const shown = items.slice(0, 6);
+  const counts = new Map<string, number>();
+  for (const v of shown) counts.set(v, (counts.get(v) ?? 0) + 1);
+  const entries = Array.from(counts.entries()).slice(0, 4);
+  const targetKey = entries.find(([, c]) => c === 1)?.[0] ?? entries[0]?.[0] ?? "";
+
+  return (
+    <svg viewBox="0 0 640 220" className="h-auto w-full max-w-[660px]" role="img" aria-label={`${title} Hashing Diagram`}>
+      <text x="32" y="24" fontSize="12" fontWeight="700" fill="currentColor" opacity="0.85">
+        {shortText(title, 52)} — Input
+      </text>
+      {shown.map((val, idx) => {
+        const x = 32 + idx * 66;
+        const hi = val === targetKey;
         return (
-          <g key={`b-${idx}`}>
+          <g key={`hf-${idx}`}>
+            <text x={x + 28} y="44" textAnchor="middle" fontSize="10" fill="currentColor" opacity="0.55" fontFamily="monospace">
+              [{idx}]
+            </text>
+            <rect
+              x={x}
+              y="50"
+              width="58"
+              height="36"
+              rx="6"
+              fill={hi ? "rgba(16,185,129,0.18)" : "rgba(148,163,184,0.10)"}
+              stroke={hi ? "#10b981" : "rgba(148,163,184,0.5)"}
+              strokeWidth={hi ? "2" : "1.2"}
+            />
+            <text x={x + 29} y="73" textAnchor="middle" fontSize="13" fontWeight="700" fill={hi ? "#059669" : "currentColor"} fontFamily="monospace">
+              {shortText(val, 6)}
+            </text>
+          </g>
+        );
+      })}
+
+      <text x="32" y="114" fontSize="12" fontWeight="600" fill="currentColor" opacity="0.75">
+        Hash Map State
+      </text>
+      {entries.map(([k, cnt], idx) => {
+        const y = 124 + idx * 22;
+        const hi = k === targetKey;
+        return (
+          <g key={`hb-${idx}`}>
             <rect
               x="32"
               y={y}
-              width="72"
+              width="82"
               height="19"
               rx="4"
-              fill={b.hit ? "rgba(16,185,129,0.18)" : "rgba(59,130,246,0.12)"}
-              stroke={b.hit ? "#10b981" : "rgba(59,130,246,0.45)"}
+              fill={hi ? "rgba(16,185,129,0.18)" : "rgba(59,130,246,0.12)"}
+              stroke={hi ? "#10b981" : "rgba(59,130,246,0.45)"}
             />
-            <text x="68" y={y + 13} textAnchor="middle" fontSize="11" fontWeight="600" fill="currentColor" fontFamily="monospace">
-              key: {b.k}
+            <text x="73" y={y + 13} textAnchor="middle" fontSize="11" fontWeight="600" fill="currentColor" fontFamily="monospace">
+              {shortText(k, 8)}
             </text>
-            <line x1="104" y1={y + 9.5} x2="132" y2={y + 9.5} stroke="#3b82f6" strokeWidth="1.5" />
+            <line x1="114" y1={y + 9.5} x2="138" y2={y + 9.5} stroke="#3b82f6" strokeWidth="1.5" />
             <rect
-              x="134"
+              x="140"
               y={y}
-              width="170"
+              width="148"
               height="19"
               rx="4"
-              fill={b.hit ? "rgba(16,185,129,0.14)" : "rgba(148,163,184,0.08)"}
-              stroke={b.hit ? "#10b981" : "rgba(148,163,184,0.35)"}
+              fill={hi ? "rgba(16,185,129,0.14)" : "rgba(148,163,184,0.08)"}
+              stroke={hi ? "#10b981" : "rgba(148,163,184,0.35)"}
             />
-            <text x="219" y={y + 13} textAnchor="middle" fontSize="11" fill={b.hit ? "#059669" : "currentColor"} fontFamily="monospace">
-              {b.v}
+            <text x="214" y={y + 13} textAnchor="middle" fontSize="11" fill={hi ? "#059669" : "currentColor"} fontFamily="monospace">
+              count = {cnt}
             </text>
           </g>
         );
       })}
 
-      <rect x="336" y="124" width="272" height="84" rx="10" fill="rgba(16,185,129,0.08)" stroke="rgba(16,185,129,0.35)" />
-      <text x="352" y="148" fontSize="12" fontWeight="700" fill="#059669">
-        O(1) Average Hash Access
+      <rect x="320" y="124" width="288" height="84" rx="10" fill="rgba(59,130,246,0.09)" stroke="rgba(59,130,246,0.38)" />
+      <text x="336" y="150" fontSize="12" fontWeight="700" fill="#2563eb">
+        Output: {shortText(outputLabel, 28)}
       </text>
-      <text x="352" y="170" fontSize="11" fill="currentColor" opacity="0.8">
-        Store seen keys / frequencies / prefix sums
-      </text>
-      <text x="352" y="188" fontSize="11" fill="currentColor" opacity="0.8">
-        to avoid O(N^2) nested pair scans.
+      <text x="336" y="172" fontSize="11" fill="currentColor" opacity="0.8">
+        O(1) average lookup avoids nested scans.
       </text>
     </svg>
   );
 }
 
-function ArraySvg() {
-  const arr = ["2", "7", "11", "15", "3", "9"];
+function LinkedListSvg({
+  title,
+  nodes,
+  reversed,
+}: {
+  title: string;
+  nodes: string[];
+  reversed: boolean;
+}) {
+  const out = reversed ? [...nodes].reverse() : nodes;
   return (
-    <svg viewBox="0 0 640 165" className="h-auto w-full max-w-[640px]" role="img" aria-label="Array Diagram">
-      <text x="32" y="26" fontSize="12" fontWeight="600" fill="currentColor" opacity="0.7">
-        Indexed Array Sequence
+    <svg viewBox="0 0 640 205" className="h-auto w-full max-w-[660px]" role="img" aria-label={`${title} Linked List Diagram`}>
+      <text x="28" y="24" fontSize="12" fontWeight="700" fill="currentColor" opacity="0.85">
+        {shortText(title, 54)} — Before &amp; After
       </text>
-      {arr.map((val, idx) => {
-        const x = 32 + idx * 82;
-        const active = idx === 0 || idx === 1;
+
+      {[nodes, out].map((list, rowIdx) => {
+        const y = rowIdx === 0 ? 52 : 128;
+        const label = rowIdx === 0 ? "Input:" : "Output:";
         return (
-          <g key={`arr-${idx}`}>
-            <text x={x + 36} y="52" textAnchor="middle" fontSize="11" fill="currentColor" opacity="0.55" fontFamily="monospace">
-              i={idx}
+          <g key={`row-${rowIdx}`}>
+            <text x="28" y={y + 22} fontSize="11.5" fontWeight="700" fill={rowIdx === 0 ? "currentColor" : "#2563eb"} fontFamily="monospace">
+              {label}
             </text>
-            <rect
-              x={x}
-              y="60"
-              width="72"
-              height="46"
-              rx="8"
-              fill={active ? "rgba(59,130,246,0.18)" : "rgba(148,163,184,0.10)"}
-              stroke={active ? "#3b82f6" : "rgba(148,163,184,0.45)"}
-              strokeWidth={active ? "2" : "1.2"}
-            />
-            <text x={x + 36} y="88" textAnchor="middle" fontSize="15" fontWeight="700" fill={active ? "#2563eb" : "currentColor"} fontFamily="monospace">
-              {val}
+            {list.slice(0, 4).map((val, idx) => {
+              const x = 94 + idx * 122;
+              return (
+                <g key={`n-${rowIdx}-${idx}`}>
+                  <rect
+                    x={x}
+                    y={y}
+                    width="54"
+                    height="34"
+                    rx="5"
+                    fill={rowIdx === 1 ? "rgba(16,185,129,0.16)" : "rgba(59,130,246,0.12)"}
+                    stroke={rowIdx === 1 ? "#10b981" : "#3b82f6"}
+                  />
+                  <rect x={x + 54} y={y} width="22" height="34" rx="5" fill="rgba(148,163,184,0.12)" stroke={rowIdx === 1 ? "#10b981" : "#3b82f6"} />
+                  <text x={x + 27} y={y + 21} textAnchor="middle" fontSize="13" fontWeight="700" fill="currentColor" fontFamily="monospace">
+                    {val}
+                  </text>
+                  <line x1={x + 76} y1={y + 17} x2={x + 118} y2={y + 17} stroke={rowIdx === 1 ? "#10b981" : "#3b82f6"} strokeWidth="1.7" />
+                  <polygon points={`${x + 118},17 ${x + 110},12 ${x + 110},22`} transform={`translate(0, ${y})`} fill={rowIdx === 1 ? "#10b981" : "#3b82f6"} />
+                </g>
+              );
+            })}
+            <text x="584" y={y + 22} fontSize="12" fontWeight="700" fill="currentColor" opacity="0.65" fontFamily="monospace">
+              null
             </text>
           </g>
         );
       })}
-      <text x="32" y="138" fontSize="11.5" fill="currentColor" opacity="0.75">
-        Linear scan tracks running state across contiguous indices i = 0 .. N - 1.
-      </text>
     </svg>
   );
 }
 
-function TwoPointersSvg() {
-  const arr = ["3", "1", "4", "2", "5", "1", "6"];
-  return (
-    <svg viewBox="0 0 640 190" className="h-auto w-full max-w-[640px]" role="img" aria-label="Sliding Window and Two Pointers Diagram">
-      <text x="32" y="24" fontSize="12" fontWeight="600" fill="currentColor" opacity="0.7">
-        Active Window / Two Pointers [L .. R]
-      </text>
-      <rect x="190" y="46" width="234" height="58" rx="10" fill="rgba(59,130,246,0.10)" stroke="#3b82f6" strokeDasharray="5 4" />
-      {arr.map((val, idx) => {
-        const x = 36 + idx * 78;
-        const inWin = idx >= 2 && idx <= 4;
-        return (
-          <g key={`tp-${idx}`}>
-            <rect
-              x={x}
-              y="54"
-              width="68"
-              height="42"
-              rx="7"
-              fill={inWin ? "rgba(59,130,246,0.20)" : "rgba(148,163,184,0.10)"}
-              stroke={inWin ? "#3b82f6" : "rgba(148,163,184,0.45)"}
-              strokeWidth={inWin ? "2" : "1.2"}
-            />
-            <text x={x + 34} y="80" textAnchor="middle" fontSize="14" fontWeight="700" fill="currentColor" fontFamily="monospace">
-              {val}
-            </text>
-          </g>
-        );
-      })}
-      <text x="226" y="128" textAnchor="middle" fontSize="12" fontWeight="700" fill="#2563eb" fontFamily="monospace">
-        ↑ L (shrink)
-      </text>
-      <text x="382" y="128" textAnchor="middle" fontSize="12" fontWeight="700" fill="#059669" fontFamily="monospace">
-        ↑ R (expand)
-      </text>
-      <text x="32" y="164" fontSize="11.5" fill="currentColor" opacity="0.75">
-        Expand R to include elements; advance L whenever window invariant is violated.
-      </text>
-    </svg>
-  );
-}
-
-function BinarySearchSvg() {
-  const arr = ["2", "5", "8", "12", "16", "23", "38"];
-  return (
-    <svg viewBox="0 0 640 190" className="h-auto w-full max-w-[640px]" role="img" aria-label="Binary Search Diagram">
-      <text x="32" y="24" fontSize="12" fontWeight="600" fill="currentColor" opacity="0.7">
-        Monotonic Search Space (Sorted / Feasibility)
-      </text>
-      {arr.map((val, idx) => {
-        const x = 36 + idx * 78;
-        const isMid = idx === 3;
-        const active = idx >= 3;
-        return (
-          <g key={`bs-${idx}`}>
-            <rect
-              x={x}
-              y="48"
-              width="68"
-              height="42"
-              rx="7"
-              fill={isMid ? "rgba(245,158,11,0.22)" : active ? "rgba(59,130,246,0.14)" : "rgba(148,163,184,0.08)"}
-              stroke={isMid ? "#f59e0b" : active ? "#3b82f6" : "rgba(148,163,184,0.35)"}
-              strokeWidth={isMid ? "2" : "1.2"}
-            />
-            <text x={x + 34} y="74" textAnchor="middle" fontSize="14" fontWeight="700" fill="currentColor" fontFamily="monospace">
-              {val}
-            </text>
-          </g>
-        );
-      })}
-      <text x="70" y="116" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="currentColor" opacity="0.7" fontFamily="monospace">
-        low
-      </text>
-      <text x="304" y="116" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#d97706" fontFamily="monospace">
-        ↑ mid
-      </text>
-      <text x="538" y="116" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#2563eb" fontFamily="monospace">
-        high
-      </text>
-      <text x="32" y="156" fontSize="11.5" fill="currentColor" opacity="0.75">
-        Halve the candidate range each step in O(log N) comparisons.
-      </text>
-    </svg>
-  );
-}
-
-function LinkedListSvg() {
-  const nodes = ["10", "24", "37", "51"];
-  return (
-    <svg viewBox="0 0 640 165" className="h-auto w-full max-w-[640px]" role="img" aria-label="Linked List Diagram">
-      <text x="32" y="24" fontSize="12" fontWeight="600" fill="currentColor" opacity="0.7">
-        Singly / Doubly Linked Nodes
-      </text>
-      <text x="58" y="54" textAnchor="middle" fontSize="11" fontWeight="700" fill="#2563eb" fontFamily="monospace">
-        head
-      </text>
-      {nodes.map((val, idx) => {
-        const x = 32 + idx * 136;
-        return (
-          <g key={`ll-${idx}`}>
-            <rect x={x} y="64" width="64" height="40" rx="6" fill="rgba(59,130,246,0.14)" stroke="#3b82f6" strokeWidth="1.5" />
-            <rect x={x + 64} y="64" width="28" height="40" rx="6" fill="rgba(148,163,184,0.12)" stroke="#3b82f6" strokeWidth="1.5" />
-            <text x={x + 32} y="89" textAnchor="middle" fontSize="14" fontWeight="700" fill="currentColor" fontFamily="monospace">
-              {val}
-            </text>
-            <circle cx={x + 78} cy="84" r="3.5" fill="#3b82f6" />
-            <line x1={x + 92} y1="84" x2={x + 132} y2="84" stroke="#3b82f6" strokeWidth="1.8" />
-            <polygon points={`${x + 132},84 ${x + 124},79 ${x + 124},89`} fill="#3b82f6" />
-          </g>
-        );
-      })}
-      <text x="585" y="89" fontSize="13" fontWeight="700" fill="currentColor" opacity="0.65" fontFamily="monospace">
-        null
-      </text>
-      <text x="32" y="138" fontSize="11.5" fill="currentColor" opacity="0.75">
-        Rewire next pointers in-place with O(1) extra space.
-      </text>
-    </svg>
-  );
-}
-
-function TreeSvg() {
+function TreeSvg({ title, vals }: { title: string; vals: number[] }) {
   const nodes = [
-    { id: "10", x: 320, y: 46, root: true },
-    { id: "5", x: 200, y: 108 },
-    { id: "15", x: 440, y: 108 },
-    { id: "2", x: 140, y: 170 },
-    { id: "7", x: 260, y: 170 },
-    { id: "12", x: 380, y: 170 },
-    { id: "20", x: 500, y: 170 },
+    { id: String(vals[0]), x: 320, y: 54, root: true },
+    { id: String(vals[1]), x: 200, y: 112 },
+    { id: String(vals[2]), x: 440, y: 112 },
+    { id: String(vals[3]), x: 140, y: 170 },
+    { id: String(vals[4]), x: 260, y: 170 },
+    { id: String(vals[5]), x: 380, y: 170 },
+    { id: String(vals[6]), x: 500, y: 170 },
   ];
   const edges = [
-    [320, 46, 200, 108],
-    [320, 46, 440, 108],
-    [200, 108, 140, 170],
-    [200, 108, 260, 170],
-    [440, 108, 380, 170],
-    [440, 108, 500, 170],
+    [320, 54, 200, 112],
+    [320, 54, 440, 112],
+    [200, 112, 140, 170],
+    [200, 112, 260, 170],
+    [440, 112, 380, 170],
+    [440, 112, 500, 170],
   ];
 
   return (
-    <svg viewBox="0 0 640 210" className="h-auto w-full max-w-[640px]" role="img" aria-label="Binary Tree Diagram">
-      <text x="28" y="24" fontSize="12" fontWeight="600" fill="currentColor" opacity="0.7">
-        Hierarchical Tree / BST Structure
+    <svg viewBox="0 0 640 210" className="h-auto w-full max-w-[660px]" role="img" aria-label={`${title} Tree Diagram`}>
+      <text x="28" y="24" fontSize="12" fontWeight="700" fill="currentColor" opacity="0.85">
+        {shortText(title, 56)}
       </text>
       {edges.map(([x1, y1, x2, y2], idx) => (
-        <line key={`e-${idx}`} x1={x1} y1={y1} x2={x2} y2={y2} stroke="rgba(148,163,184,0.6)" strokeWidth="2" />
+        <line key={`e-${idx}`} x1={x1} y1={y1} x2={x2} y2={y2} stroke="rgba(148,163,184,0.65)" strokeWidth="2" />
       ))}
       {nodes.map((n, idx) => (
         <g key={`tn-${idx}`}>
-          <circle
-            cx={n.x}
-            cy={n.y}
-            r="20"
-            fill={n.root ? "#3b82f6" : "rgba(59,130,246,0.16)"}
-            stroke="#3b82f6"
-            strokeWidth="2"
-          />
-          <text
-            x={n.x}
-            y={n.y + 5}
-            textAnchor="middle"
-            fontSize="13"
-            fontWeight="700"
-            fill={n.root ? "#ffffff" : "currentColor"}
-            fontFamily="monospace"
-          >
+          <circle cx={n.x} cy={n.y} r="19" fill={n.root ? "#3b82f6" : "rgba(59,130,246,0.16)"} stroke="#3b82f6" strokeWidth="2" />
+          <text x={n.x} y={n.y + 5} textAnchor="middle" fontSize="13" fontWeight="700" fill={n.root ? "#ffffff" : "currentColor"} fontFamily="monospace">
             {n.id}
           </text>
         </g>
@@ -480,237 +511,41 @@ function TreeSvg() {
   );
 }
 
-function GraphSvg() {
+function GraphSvg({ title, labels }: { title: string; labels: string[] }) {
   const nodes = [
-    { id: "0", x: 120, y: 105, start: true },
-    { id: "1", x: 250, y: 55 },
-    { id: "2", x: 250, y: 155 },
-    { id: "3", x: 400, y: 55 },
-    { id: "4", x: 400, y: 155 },
-    { id: "5", x: 520, y: 105, end: true },
+    { id: labels[0], x: 110, y: 110, start: true },
+    { id: labels[1], x: 245, y: 60 },
+    { id: labels[2], x: 245, y: 160 },
+    { id: labels[3], x: 395, y: 60 },
+    { id: labels[4], x: 395, y: 160 },
+    { id: labels[5], x: 525, y: 110, end: true },
   ];
   const edges = [
-    [120, 105, 250, 55],
-    [120, 105, 250, 155],
-    [250, 55, 400, 55],
-    [250, 55, 400, 155],
-    [250, 155, 400, 155],
-    [400, 55, 520, 105],
-    [400, 155, 520, 105],
+    [110, 110, 245, 60],
+    [110, 110, 245, 160],
+    [245, 60, 395, 60],
+    [245, 60, 395, 160],
+    [245, 160, 395, 160],
+    [395, 60, 525, 110],
+    [395, 160, 525, 110],
   ];
 
   return (
-    <svg viewBox="0 0 640 205" className="h-auto w-full max-w-[640px]" role="img" aria-label="Graph Network Diagram">
-      <text x="28" y="24" fontSize="12" fontWeight="600" fill="currentColor" opacity="0.7">
-        Graph Adjacency Network (BFS / DFS / Shortest Path)
+    <svg viewBox="0 0 640 205" className="h-auto w-full max-w-[660px]" role="img" aria-label={`${title} Graph Diagram`}>
+      <text x="28" y="24" fontSize="12" fontWeight="700" fill="currentColor" opacity="0.85">
+        {shortText(title, 56)}
       </text>
       {edges.map(([x1, y1, x2, y2], idx) => (
         <line key={`ge-${idx}`} x1={x1} y1={y1} x2={x2} y2={y2} stroke="rgba(148,163,184,0.65)" strokeWidth="2" />
       ))}
       {nodes.map((n, idx) => (
         <g key={`gn-${idx}`}>
-          <circle
-            cx={n.x}
-            cy={n.y}
-            r="20"
-            fill={n.start ? "#3b82f6" : n.end ? "#10b981" : "rgba(59,130,246,0.16)"}
-            stroke={n.end ? "#10b981" : "#3b82f6"}
-            strokeWidth="2"
-          />
-          <text
-            x={n.x}
-            y={n.y + 5}
-            textAnchor="middle"
-            fontSize="13"
-            fontWeight="700"
-            fill={n.start || n.end ? "#ffffff" : "currentColor"}
-            fontFamily="monospace"
-          >
+          <circle cx={n.x} cy={n.y} r="19" fill={n.start ? "#3b82f6" : n.end ? "#10b981" : "rgba(59,130,246,0.16)"} stroke={n.end ? "#10b981" : "#3b82f6"} strokeWidth="2" />
+          <text x={n.x} y={n.y + 5} textAnchor="middle" fontSize="12.5" fontWeight="700" fill={n.start || n.end ? "#ffffff" : "currentColor"} fontFamily="monospace">
             {n.id}
           </text>
         </g>
       ))}
-    </svg>
-  );
-}
-
-function StackSvg() {
-  const items = ["12", "8", "5", "2"];
-  return (
-    <svg viewBox="0 0 640 200" className="h-auto w-full max-w-[640px]" role="img" aria-label="Stack Diagram">
-      <text x="32" y="24" fontSize="12" fontWeight="600" fill="currentColor" opacity="0.7">
-        LIFO / Monotonic Stack
-      </text>
-      <path d="M90,48 L90,174 L230,174 L230,48" fill="none" stroke="rgba(148,163,184,0.6)" strokeWidth="2.5" />
-      {items.map((val, idx) => {
-        const y = 60 + idx * 28;
-        const top = idx === 0;
-        return (
-          <g key={`st-${idx}`}>
-            <rect
-              x="100"
-              y={y}
-              width="120"
-              height="24"
-              rx="5"
-              fill={top ? "rgba(59,130,246,0.22)" : "rgba(148,163,184,0.12)"}
-              stroke={top ? "#3b82f6" : "rgba(148,163,184,0.45)"}
-            />
-            <text x="160" y={y + 16} textAnchor="middle" fontSize="12" fontWeight="700" fill="currentColor" fontFamily="monospace">
-              {val}
-            </text>
-          </g>
-        );
-      })}
-      <text x="256" y="76" fontSize="12" fontWeight="700" fill="#2563eb" fontFamily="monospace">
-        ← top (push / pop O(1))
-      </text>
-      <text x="256" y="114" fontSize="11.5" fill="currentColor" opacity="0.75">
-        Pop elements that violate the monotonic invariant
-      </text>
-      <text x="256" y="134" fontSize="11.5" fill="currentColor" opacity="0.75">
-        before pushing the current item.
-      </text>
-    </svg>
-  );
-}
-
-function QueueSvg() {
-  const items = ["10", "20", "30", "40"];
-  return (
-    <svg viewBox="0 0 640 165" className="h-auto w-full max-w-[640px]" role="img" aria-label="Queue and Deque Diagram">
-      <text x="32" y="24" fontSize="12" fontWeight="600" fill="currentColor" opacity="0.7">
-        FIFO Queue / Monotonic Deque
-      </text>
-      <text x="58" y="88" fontSize="11.5" fontWeight="700" fill="#059669" fontFamily="monospace">
-        pop ←
-      </text>
-      {items.map((val, idx) => {
-        const x = 116 + idx * 92;
-        return (
-          <g key={`q-${idx}`}>
-            <rect x={x} y="60" width="84" height="44" rx="7" fill="rgba(59,130,246,0.14)" stroke="#3b82f6" strokeWidth="1.5" />
-            <text x={x + 42} y="87" textAnchor="middle" fontSize="14" fontWeight="700" fill="currentColor" fontFamily="monospace">
-              {val}
-            </text>
-          </g>
-        );
-      })}
-      <text x="494" y="88" fontSize="11.5" fontWeight="700" fill="#2563eb" fontFamily="monospace">
-        ← push
-      </text>
-      <text x="32" y="138" fontSize="11.5" fill="currentColor" opacity="0.75">
-        O(1) amortized enqueue at rear and dequeue from front.
-      </text>
-    </svg>
-  );
-}
-
-function IntervalsSvg() {
-  return (
-    <svg viewBox="0 0 640 190" className="h-auto w-full max-w-[640px]" role="img" aria-label="Intervals Timeline Diagram">
-      <text x="32" y="24" fontSize="12" fontWeight="600" fill="currentColor" opacity="0.7">
-        Sorted Intervals & Sweep Timeline
-      </text>
-      <line x1="40" y1="142" x2="600" y2="142" stroke="rgba(148,163,184,0.6)" strokeWidth="1.5" />
-      {[0, 2, 4, 6, 8, 10, 12].map((t, idx) => (
-        <text key={`t-${t}`} x={60 + idx * 84} y="160" textAnchor="middle" fontSize="10.5" fill="currentColor" opacity="0.6" fontFamily="monospace">
-          {t}
-        </text>
-      ))}
-      <rect x="102" y="46" width="126" height="22" rx="6" fill="rgba(59,130,246,0.22)" stroke="#3b82f6" />
-      <text x="165" y="61" textAnchor="middle" fontSize="11" fontWeight="600" fill="currentColor" fontFamily="monospace">
-        [1, 4]
-      </text>
-      <rect x="144" y="76" width="168" height="22" rx="6" fill="rgba(59,130,246,0.22)" stroke="#3b82f6" />
-      <text x="228" y="91" textAnchor="middle" fontSize="11" fontWeight="600" fill="currentColor" fontFamily="monospace">
-        [2, 6]
-      </text>
-      <rect x="396" y="46" width="84" height="22" rx="6" fill="rgba(16,185,129,0.22)" stroke="#10b981" />
-      <text x="438" y="61" textAnchor="middle" fontSize="11" fontWeight="600" fill="currentColor" fontFamily="monospace">
-        [8, 10]
-      </text>
-      <rect x="102" y="108" width="210" height="22" rx="6" fill="rgba(16,185,129,0.18)" stroke="#10b981" strokeDasharray="4 3" />
-      <text x="207" y="123" textAnchor="middle" fontSize="11" fontWeight="700" fill="#059669" fontFamily="monospace">
-        merged → [1, 6]
-      </text>
-    </svg>
-  );
-}
-
-function Dp1dSvg() {
-  const dp = ["1", "1", "2", "3", "5", "8"];
-  return (
-    <svg viewBox="0 0 640 185" className="h-auto w-full max-w-[640px]" role="img" aria-label="1D Dynamic Programming Table Diagram">
-      <text x="32" y="24" fontSize="12" fontWeight="600" fill="currentColor" opacity="0.7">
-        1-D DP State Table & Transitions
-      </text>
-      {dp.map((val, idx) => {
-        const x = 36 + idx * 92;
-        const active = idx === 5;
-        return (
-          <g key={`dp-${idx}`}>
-            <text x={x + 38} y="62" textAnchor="middle" fontSize="10.5" fill="currentColor" opacity="0.55" fontFamily="monospace">
-              dp[{idx}]
-            </text>
-            <rect
-              x={x}
-              y="70"
-              width="76"
-              height="42"
-              rx="7"
-              fill={active ? "rgba(16,185,129,0.20)" : "rgba(59,130,246,0.12)"}
-              stroke={active ? "#10b981" : "#3b82f6"}
-              strokeWidth={active ? "2" : "1.3"}
-            />
-            <text x={x + 38} y="96" textAnchor="middle" fontSize="14" fontWeight="700" fill="currentColor" fontFamily="monospace">
-              {val}
-            </text>
-          </g>
-        );
-      })}
-      <path d="M442,112 Q488,144 534,112" fill="none" stroke="#10b981" strokeWidth="1.8" />
-      <path d="M350,112 Q442,156 534,112" fill="none" stroke="#3b82f6" strokeWidth="1.6" strokeDasharray="4 3" />
-      <text x="32" y="166" fontSize="11.5" fill="currentColor" opacity="0.75">
-        Each state dp[i] reuses already-computed subproblem results in O(1) per transition.
-      </text>
-    </svg>
-  );
-}
-
-function BitsSvg() {
-  const bits = ["0", "1", "0", "1", "1", "0", "0", "1"];
-  return (
-    <svg viewBox="0 0 640 165" className="h-auto w-full max-w-[640px]" role="img" aria-label="Bit Manipulation Diagram">
-      <text x="32" y="24" fontSize="12" fontWeight="600" fill="currentColor" opacity="0.7">
-        Bitwise Register (8-bit View)
-      </text>
-      {bits.map((b, idx) => {
-        const x = 36 + idx * 68;
-        const isSet = b === "1";
-        return (
-          <g key={`bit-${idx}`}>
-            <text x={x + 28} y="48" textAnchor="middle" fontSize="10" fill="currentColor" opacity="0.55" fontFamily="monospace">
-              b{7 - idx}
-            </text>
-            <rect
-              x={x}
-              y="56"
-              width="56"
-              height="44"
-              rx="6"
-              fill={isSet ? "rgba(59,130,246,0.20)" : "rgba(148,163,184,0.10)"}
-              stroke={isSet ? "#3b82f6" : "rgba(148,163,184,0.45)"}
-            />
-            <text x={x + 28} y="83" textAnchor="middle" fontSize="15" fontWeight="700" fill={isSet ? "#2563eb" : "currentColor"} fontFamily="monospace">
-              {b}
-            </text>
-          </g>
-        );
-      })}
-      <text x="32" y="136" fontSize="11.5" fill="currentColor" opacity="0.75">
-        Operate directly on bit positions using AND (&amp;), OR (|), XOR (^), and shifts (&lt;&lt;, &gt;&gt;).
-      </text>
     </svg>
   );
 }
@@ -719,8 +554,144 @@ export function LeetCodeDiagram({
   chart,
   topicNames = [],
   title = "",
+  slug = "",
+  examples = [],
 }: LeetCodeDiagramProps) {
-  const kind = detectVisualKind(topicNames, chart, title);
+  const seedKey = slug || title || chart;
+  const nums = seededNums(seedKey, 9, 1, 24);
+  const firstEx = examples[0];
+
+  // 1. If the example itself contains a 2D matrix, render the exact Input => Output matrices!
+  const exInMatrix = firstEx ? parse2DMatrix(firstEx.input) : null;
+  const exOutMatrix = firstEx ? parse2DMatrix(firstEx.output) : null;
+  if (exInMatrix) {
+    const fallbackOut = exInMatrix.map((row, r) =>
+      row.map((_, c) => exInMatrix[exInMatrix.length - 1 - c]?.[r] ?? exInMatrix[r][c]),
+    );
+    return (
+      <div className="min-w-0 overflow-hidden rounded-xl border border-accent/25 bg-surface-muted/70">
+        <div className="flex items-center justify-between border-b border-border/70 bg-surface-muted px-3.5 py-2">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-accent">
+            Visual Diagram
+          </span>
+        </div>
+        <div className="flex justify-center overflow-x-auto bg-background/60 p-3 text-foreground sm:p-4">
+          <MatrixBeforeAfterSvg
+            title={title || "Matrix Transformation"}
+            inGrid={exInMatrix}
+            outGrid={exOutMatrix ?? fallbackOut}
+            caption={firstEx.explanation || `Input: ${shortText(firstEx.input, 40)} -> Output: ${shortText(firstEx.output, 30)}`}
+          />
+        </div>
+      </div>
+    );
+  }
+
+  const exInArray = firstEx ? parse1DArray(firstEx.input) : null;
+  const kind = detectVisualKind(topicNames, chart, title, slug);
+
+  // 2. Render question-specific visual based on kind + seeded/example values
+  let body: React.ReactNode;
+
+  if (kind === "matrix_rotate" || kind === "matrix") {
+    const inGrid = [
+      [String(nums[0]), String(nums[1]), String(nums[2])],
+      [String(nums[3]), String(nums[4]), String(nums[5])],
+      [String(nums[6]), String(nums[7]), String(nums[8])],
+    ];
+    const outGrid =
+      kind === "matrix_rotate"
+        ? [
+            [String(nums[6]), String(nums[3]), String(nums[0])],
+            [String(nums[7]), String(nums[4]), String(nums[1])],
+            [String(nums[8]), String(nums[5]), String(nums[2])],
+          ]
+        : [
+            [String(nums[0]), String(nums[0] + nums[1]), String(nums[0] + nums[1] + nums[2])],
+            [String(nums[0] + nums[3]), String(nums[4]), String(nums[5])],
+            [String(nums[6]), String(nums[7]), String(nums[8])],
+          ];
+
+    body = (
+      <MatrixBeforeAfterSvg
+        title={title || "2D Matrix"}
+        inGrid={inGrid}
+        outGrid={outGrid}
+        caption={
+          kind === "matrix_rotate"
+            ? "Each cell (r, c) maps cleanly to its rotated target position in-place."
+            : "2D grid traversal / DP state update across neighboring cells (r, c)."
+        }
+      />
+    );
+  } else if (kind === "hashing_freq") {
+    const items = exInArray ?? [String(nums[0]), String(nums[1]), String(nums[0]), String(nums[2]), String(nums[1]), String(nums[3])];
+    body = <HashingFreqSvg title={title || "Hashing"} items={items} outputLabel={firstEx?.output ?? String(nums[2])} />;
+  } else if (kind === "hashing_pair") {
+    const items = exInArray ?? nums.slice(0, 6).map(String);
+    const target = Number(items[1] ?? 4) + Number(items[4] ?? 7);
+    body = (
+      <ArrayBeforeAfterSvg
+        title={title || "Hash Complement / Subarray"}
+        items={items}
+        outputLabel={firstEx?.output ?? `pair (1, 4) -> sum ${target}`}
+        highlightIndices={[1, 4]}
+        sublabel="Hash map stores seen values / prefix remainders for O(1) complement checks."
+      />
+    );
+  } else if (kind === "hashing_group") {
+    const items = exInArray ?? ["eat", "tea", "tan", "ate", "nat", "bat"];
+    body = (
+      <ArrayBeforeAfterSvg
+        title={title || "Anagram Bucket Grouping"}
+        items={items}
+        outputLabel={firstEx?.output ?? "[ate, eat, tea], [nat, tan], [bat]"}
+        highlightIndices={[0, 1, 3]}
+        sublabel="Canonical 26-char frequency key maps equivalent tokens to the same bucket."
+      />
+    );
+  } else if (kind === "linked_list" || kind === "linked_list_reverse") {
+    const nodes = (exInArray ?? nums.slice(0, 4).map(String)).slice(0, 4);
+    body = <LinkedListSvg title={title || "Linked List"} nodes={nodes} reversed={kind === "linked_list_reverse"} />;
+  } else if (kind === "tree") {
+    body = <TreeSvg title={title || "Binary Tree"} vals={nums.slice(0, 7)} />;
+  } else if (kind === "graph") {
+    const labels = ["S", "A", "B", "C", "D", "T"];
+    body = <GraphSvg title={title || "Graph Traversal"} labels={labels} />;
+  } else if (kind === "binary_search") {
+    const sorted = [...nums.slice(0, 6)].sort((a, b) => a - b).map(String);
+    body = (
+      <ArrayBeforeAfterSvg
+        title={title || "Binary Search"}
+        items={exInArray ?? sorted}
+        outputLabel={firstEx?.output ?? `mid = index 2 (${sorted[2]})`}
+        highlightIndices={[2]}
+        sublabel="Monotonic check halves the search space [low .. high] in O(log N) steps."
+      />
+    );
+  } else if (kind === "two_pointers") {
+    const items = exInArray ?? nums.slice(0, 6).map(String);
+    body = (
+      <ArrayBeforeAfterSvg
+        title={title || "Two Pointers / Sliding Window"}
+        items={items}
+        outputLabel={firstEx?.output ?? "valid window [L=1 .. R=4]"}
+        highlightIndices={[1, 2, 3, 4]}
+        sublabel="Right pointer expands window; left pointer shrinks when invariant breaks."
+      />
+    );
+  } else {
+    const items = exInArray ?? nums.slice(0, 6).map(String);
+    body = (
+      <ArrayBeforeAfterSvg
+        title={title || "Array Processing"}
+        items={items}
+        outputLabel={firstEx?.output ?? `computed from ${items.length} elements`}
+        highlightIndices={[0, 3]}
+        sublabel={firstEx?.explanation || "Processes elements in a single deterministic pass."}
+      />
+    );
+  }
 
   return (
     <div className="min-w-0 overflow-hidden rounded-xl border border-accent/25 bg-surface-muted/70">
@@ -729,20 +700,8 @@ export function LeetCodeDiagram({
           Visual Diagram
         </span>
       </div>
-      <div className="flex justify-center overflow-x-auto bg-background/60 p-3 sm:p-4 text-foreground">
-        {kind === "matrix" && <MatrixSvg />}
-        {kind === "hashing" && <HashingSvg />}
-        {kind === "two_pointers" && <TwoPointersSvg />}
-        {kind === "binary_search" && <BinarySearchSvg />}
-        {kind === "linked_list" && <LinkedListSvg />}
-        {(kind === "tree" || kind === "heap") && <TreeSvg />}
-        {kind === "graph" && <GraphSvg />}
-        {kind === "stack" && <StackSvg />}
-        {kind === "queue" && <QueueSvg />}
-        {kind === "intervals" && <IntervalsSvg />}
-        {kind === "dp1d" && <Dp1dSvg />}
-        {kind === "bits" && <BitsSvg />}
-        {kind === "array" && <ArraySvg />}
+      <div className="flex justify-center overflow-x-auto bg-background/60 p-3 text-foreground sm:p-4">
+        {body}
       </div>
     </div>
   );

@@ -121,10 +121,14 @@ export function ProblemStatementRenderer({
   content,
   topics = [],
   title = "",
+  slug = "",
+  examples = [],
 }: {
   content: string;
   topics?: Array<{ name: string }>;
   title?: string;
+  slug?: string;
+  examples?: Array<{ input: string; output: string; explanation?: string | null }>;
 }) {
   const blocks = parseBlocks(content);
   const topicNames = topics.map((t) => t.name);
@@ -150,6 +154,8 @@ export function ProblemStatementRenderer({
               chart={block.content}
               topicNames={topicNames}
               title={title}
+              slug={slug}
+              examples={examples}
             />
           );
         }

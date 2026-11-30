@@ -174,6 +174,8 @@ export default function ProblemDetailPage() {
           content={problem.statement}
           topics={problem.topics}
           title={problem.title}
+          slug={problem.slug}
+          examples={problem.examples}
         />
       </ContentSection>
 
