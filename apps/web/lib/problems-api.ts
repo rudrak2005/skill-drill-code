@@ -93,6 +93,7 @@ export interface ProgressSummary {
     difficulty: ProblemDifficulty;
   }>;
   solvedProblemSlugs: string[];
+  failedProblemSlugs?: string[];
   recentSubmissions: Array<ProblemSubmission & {
     problemSlug: string;
     problemTitle: string;

@@ -68,38 +68,62 @@ function chunkIntoColumns<T>(items: T[], maxRows = 3): T[][] {
 }
 
 const MAX_VERTICAL_TOPICS = 3;
+const COLLAPSED_TOPIC_COUNT = 18;
 
 export function TopicFlowBoard({
   problems,
   solvedSlugs,
+  failedSlugs = new Set<string>(),
 }: {
   problems: ProblemSummary[];
   solvedSlugs: Set<string>;
+  failedSlugs?: Set<string>;
 }) {
   const [selectedTopic, setSelectedTopic] = useState<string>("ALL");
   const [topicPage, setTopicPage] = useState(1);
+  const [topicsExpanded, setTopicsExpanded] = useState(false);
 
-  const topicGroups = useMemo(() => {
-    const map = new Map<string, ProblemSummary[]>();
+  const { topicGroups, uniqueProblemCount } = useMemo(() => {
+    const uniqueProblems = new Map<string, ProblemSummary>();
     for (const prob of problems) {
-      const topicName = prob.topics[0]?.name ?? "General Algorithms";
-      const list = map.get(topicName) ?? [];
-      list.push(prob);
-      map.set(topicName, list);
+      if (!uniqueProblems.has(prob.slug)) {
+        uniqueProblems.set(prob.slug, prob);
+      }
     }
 
-    return Array.from(map.entries())
-      .map(([topic, items]) => ({
+    const map = new Map<string, Map<string, ProblemSummary>>();
+    for (const prob of uniqueProblems.values()) {
+      const topicNames =
+        prob.topics.length > 0
+          ? Array.from(new Set(prob.topics.map((t) => t.name)))
+          : ["General Algorithms"];
+      for (const topicName of topicNames) {
+        let bucket = map.get(topicName);
+        if (!bucket) {
+          bucket = new Map<string, ProblemSummary>();
+          map.set(topicName, bucket);
+        }
+        bucket.set(prob.slug, prob);
+      }
+    }
+
+    const groups = Array.from(map.entries())
+      .map(([topic, bucket]) => ({
         topic,
         order: getTopicOrder(topic),
-        items: [...items].sort(
+        items: Array.from(bucket.values()).sort(
           (a, b) =>
             (DIFFICULTY_ORDER[a.difficulty] ?? 99) -
-            (DIFFICULTY_ORDER[b.difficulty] ?? 99) ||
+              (DIFFICULTY_ORDER[b.difficulty] ?? 99) ||
             a.slug.localeCompare(b.slug),
         ),
       }))
-      .sort((a, b) => a.order - b.order || a.topic.localeCompare(b.topic));
+      .sort((a, b) => a.order - b.order || b.items.length - a.items.length || a.topic.localeCompare(b.topic));
+
+    return {
+      topicGroups: groups,
+      uniqueProblemCount: uniqueProblems.size,
+    };
   }, [problems]);
 
   const filteredGroups =
@@ -117,39 +141,80 @@ export function TopicFlowBoard({
     safePage * MAX_VERTICAL_TOPICS,
   );
 
+  const visibleTopicChips = topicsExpanded
+    ? topicGroups
+    : topicGroups.slice(0, COLLAPSED_TOPIC_COUNT);
+  const hasMoreTopics = topicGroups.length > COLLAPSED_TOPIC_COUNT;
+
   return (
     <div className="space-y-4">
-      {/* Compact Topic Step Pills */}
-      <div className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-border bg-surface p-3">
-        <button
-          type="button"
-          onClick={() => {
-            setSelectedTopic("ALL");
-            setTopicPage(1);
-          }}
-          className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${selectedTopic === "ALL"
-            ? "bg-accent text-accent-foreground"
-            : "border border-border bg-surface-muted text-muted hover:text-foreground"
-            }`}
-        >
-          All Topics ({topicGroups.length})
-        </button>
-        {topicGroups.map((g, i) => (
+      {/* Compact LeetCode-style Topic Bar */}
+      <div className="rounded-2xl border border-border bg-surface p-3.5">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5">
           <button
-            key={g.topic}
             type="button"
             onClick={() => {
-              setSelectedTopic(selectedTopic === g.topic ? "ALL" : g.topic);
+              setSelectedTopic("ALL");
               setTopicPage(1);
             }}
-            className={`rounded-lg px-2.5 py-1 text-[11px] font-medium transition ${selectedTopic === g.topic
-              ? "bg-accent text-accent-foreground font-semibold"
-              : "border border-border bg-surface-muted text-muted hover:border-accent/40 hover:text-foreground"
-              }`}
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition ${
+              selectedTopic === "ALL"
+                ? "bg-accent text-accent-foreground font-semibold shadow-2xs"
+                : "text-foreground hover:text-accent"
+            }`}
           >
-            {String(i + 1).padStart(2, "0")} · {g.topic} ({g.items.length})
+            <span>All Topics</span>
+            <span
+              className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold tabular-nums ${
+                selectedTopic === "ALL"
+                  ? "bg-white/20 text-accent-foreground"
+                  : "bg-surface-muted text-muted"
+              }`}
+            >
+              {uniqueProblemCount}
+            </span>
           </button>
-        ))}
+
+          {visibleTopicChips.map((g) => {
+            const isActive = selectedTopic === g.topic;
+            return (
+              <button
+                key={g.topic}
+                type="button"
+                onClick={() => {
+                  setSelectedTopic(isActive ? "ALL" : g.topic);
+                  setTopicPage(1);
+                }}
+                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs transition ${
+                  isActive
+                    ? "bg-accent font-semibold text-accent-foreground shadow-2xs"
+                    : "text-foreground/90 hover:bg-surface-muted hover:text-accent"
+                }`}
+              >
+                <span>{g.topic}</span>
+                <span
+                  className={`rounded-full px-1.5 py-0.5 text-[10px] font-medium tabular-nums ${
+                    isActive
+                      ? "bg-white/20 text-accent-foreground"
+                      : "bg-surface-muted text-muted"
+                  }`}
+                >
+                  {g.items.length}
+                </span>
+              </button>
+            );
+          })}
+
+          {hasMoreTopics && (
+            <button
+              type="button"
+              onClick={() => setTopicsExpanded((prev) => !prev)}
+              className="ml-auto inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-muted transition hover:bg-surface-muted hover:text-foreground"
+            >
+              {topicsExpanded ? "Collapse ^" : `Expand (${topicGroups.length - COLLAPSED_TOPIC_COUNT} more) v`}
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Roadmap Canvas (Max 3 Topic Rows, Max 3 Questions Vertically per Column + Horizontal Scroll) */}
@@ -242,6 +307,7 @@ export function TopicFlowBoard({
                                 ? colIdx * 3 + (colItems.length - 1 - rowIdx)
                                 : colIdx * 3 + rowIdx;
                               const isSolved = solvedSlugs.has(problem.slug);
+                              const isFailed = !isSolved && failedSlugs.has(problem.slug);
                               const code = extractProblemCode(
                                 problem.slug,
                                 globalIdx + 1,
@@ -255,10 +321,13 @@ export function TopicFlowBoard({
                                 >
                                   <Link
                                     href={`/problems/${encodeURIComponent(problem.slug)}`}
-                                    className={`group flex w-[132px] flex-col justify-between rounded-lg border bg-surface p-1.5 transition hover:-translate-y-0.5 hover:border-accent hover:shadow-xs ${isSolved
-                                      ? "border-emerald-500/50"
-                                      : "border-border"
-                                      }`}
+                                    className={`group flex w-[132px] flex-col justify-between rounded-lg border p-1.5 transition hover:-translate-y-0.5 hover:border-accent hover:shadow-xs ${
+                                      isSolved
+                                        ? "border-emerald-500/70 bg-emerald-500/10"
+                                        : isFailed
+                                          ? "border-amber-500/70 bg-amber-500/10"
+                                          : "border-border bg-surface"
+                                    }`}
                                   >
                                     <div className="flex items-center justify-between gap-1">
                                       <span className="rounded bg-accent-soft px-1 py-0.5 font-mono text-[8px] font-bold text-accent">
@@ -266,8 +335,19 @@ export function TopicFlowBoard({
                                       </span>
                                       <div className="flex items-center gap-0.5">
                                         {isSolved && (
-                                          <span className="rounded-full bg-emerald-500/15 px-1 text-[8px] font-bold text-emerald-700 dark:text-emerald-300">
+                                          <span
+                                            title="Solved"
+                                            className="rounded-full bg-emerald-500/20 px-1 text-[8px] font-bold text-emerald-700 dark:text-emerald-300"
+                                          >
                                             ✓
+                                          </span>
+                                        )}
+                                        {isFailed && (
+                                          <span
+                                            title="Failed submission"
+                                            className="rounded-full bg-amber-500/25 px-1 text-[8px] font-bold text-amber-800 dark:text-amber-300"
+                                          >
+                                            !
                                           </span>
                                         )}
                                         <span className="rounded border border-border bg-surface-muted px-1 py-0.5 text-[8px] font-medium text-muted">

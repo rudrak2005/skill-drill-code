@@ -336,6 +336,7 @@ export class ProblemProgressService {
           verdict: true,
           problem: {
             select: {
+              slug: true,
               publishedVersion: {
                 select: {
                   difficulty: true,
@@ -513,6 +514,16 @@ export class ProblemProgressService {
       submittedAt: submission.createdAt,
     }));
 
+    const solvedSlugSet = new Set(
+      solvedProblems.map((problem) => problem.slug),
+    );
+    const failedSlugSet = new Set<string>();
+    for (const row of analyticsRows) {
+      if (row.verdict !== "ACCEPTED" && !solvedSlugSet.has(row.problem.slug)) {
+        failedSlugSet.add(row.problem.slug);
+      }
+    }
+
     return {
       totals: {
         submissions: totalSubmissions,
@@ -529,6 +540,7 @@ export class ProblemProgressService {
       solvedProblemSlugs: solvedProblems.map(
         (problem) => problem.slug,
       ),
+      failedProblemSlugs: Array.from(failedSlugSet),
       recentSubmissions,
       analytics,
     };

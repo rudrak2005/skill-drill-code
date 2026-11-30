@@ -139,6 +139,9 @@ export function ProblemsClient({
   const [solvedSlugs, setSolvedSlugs] = useState<Set<string>>(
     () => new Set(),
   );
+  const [failedSlugs, setFailedSlugs] = useState<Set<string>>(
+    () => new Set(),
+  );
   useEffect(() => {
     const controller = new AbortController();
 
@@ -146,6 +149,7 @@ export function ProblemsClient({
       .then((progress) => {
         if (!controller.signal.aborted) {
           setSolvedSlugs(new Set(progress.solvedProblemSlugs));
+          setFailedSlugs(new Set(progress.failedProblemSlugs ?? []));
         }
       })
       .catch(() => {
@@ -214,8 +218,15 @@ export function ProblemsClient({
         }
       }
 
+      const uniqueBySlug = new Map<string, ProblemSummary>();
+      for (const item of allItems) {
+        if (!uniqueBySlug.has(item.slug)) {
+          uniqueBySlug.set(item.slug, item);
+        }
+      }
+
       return {
-        data: allItems,
+        data: Array.from(uniqueBySlug.values()),
         pagination: {
           ...firstPage.pagination,
           page: 1,
@@ -498,7 +509,11 @@ export function ProblemsClient({
         )}
 
         {!loading && !error && problems.length > 0 && (
-          <TopicFlowBoard problems={problems} solvedSlugs={solvedSlugs} />
+          <TopicFlowBoard
+            problems={problems}
+            solvedSlugs={solvedSlugs}
+            failedSlugs={failedSlugs}
+          />
         )}
 
         {!loading && !error && pagination.totalPages > 1 && (
