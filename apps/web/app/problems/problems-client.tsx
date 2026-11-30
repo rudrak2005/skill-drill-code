@@ -186,18 +186,32 @@ export function ProblemsClient({
       const allItems = [...firstPage.data];
       const totalPages = firstPage.pagination.totalPages;
 
-      for (let p = 2; p <= totalPages && p <= 5; p += 1) {
-        const nextPage = await listPublicProblems(
-          {
-            page: p,
-            limit: 50,
-            search: request.search,
-            difficulty: request.difficulty,
-            tag: request.tag,
-          },
-          controller.signal,
+      if (totalPages > 1) {
+        const remainingPages = Array.from(
+          { length: totalPages - 1 },
+          (_, index) => index + 2,
         );
-        allItems.push(...nextPage.data);
+        const BATCH_SIZE = 6;
+        for (let i = 0; i < remainingPages.length; i += BATCH_SIZE) {
+          const batch = remainingPages.slice(i, i + BATCH_SIZE);
+          const batchResults = await Promise.all(
+            batch.map((p) =>
+              listPublicProblems(
+                {
+                  page: p,
+                  limit: 50,
+                  search: request.search,
+                  difficulty: request.difficulty,
+                  tag: request.tag,
+                },
+                controller.signal,
+              ),
+            ),
+          );
+          for (const nextPage of batchResults) {
+            allItems.push(...nextPage.data);
+          }
+        }
       }
 
       return {
@@ -247,6 +261,21 @@ export function ProblemsClient({
       ? requestResult.response
       : null;
   const problems = response?.data ?? [];
+  const [cachedTierCounts, setCachedTierCounts] = useState<
+    Partial<Record<ProblemDifficulty, number>>
+  >({});
+
+  useEffect(() => {
+    if (!response || request.search || request.difficulty || request.tag) {
+      return;
+    }
+    const counts: Partial<Record<ProblemDifficulty, number>> = {};
+    for (const item of response.data) {
+      counts[item.difficulty] = (counts[item.difficulty] ?? 0) + 1;
+    }
+    setCachedTierCounts(counts);
+  }, [response, request.search, request.difficulty, request.tag]);
+
   const pagination = response?.pagination ?? {
     page,
     limit: 10,
@@ -324,6 +353,7 @@ export function ProblemsClient({
 
       <ProblemLevelMap
         selectedDifficulty={difficulty}
+        tierCounts={cachedTierCounts}
         onSelectDifficulty={(next) => {
           setDifficultyInput(next);
           setDifficulty(next);

@@ -62,9 +62,11 @@ const TIER_NODES: Array<{
 
 export function ProblemLevelMap({
   selectedDifficulty,
+  tierCounts,
   onSelectDifficulty,
 }: {
   selectedDifficulty: ProblemDifficulty | "";
+  tierCounts?: Partial<Record<ProblemDifficulty, number>>;
   onSelectDifficulty: (next: ProblemDifficulty | "") => void;
 }) {
   return (
@@ -153,7 +155,7 @@ export function ProblemLevelMap({
                       isSelected ? "text-accent-foreground/90" : "text-muted"
                     }`}
                   >
-                    {node.count} Qs
+                    {tierCounts?.[node.id] ?? node.count} Qs
                   </span>
                 </div>
 
