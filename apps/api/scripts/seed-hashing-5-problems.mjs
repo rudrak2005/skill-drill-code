@@ -42,19 +42,15 @@ flowchart LR
   C -->|End reached| F["Return -1"]
 \`\`\`
 
-### Walkthrough & Intuition
-A brute-force nested loop checks every element against all others in \`O(N^2)\` time. Instead, two linear passes with a hash map solve this in \`O(N)\` time:
-1. First pass: count occurrences of every event ID in a dictionary \`counts\`.
-2. Second pass: iterate from \`i = 0\` to \`N - 1\` and return the first \`i\` where \`counts[events[i]] == 1\`.
-
 ### Constraints Summary
 - \`0 <= len(events) <= 100,000\`
-- \`-10^9 <= events[i] <= 10^9\``,
+- \`-10^9 <= events[i] <= 10^9\`
+- Accepted Complexity: \`O(N)\` time / \`O(N)\` space`,
     inputFormat: "An integer array events representing sensor event IDs in arrival order.",
     outputFormat: "Single integer: 0-based index of the first unique event ID, or -1.",
     constraints: [
       { label: "Array Length", description: "0 <= N <= 100,000" },
-      { label: "Target Complexity", description: "O(N) time / O(N) space using a frequency hash map" },
+      { label: "Accepted Complexity", description: "O(N) time / O(N) space" },
     ],
     example: {
       input: "events = [4, 9, 4, 7, 9, 2]",
@@ -105,17 +101,15 @@ flowchart LR
   MAP --> OUT["Sorted Anagram Buckets"]
 \`\`\`
 
-### Walkthrough & Intuition
-Sorting every token takes \`O(K log K)\` per string. Since tokens only contain lowercase English letters \`a-z\`, we can build a 26-slot integer count tuple in \`O(K)\` time and use that tuple as the hash map key.
-
 ### Constraints Summary
 - \`1 <= len(tokens) <= 50,000\`
-- \`0 <= len(tokens[i]) <= 100\``,
+- \`0 <= len(tokens[i]) <= 100\`
+- Accepted Complexity: \`O(N * K)\` time / \`O(N * K)\` space`,
     inputFormat: "An array of lowercase alphabetic strings tokens.",
     outputFormat: "List of sorted string buckets, sorted by each bucket's first element.",
     constraints: [
       { label: "Token Count & Length", description: "1 <= N <= 50,000; 0 <= K <= 100" },
-      { label: "Target Complexity", description: "O(N * K) time / O(N * K) space" },
+      { label: "Accepted Complexity", description: "O(N * K) time / O(N * K) space" },
     ],
     example: {
       input: 'tokens = ["eat", "tea", "tan", "ate", "nat", "bat"]',
@@ -169,17 +163,15 @@ flowchart LR
   CHK -->|No| INS["firstSeen[P] = idx"]
 \`\`\`
 
-### Walkthrough & Intuition
-Let \`P[k]\` be the prefix sum of the first \`k\` elements, initialized with \`firstSeen[0] = -1\`. Whenever the same prefix sum \`P\` reappears at index \`idx\`, the subarray strictly between \`firstSeen[P] + 1\` and \`idx\` has sum \`0\`. Storing only the **earliest** index for each prefix sum guarantees the longest span.
-
 ### Constraints Summary
 - \`1 <= len(deltas) <= 100,000\`
-- \`-10^6 <= deltas[i] <= 10^6\``,
+- \`-10^6 <= deltas[i] <= 10^6\`
+- Accepted Complexity: \`O(N)\` time / \`O(N)\` space`,
     inputFormat: "An integer array deltas of signed transaction amounts.",
     outputFormat: "Integer length of the longest zero-sum contiguous subarray.",
     constraints: [
       { label: "Ledger Size", description: "1 <= N <= 100,000; 64-bit safe prefix sums" },
-      { label: "Target Complexity", description: "O(N) time / O(N) space" },
+      { label: "Accepted Complexity", description: "O(N) time / O(N) space" },
     ],
     example: {
       input: "deltas = [15, -2, 2, -8, 1, 7, 10, 23]",
@@ -234,17 +226,15 @@ flowchart LR
   WALK --> BEST["Update max streak length"]
 \`\`\`
 
-### Walkthrough & Intuition
-Put all values into a hash set \`seen\`. Only start counting upward from \`x\` when \`x - 1\` is **not** in \`seen\`. Because each element is visited at most once during an expansion, the total work across all expansions is strictly \`O(N)\`.
-
 ### Constraints Summary
 - \`0 <= len(blocks) <= 100,000\`
-- \`-10^9 <= blocks[i] <= 10^9\``,
+- \`-10^9 <= blocks[i] <= 10^9\`
+- Accepted Complexity: \`O(N)\` time / \`O(N)\` space`,
     inputFormat: "An unsorted integer array blocks.",
     outputFormat: "Integer length of the longest consecutive integer sequence.",
     constraints: [
       { label: "Block Count", description: "0 <= N <= 100,000; duplicates allowed" },
-      { label: "Target Complexity", description: "O(N) time / O(N) space" },
+      { label: "Accepted Complexity", description: "O(N) time / O(N) space" },
     ],
     example: {
       input: "blocks = [100, 4, 200, 1, 3, 2]",
@@ -297,17 +287,15 @@ flowchart LR
   ADD --> INC["remFreq[rem] += 1"]
 \`\`\`
 
-### Walkthrough & Intuition
-Two prefix sums \`P[j]\` and \`P[i]\` yield a subarray divisible by \`k\` if and only if \`P[j] % k == P[i] % k\`. Maintain a hash map \`rem_freq\` initialized with \`{0: 1}\`, normalize negative remainders using \`((prefix % k) + k) % k\`, add \`rem_freq[rem]\` to the answer, and increment \`rem_freq[rem]\`.
-
 ### Constraints Summary
 - \`1 <= len(fees) <= 100,000\`
-- \`1 <= k <= 10,000\``,
+- \`1 <= k <= 10,000\`
+- Accepted Complexity: \`O(N)\` time / \`O(min(N, K))\` space`,
     inputFormat: "An integer array fees and a positive integer k.",
     outputFormat: "Integer count of contiguous subarrays whose sum is divisible by k.",
     constraints: [
       { label: "Array & Divisor", description: "1 <= N <= 100,000; 1 <= k <= 10,000" },
-      { label: "Target Complexity", description: "O(N) time / O(min(N, k)) space" },
+      { label: "Accepted Complexity", description: "O(N) time / O(min(N, k)) space" },
     ],
     example: {
       input: "fees = [4, 5, 0, -2, -3, 1], k = 5",

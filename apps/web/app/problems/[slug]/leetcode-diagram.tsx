@@ -629,14 +629,16 @@ export function LeetCodeDiagram({
     body = <HashingFreqSvg title={title || "Hashing"} items={items} outputLabel={firstEx?.output ?? String(nums[2])} />;
   } else if (kind === "hashing_pair") {
     const items = exInArray ?? nums.slice(0, 6).map(String);
-    const target = Number(items[1] ?? 4) + Number(items[4] ?? 7);
+    const i1 = nums[6] % Math.max(1, items.length - 1);
+    const i2 = (i1 + 1 + (nums[7] % Math.max(1, items.length - 2))) % items.length;
+    const target = (Number(items[i1]) || 4) + (Number(items[i2]) || 7);
     body = (
       <ArrayBeforeAfterSvg
         title={title || "Hash Complement / Subarray"}
         items={items}
-        outputLabel={firstEx?.output ?? `pair (1, 4) -> sum ${target}`}
-        highlightIndices={[1, 4]}
-        sublabel="Hash map stores seen values / prefix remainders for O(1) complement checks."
+        outputLabel={firstEx?.output ?? `[${Math.min(i1, i2)}, ${Math.max(i1, i2)}] (target=${target})`}
+        highlightIndices={[i1, i2]}
+        sublabel={firstEx?.explanation || `Input: ${shortText(firstEx?.input ?? `[${items.join(", ")}]`, 55)}`}
       />
     );
   } else if (kind === "hashing_group") {
@@ -647,7 +649,7 @@ export function LeetCodeDiagram({
         items={items}
         outputLabel={firstEx?.output ?? "[ate, eat, tea], [nat, tan], [bat]"}
         highlightIndices={[0, 1, 3]}
-        sublabel="Canonical 26-char frequency key maps equivalent tokens to the same bucket."
+        sublabel={firstEx?.explanation || `Input: ${shortText(firstEx?.input ?? `[${items.join(", ")}]`, 55)}`}
       />
     );
   } else if (kind === "linked_list" || kind === "linked_list_reverse") {
@@ -656,39 +658,45 @@ export function LeetCodeDiagram({
   } else if (kind === "tree") {
     body = <TreeSvg title={title || "Binary Tree"} vals={nums.slice(0, 7)} />;
   } else if (kind === "graph") {
-    const labels = ["S", "A", "B", "C", "D", "T"];
+    const labels = nums.slice(0, 6).map((n, idx) => `${String.fromCharCode(65 + idx)}${n}`);
     body = <GraphSvg title={title || "Graph Traversal"} labels={labels} />;
   } else if (kind === "binary_search") {
     const sorted = [...nums.slice(0, 6)].sort((a, b) => a - b).map(String);
+    const midIdx = 1 + (nums[7] % 4);
     body = (
       <ArrayBeforeAfterSvg
         title={title || "Binary Search"}
         items={exInArray ?? sorted}
-        outputLabel={firstEx?.output ?? `mid = index 2 (${sorted[2]})`}
-        highlightIndices={[2]}
-        sublabel="Monotonic check halves the search space [low .. high] in O(log N) steps."
+        outputLabel={firstEx?.output ?? `index ${midIdx} (${(exInArray ?? sorted)[midIdx] ?? sorted[2]})`}
+        highlightIndices={[midIdx]}
+        sublabel={firstEx?.explanation || `Input: ${shortText(firstEx?.input ?? `[${sorted.join(", ")}]`, 55)}`}
       />
     );
   } else if (kind === "two_pointers") {
     const items = exInArray ?? nums.slice(0, 6).map(String);
+    const l = nums[6] % 2;
+    const r = Math.min(items.length - 1, l + 2 + (nums[7] % 2));
+    const winIdx = Array.from({ length: r - l + 1 }, (_, k) => l + k);
     body = (
       <ArrayBeforeAfterSvg
         title={title || "Two Pointers / Sliding Window"}
         items={items}
-        outputLabel={firstEx?.output ?? "valid window [L=1 .. R=4]"}
-        highlightIndices={[1, 2, 3, 4]}
-        sublabel="Right pointer expands window; left pointer shrinks when invariant breaks."
+        outputLabel={firstEx?.output ?? `window [${l}..${r}]`}
+        highlightIndices={winIdx}
+        sublabel={firstEx?.explanation || `Input: ${shortText(firstEx?.input ?? `[${items.join(", ")}]`, 55)}`}
       />
     );
   } else {
     const items = exInArray ?? nums.slice(0, 6).map(String);
+    const hi1 = nums[6] % items.length;
+    const hi2 = (hi1 + 2) % items.length;
     body = (
       <ArrayBeforeAfterSvg
         title={title || "Array Processing"}
         items={items}
         outputLabel={firstEx?.output ?? `computed from ${items.length} elements`}
-        highlightIndices={[0, 3]}
-        sublabel={firstEx?.explanation || "Processes elements in a single deterministic pass."}
+        highlightIndices={[hi1, hi2]}
+        sublabel={firstEx?.explanation || `Input: ${shortText(firstEx?.input ?? `[${items.join(", ")}]`, 55)}`}
       />
     );
   }

@@ -184,8 +184,95 @@ flowchart LR
 \`\`\``;
 }
 
+function buildSampleValues(p) {
+  const n = Number(p.lc_num) || 1;
+  const topic = (p.topic || "").toLowerCase();
+  const a = (n % 9) + 2;
+  const b = ((n * 3) % 11) + 3;
+  const c = ((n * 7) % 13) + 1;
+  const d = ((n * 5) % 17) + 4;
+  const e = ((n * 11) % 15) + 2;
+  const f = ((n * 13) % 19) + 5;
+
+  if (topic.includes("matrix") || topic.includes("2-d dp")) {
+    const m = [
+      [a, b, c],
+      [d, e, f],
+      [c + 1, a + 2, b + 3],
+    ];
+    const rot = [
+      [m[2][0], m[1][0], m[0][0]],
+      [m[2][1], m[1][1], m[0][1]],
+      [m[2][2], m[1][2], m[0][2]],
+    ];
+    return {
+      input: `grid = ${JSON.stringify(m)}`,
+      output: JSON.stringify(rot),
+      explanation: `Sample ${m.length}x${m[0].length} grid input for ${p.new_title}.`,
+    };
+  }
+
+  if (topic.includes("interval") || topic.includes("sweep")) {
+    const iv = [
+      [1, a + 2],
+      [2, a + 4],
+      [a + 6, a + 9],
+    ];
+    return {
+      input: `intervals = ${JSON.stringify(iv)}`,
+      output: JSON.stringify([[1, a + 4], [a + 6, a + 9]]),
+      explanation: `Sample interval sequence for ${p.new_title}.`,
+    };
+  }
+
+  if (topic.includes("string") || topic.includes("trie") || topic.includes("rolling hash")) {
+    const words = ["alpha", "beta", "gamma", "delta", "omega", "sigma"];
+    const w = words[n % words.length];
+    return {
+      input: `s = "${w}_${a}${b}"`,
+      output: `${w.length}`,
+      explanation: `Sample string input for ${p.new_title}.`,
+    };
+  }
+
+  if (topic.includes("linked list")) {
+    const arr = [a, b, c, d];
+    return {
+      input: `head = ${JSON.stringify(arr)}`,
+      output: JSON.stringify([...arr].reverse()),
+      explanation: `Sample linked list node values for ${p.new_title}.`,
+    };
+  }
+
+  if (topic.includes("tree") || topic.includes("bst")) {
+    const nodes = [a + 10, a + 4, a + 16, a + 1, a + 7, a + 13, a + 20];
+    return {
+      input: `root = ${JSON.stringify(nodes)}`,
+      output: `${nodes[0] + nodes[1] + nodes[2]}`,
+      explanation: `Level-order tree node values for ${p.new_title}.`,
+    };
+  }
+
+  if (topic.includes("binary search")) {
+    const sorted = [a, b, c, d, e, f].sort((x, y) => x - y);
+    return {
+      input: `nums = ${JSON.stringify(sorted)}, target = ${sorted[2]}`,
+      output: `2`,
+      explanation: `Sorted sequence with target value ${sorted[2]} at index 2.`,
+    };
+  }
+
+  const arr = [a, b, c, d, e, f];
+  return {
+    input: `nums = ${JSON.stringify(arr)}, target = ${a + d}`,
+    output: `[0, 3]`,
+    explanation: `Sample input array of length ${arr.length} for ${p.new_title}.`,
+  };
+}
+
 /**
- * Builds a rich, humanized, multi-section problem statement.
+ * Builds a rich, humanized, multi-section problem statement WITHOUT spoiling
+ * the optimal algorithm or data structure.
  */
 function buildHumanizedStatement(p, solEntry) {
   const baseStory = (solEntry?.statement || p.statement || "").trim();
@@ -196,47 +283,41 @@ function buildHumanizedStatement(p, solEntry) {
   const ioShape = p.dna_io_shape || "";
   const constraints = p.dna_constraints || "Standard 64-bit integer and memory bounds apply.";
   const complexity = p.new_complexity || "O(N) time / O(N) space";
-  const bruteForce = solEntry?.brute_force_approach || p.brute_force || "exhaustive scan";
-  const optimal = solEntry?.optimal_approach || p.optimal || `${p.algorithm_pattern} with ${p.data_structure}`;
+  const sample = buildSampleValues(p);
   const diagramBlock = buildMermaidDiagram(p);
 
   return `### Problem Scenario
 ${baseStory}
 
-In practice, your service receives **${obj}** inside a **${domain}** pipeline. ${simModel ? `${simModel} ` : ""}Rather than relying on ad-hoc checks that degrade under peak load, the system needs a deterministic, clean algorithm that handles normal cases, boundary inputs, and tricky edge conditions without exceeding latency budgets.
+In practice, your service receives **${obj}** inside a **${domain}** pipeline. ${simModel ? `${simModel} ` : ""}Your solution must handle normal cases, boundary inputs, and edge conditions deterministically within the time and memory limits.
 
 ### Task & Requirements
 - **Primary Objective:** ${objective}
 - **Domain Context:** ${capitalizeFirst(domain)} operating over ${obj}.
 - **Data Shape:** ${ioShape || `Reads structured ${obj} and returns the exact computed answer.`}
-- **Target Complexity:** \`${complexity}\`
+
+### Sample Input & Output
+- **Input:** \`${sample.input}\`
+- **Output:** \`${sample.output}\`
 
 ### Visual Diagram
 ${diagramBlock}
 
-### Walkthrough & Intuition
-A straightforward baseline approach (${bruteForce}) inspects candidate combinations directly, which becomes too slow once input sizes scale up to \`${constraints}\`.
-
-Instead, we can structure the computation around **${p.algorithm_pattern}** backed by a **${p.data_structure}**:
-1. Parse and validate the incoming **${obj}** while tracking only the essential state needed for future decisions.
-2. Apply **${optimal}** so each element or state transition is processed efficiently without redundant work.
-3. Return the verified result while respecting all tie-breaking, ordering, and boundary rules.
-
 ### Constraints Summary
 - ${constraints}
-- Expected Complexity: \`${complexity}\``;
+- Accepted Complexity: \`${complexity}\``;
 }
 
 function buildTestCases(p) {
-  const sampleInput = `domain=${p.domain}; pattern=${p.algorithm_pattern}; target_complexity=${p.new_complexity}`;
+  const sample = buildSampleValues(p);
   const edgeInput = `edge_case=minimum_or_empty_boundary; constraints=${p.dna_constraints}`;
 
   return [
     {
-      input: sampleInput,
-      expectedOutput: `Verified output for ${p.new_title} (${p.algorithm_pattern})`,
+      input: sample.input,
+      expectedOutput: sample.output,
       isSample: true,
-      explanation: `Standard scenario over ${p.object} in ${p.domain}.`,
+      explanation: sample.explanation,
       sortOrder: 0,
     },
     {
@@ -313,6 +394,7 @@ async function main() {
     const existing = existingBySlug.get(slug);
 
     if (existing && existing.publishedVersionId) {
+      const sample = buildSampleValues(p);
       await Promise.all([
         prisma.problem.update({
           where: { id: existing.id },
@@ -322,7 +404,31 @@ async function main() {
           where: { id: existing.publishedVersionId },
           data: { title: p.new_title, difficulty, statement },
         }),
+        prisma.problemConstraint.updateMany({
+          where: { problemVersionId: existing.publishedVersionId, label: { in: ["Target Complexity", "Accepted Complexity"] } },
+          data: { label: "Accepted Complexity", description: p.new_complexity },
+        }),
       ]);
+      const existingExCount = await prisma.problemExample.count({
+        where: { problemVersionId: existing.publishedVersionId },
+      });
+      if (existingExCount === 0) {
+        await prisma.problemExample.create({
+          data: {
+            id: randomUUID(),
+            problemVersionId: existing.publishedVersionId,
+            input: sample.input,
+            output: sample.output,
+            explanation: sample.explanation,
+            sortOrder: 0,
+          },
+        });
+      } else {
+        await prisma.problemExample.updateMany({
+          where: { problemVersionId: existing.publishedVersionId, sortOrder: 0, input: { startsWith: "domain=" } },
+          data: { input: sample.input, output: sample.output, explanation: sample.explanation },
+        });
+      }
       if (topic) {
         const hasLink = await prisma.problemVersionTopic.findFirst({
           where: { problemVersionId: existing.publishedVersionId, topicId: topic.id },
@@ -402,8 +508,8 @@ async function main() {
           {
             id: randomUUID(),
             problemVersionId: versionId,
-            label: "Target Complexity",
-            description: `${p.new_complexity} (${p.algorithm_pattern} using ${p.data_structure})`,
+            label: "Accepted Complexity",
+            description: p.new_complexity,
             sortOrder: 1,
           },
         ],

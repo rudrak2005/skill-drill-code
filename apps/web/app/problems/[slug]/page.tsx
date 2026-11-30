@@ -179,6 +179,32 @@ export default function ProblemDetailPage() {
         />
       </ContentSection>
 
+      {(() => {
+        const complexityItems = problem.constraints.filter((c) =>
+          /complexity/i.test(c.label),
+        );
+        if (complexityItems.length === 0) return null;
+        return (
+          <ContentSection title="Accepted Complexity">
+            <div className="grid gap-3 sm:grid-cols-2">
+              {complexityItems.map((item, idx) => (
+                <div
+                  key={`${item.label}-${idx}`}
+                  className="min-w-0 rounded-xl border border-accent/25 bg-accent-soft/30 p-3.5"
+                >
+                  <p className="text-xs font-semibold uppercase tracking-wider text-accent">
+                    {item.label}
+                  </p>
+                  <p className="mt-1 break-words font-mono text-sm font-semibold text-foreground">
+                    {item.description}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </ContentSection>
+        );
+      })()}
+
       {problem.constraints.length > 0 && (
         <ContentSection title="Constraints">
           <ul className="space-y-3">
