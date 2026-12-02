@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { LeetCodeDiagram } from "./leetcode-diagram";
+import { MermaidDiagram } from "./mermaid-diagram";
 
 function renderInline(text: string): ReactNode[] {
   const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
@@ -123,12 +124,14 @@ export function ProblemStatementRenderer({
   title = "",
   slug = "",
   examples = [],
+  diagramMode = "leetcode",
 }: {
   content: string;
   topics?: Array<{ name: string }>;
   title?: string;
   slug?: string;
   examples?: Array<{ input: string; output: string; explanation?: string | null }>;
+  diagramMode?: "leetcode" | "mermaid";
 }) {
   const blocks = parseBlocks(content);
   const topicNames = topics.map((t) => t.name);
@@ -148,6 +151,9 @@ export function ProblemStatementRenderer({
         }
 
         if (block.type === "mermaid") {
+          if (diagramMode === "mermaid") {
+            return <MermaidDiagram key={index} chart={block.content} />;
+          }
           return (
             <LeetCodeDiagram
               key={index}

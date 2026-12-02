@@ -6,6 +6,7 @@ import {
   ChallengeLibraryBoard,
   type LibraryChallengeItem,
 } from "../../components/practice/challenge-library-board";
+import { ProblemStatementRenderer } from "../problems/[slug]/problem-statement-renderer";
 
 const API_BASE_URL = (
   process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:4000/api/v1"
@@ -420,7 +421,14 @@ export function DbmsClient() {
 
                 <div>
                   <h2 className="text-xl font-bold tracking-tight text-foreground">{detail.title}</h2>
-                  <p className="mt-2 text-sm leading-relaxed text-muted">{detail.conceptNotes}</p>
+                  <div className="mt-3">
+                    <ProblemStatementRenderer
+                      content={detail.conceptNotes}
+                      title={detail.title}
+                      slug={detail.slug}
+                      diagramMode="mermaid"
+                    />
+                  </div>
                 </div>
 
                 <div className="rounded-xl border border-border bg-surface-muted/60 p-4">

@@ -6,6 +6,7 @@ import {
   ChallengeLibraryBoard,
   type LibraryChallengeItem,
 } from "../../components/practice/challenge-library-board";
+import { EXTRA_OOP_CHALLENGES } from "./oop-challenges-extra";
 
 type OopLanguage = "Java" | "C++" | "Python" | "TypeScript";
 type OopPillar =
@@ -877,6 +878,7 @@ export class ParkingLot {
 }`,
     },
   },
+  ...EXTRA_OOP_CHALLENGES,
 ];
 
 const PILLARS: OopPillar[] = [
