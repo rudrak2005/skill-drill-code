@@ -6,7 +6,28 @@ import {
   ChallengeLibraryBoard,
   type LibraryChallengeItem,
 } from "../../components/practice/challenge-library-board";
+import { ProblemStatementRenderer } from "../problems/[slug]/problem-statement-renderer";
 import { EXTRA_OOP_CHALLENGES } from "./oop-challenges-extra";
+
+const API_BASE_URL = (
+  process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:4000/api/v1"
+).replace(/\/+$/, "");
+
+interface SolutionRequestState {
+  requested: boolean;
+  unlocked: boolean;
+  requestedAt: string | null;
+  unlockAt: string | null;
+  remainingMs: number;
+  aiExplanation: string | null;
+}
+
+function formatCountdown(ms: number): string {
+  const totalSec = Math.max(0, Math.floor(ms / 1000));
+  const hrs = Math.floor(totalSec / 3600);
+  const mins = Math.floor((totalSec % 3600) / 60);
+  return `${hrs}h ${String(mins).padStart(2, "0")}m`;
+}
 
 type OopLanguage = "Java" | "C++" | "Python" | "TypeScript";
 type OopPillar =
@@ -913,6 +934,40 @@ export function OopClient() {
   const [viewMode, setViewMode] = useState<"library" | "workspace">("library");
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerSearch, setDrawerSearch] = useState("");
+  const [solutionRequests, setSolutionRequests] = useState<
+    Record<string, SolutionRequestState>
+  >({});
+  const [requestingSolution, setRequestingSolution] = useState(false);
+  const [requestError, setRequestError] = useState<string | null>(null);
+  const [nowMs, setNowMs] = useState(() => Date.now());
+
+  useEffect(() => {
+    const timer = setInterval(() => setNowMs(Date.now()), 30_000);
+    return () => clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    fetch(`${API_BASE_URL}/oop/solution-requests`, {
+      credentials: "include",
+      cache: "no-store",
+    })
+      .then(async (res) => {
+        if (!res.ok) return;
+        const raw = await res.json();
+        const payload = raw?.data ?? raw;
+        const list = (payload?.requests ?? []) as Array<
+          SolutionRequestState & { challengeId: string; language: string }
+        >;
+        const map: Record<string, SolutionRequestState> = {};
+        for (const item of list) {
+          map[`${item.challengeId}:${item.language}`] = item;
+        }
+        setSolutionRequests(map);
+      })
+      .catch(() => {
+        // Ignore guest/offline errors
+      });
+  }, []);
 
   useEffect(() => {
     try {
@@ -942,16 +997,63 @@ export function OopClient() {
     setCode(challenge.starterCode[selectedLang]);
     setShowSolution(false);
     setCheckResult(null);
+    setRequestError(null);
   };
 
   const handleSelectLang = (lang: OopLanguage) => {
     setSelectedLang(lang);
-    setCode(
-      showSolution
-        ? activeChallenge.solutionCode[lang]
-        : activeChallenge.starterCode[lang],
-    );
+    setShowSolution(false);
+    setCode(activeChallenge.starterCode[lang]);
     setCheckResult(null);
+    setRequestError(null);
+  };
+
+  const reqKey = `${activeChallenge.id}:${selectedLang}`;
+  const currentReq = solutionRequests[reqKey];
+  const unlockAtMs = currentReq?.unlockAt ? Date.parse(currentReq.unlockAt) : 0;
+  const isSolutionUnlocked = Boolean(
+    currentReq?.requested && (currentReq.unlocked || (unlockAtMs > 0 && nowMs >= unlockAtMs)),
+  );
+  const liveRemainingMs =
+    currentReq?.requested && unlockAtMs > 0 ? Math.max(0, unlockAtMs - nowMs) : 0;
+
+  const handleRequestSolution = async () => {
+    if (requestingSolution) return;
+    setRequestingSolution(true);
+    setRequestError(null);
+    try {
+      const res = await fetch(`${API_BASE_URL}/oop/solution-requests`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          challengeId: activeChallenge.id,
+          language: selectedLang,
+          title: activeChallenge.title,
+          pillar: activeChallenge.pillar,
+          difficulty: activeChallenge.difficulty,
+          summary: activeChallenge.summary,
+          requirements: activeChallenge.requirements,
+          solutionCode: activeChallenge.solutionCode[selectedLang],
+        }),
+      });
+      if (res.status === 401) {
+        setRequestError("Please log in to request a 24-hour solution unlock with AI explanation.");
+        return;
+      }
+      if (!res.ok) {
+        throw new Error(`Failed to request solution (${res.status})`);
+      }
+      const raw = await res.json();
+      const data = (raw?.data ?? raw) as SolutionRequestState;
+      setSolutionRequests((prev) => ({ ...prev, [reqKey]: data }));
+    } catch (err) {
+      setRequestError(
+        err instanceof Error ? err.message : "Unable to submit solution request.",
+      );
+    } finally {
+      setRequestingSolution(false);
+    }
   };
 
   const handleRunCheck = () => {
@@ -1251,23 +1353,51 @@ export function OopClient() {
               ))}
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => {
-                  const nextShow = !showSolution;
-                  setShowSolution(nextShow);
-                  setCode(
-                    nextShow
-                      ? activeChallenge.solutionCode[selectedLang]
-                      : activeChallenge.starterCode[selectedLang],
-                  );
+                  setShowSolution(false);
+                  setCode(activeChallenge.starterCode[selectedLang]);
                   setCheckResult(null);
                 }}
                 className="rounded-lg border border-border bg-surface-muted px-3 py-1.5 text-xs font-medium text-foreground hover:border-accent/40"
               >
-                {showSolution ? "Reset to Starter" : "View Solution"}
+                Reset Starter
               </button>
+
+              {isSolutionUnlocked ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const nextShow = !showSolution;
+                    setShowSolution(nextShow);
+                    setCode(
+                      nextShow
+                        ? activeChallenge.solutionCode[selectedLang]
+                        : activeChallenge.starterCode[selectedLang],
+                    );
+                    setCheckResult(null);
+                  }}
+                  className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20"
+                >
+                  {showSolution ? "Hide Solution" : "View Solution & AI Explain"}
+                </button>
+              ) : currentReq?.requested ? (
+                <span className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-amber-800 dark:text-amber-300">
+                  Unlocks in {formatCountdown(liveRemainingMs)}
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  disabled={requestingSolution}
+                  onClick={() => void handleRequestSolution()}
+                  className="rounded-lg border border-border bg-surface-muted px-3 py-1.5 text-xs font-medium text-foreground hover:border-accent/40 disabled:opacity-50"
+                >
+                  {requestingSolution ? "Requesting..." : "Request Solution (24h)"}
+                </button>
+              )}
+
               <button
                 type="button"
                 onClick={handleRunCheck}
@@ -1277,6 +1407,32 @@ export function OopClient() {
               </button>
             </div>
           </div>
+
+          {requestError && (
+            <div className="rounded-xl border border-red-500/30 bg-red-500/5 px-4 py-2.5 text-xs text-red-700 dark:text-red-300">
+              {requestError}
+            </div>
+          )}
+
+          {currentReq?.requested && !isSolutionUnlocked && (
+            <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-900 dark:text-amber-200">
+              <p className="font-semibold">
+                Solution &amp; AI Explanation requested — unlocks in {formatCountdown(liveRemainingMs)}
+              </p>
+              <p className="mt-1 opacity-85">
+                Keep practicing on your own! After 24 hours ({new Date(currentReq.unlockAt ?? "").toLocaleString()}), the reference solution and AI-generated design breakdown will unlock here.
+              </p>
+            </div>
+          )}
+
+          {showSolution && isSolutionUnlocked && currentReq?.aiExplanation && (
+            <div className="rounded-xl border border-accent/30 bg-accent-soft/25 p-4 space-y-2">
+              <p className="text-xs font-bold uppercase tracking-wider text-accent">
+                AI Solution Explanation ({selectedLang})
+              </p>
+              <ProblemStatementRenderer content={currentReq.aiExplanation} />
+            </div>
+          )}
 
           <textarea
             value={code}

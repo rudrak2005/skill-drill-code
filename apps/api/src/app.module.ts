@@ -21,6 +21,7 @@ import { RecommendationsModule } from "./modules/recommendations/recommendations
 import { RoadmapModule } from "./modules/roadmap/roadmap.module.js";
 import { SqlWorkspaceModule } from "./modules/sql-workspace/sql-workspace.module.js";
 import { DbmsModule } from "./modules/dbms/dbms.module.js";
+import { OopModule } from "./modules/oop/oop.module.js";
 import { AssessmentsModule } from "./modules/assessments/assessments.module.js";
 import { PassportModule } from "./modules/passport/passport.module.js";
 import { SystemDesignModule } from "./modules/system-design/system-design.module.js";
@@ -64,6 +65,7 @@ import { AdminModule } from "./modules/admin/admin.module.js";
     RoadmapModule,
     SqlWorkspaceModule,
     DbmsModule,
+    OopModule,
     AssessmentsModule,
     PassportModule,
     SystemDesignModule,

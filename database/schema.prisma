@@ -2354,3 +2354,18 @@ model PlatformSetting {
   updatedBy String?  @db.Uuid
   updatedAt DateTime @updatedAt
 }
+
+model OopSolutionRequest {
+  id            String   @id @default(uuid()) @db.Uuid
+  userId        String   @db.Uuid
+  challengeId   String   @db.VarChar(80)
+  language      String   @db.VarChar(24)
+  requestedAt   DateTime @default(now())
+  unlockAt      DateTime
+  aiExplanation String?  @db.Text
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@unique([userId, challengeId, language])
+  @@index([userId, challengeId])
+}
