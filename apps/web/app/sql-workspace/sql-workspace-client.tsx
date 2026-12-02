@@ -112,6 +112,8 @@ export function SqlWorkspaceClient() {
   const [activeTab, setActiveTab] = useState<"results" | "performance" | "submissions">("results");
   const [viewMode, setViewMode] = useState<"library" | "workspace">("library");
   const [failedSlugs, setFailedSlugs] = useState<Set<string>>(() => new Set());
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [drawerSearch, setDrawerSearch] = useState("");
 
   const loadChallenges = useCallback(async () => {
     setLoadingList(true);
@@ -338,37 +340,71 @@ export function SqlWorkspaceClient() {
     );
   }
 
+  const currentIdx = challenges.findIndex((c) => c.slug === selectedSlug);
+  const prevChallenge = currentIdx > 0 ? challenges[currentIdx - 1] : null;
+  const nextChallenge =
+    currentIdx >= 0 && currentIdx < challenges.length - 1
+      ? challenges[currentIdx + 1]
+      : null;
+  const solvedTotal = challenges.filter((c) => c.solved).length;
+  const drawerFiltered = challenges.filter((c) => {
+    const q = drawerSearch.trim().toLowerCase();
+    if (!q) return true;
+    return `${c.title} ${c.topic} ${c.difficulty}`.toLowerCase().includes(q);
+  });
+
   return (
-    <main className="mx-auto max-w-6xl space-y-6">
-      {/* Header & Challenge Selector */}
-      <div>
-        <button
-          type="button"
-          onClick={() => setViewMode("library")}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted transition hover:text-accent"
-        >
-          <span aria-hidden="true">←</span>
-          All SQL Challenges
-        </button>
-      </div>
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-            SQL Workspace
-          </h1>
-          <p className="mt-1 text-sm text-muted">
-            Write and validate SQL queries against isolated sandbox schemas with query plan inspection.
-          </p>
+    <main className="mx-auto max-w-7xl space-y-5">
+      {/* Aligned Workspace Action Bar (includes in-page SQL Challenges drawer trigger) */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-surface px-4 py-3 shadow-xs">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setViewMode("library")}
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-border bg-background px-3 text-xs font-semibold text-foreground transition hover:border-accent/50 hover:text-accent"
+          >
+            <span aria-hidden="true">←</span>
+            All Challenges
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setDrawerOpen((prev) => !prev)}
+            className="inline-flex h-9 items-center gap-2 rounded-xl border border-accent/35 bg-accent-soft/50 px-3 text-xs font-semibold text-accent transition hover:bg-accent-soft"
+          >
+            <span aria-hidden="true">☰</span>
+            SQL Challenges ({challenges.length})
+          </button>
+
+          <div className="hidden items-center gap-1 sm:flex">
+            <button
+              type="button"
+              disabled={!prevChallenge}
+              onClick={() => prevChallenge && setSelectedSlug(prevChallenge.slug)}
+              className="inline-flex h-9 items-center rounded-xl border border-border bg-background px-2.5 text-xs font-medium text-muted transition hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              ‹ Prev
+            </button>
+            <button
+              type="button"
+              disabled={!nextChallenge}
+              onClick={() => nextChallenge && setSelectedSlug(nextChallenge.slug)}
+              className="inline-flex h-9 items-center rounded-xl border border-border bg-background px-2.5 text-xs font-medium text-muted transition hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              Next ›
+            </button>
+          </div>
         </div>
 
-        <div className="w-full sm:w-80">
-          <label className="block text-xs font-semibold text-muted mb-1.5">
-            Select challenge
-          </label>
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold tabular-nums text-emerald-700 dark:text-emerald-300">
+            {solvedTotal} / {challenges.length} Solved
+          </span>
           <select
+            aria-label="Select SQL challenge"
             value={selectedSlug}
             onChange={(e) => setSelectedSlug(e.target.value)}
-            className="h-10 w-full rounded-xl border border-border bg-surface px-3 text-sm text-foreground outline-none focus:border-accent focus:ring-2 focus:ring-accent/15"
+            className="h-9 max-w-[260px] rounded-xl border border-border bg-background px-3 text-xs font-medium text-foreground outline-none focus:border-accent"
           >
             {challenges.map((c) => (
               <option key={c.slug} value={c.slug}>
@@ -378,18 +414,103 @@ export function SqlWorkspaceClient() {
             ))}
           </select>
         </div>
-      </header>
+      </div>
+
+      {/* In-Page SQL Challenges Slide-Over Drawer */}
+      {drawerOpen && (
+        <div className="fixed inset-0 z-50 flex">
+          <button
+            type="button"
+            aria-label="Close SQL challenges drawer"
+            onClick={() => setDrawerOpen(false)}
+            className="fixed inset-0 bg-slate-950/35"
+          />
+          <aside className="relative z-10 flex h-full w-full max-w-sm flex-col border-r border-border bg-surface shadow-2xl">
+            <div className="flex items-center justify-between border-b border-border px-4 py-3.5">
+              <div>
+                <h2 className="text-sm font-bold text-foreground">SQL Challenges</h2>
+                <p className="text-[11px] text-muted">
+                  {solvedTotal} solved of {challenges.length}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDrawerOpen(false)}
+                className="rounded-lg border border-border px-2.5 py-1 text-xs font-semibold text-muted hover:text-foreground"
+              >
+                ✕
+              </button>
+            </div>
+            <div className="border-b border-border p-3">
+              <input
+                type="search"
+                value={drawerSearch}
+                onChange={(e) => setDrawerSearch(e.target.value)}
+                placeholder="Search SQL challenges..."
+                className="h-9 w-full rounded-xl border border-border bg-background px-3 text-xs text-foreground outline-none focus:border-accent"
+              />
+            </div>
+            <div className="flex-1 space-y-1.5 overflow-y-auto p-3">
+              {drawerFiltered.map((c, idx) => {
+                const active = c.slug === selectedSlug;
+                const isFailed = !c.solved && failedSlugs.has(c.slug);
+                return (
+                  <button
+                    key={c.slug}
+                    type="button"
+                    onClick={() => {
+                      setSelectedSlug(c.slug);
+                      setDrawerOpen(false);
+                    }}
+                    className={`w-full rounded-xl border p-2.5 text-left transition ${
+                      active
+                        ? "border-accent bg-accent-soft/40"
+                        : c.solved
+                          ? "border-emerald-500/40 bg-emerald-500/5 hover:border-emerald-500"
+                          : isFailed
+                            ? "border-amber-500/40 bg-amber-500/5 hover:border-amber-500"
+                            : "border-border bg-background hover:border-accent/40"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-[10px] font-semibold text-muted">
+                        #{String(idx + 1).padStart(2, "0")} · {c.topic}
+                      </span>
+                      <span className="flex items-center gap-1">
+                        {c.solved && (
+                          <span className="rounded-full bg-emerald-500/20 px-1.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
+                            ✓
+                          </span>
+                        )}
+                        {isFailed && (
+                          <span className="rounded-full bg-amber-500/25 px-1.5 text-[10px] font-bold text-amber-800 dark:text-amber-300">
+                            !
+                          </span>
+                        )}
+                        <span className="rounded border border-border bg-surface px-1.5 py-0.5 text-[10px] text-muted">
+                          {displayDifficulty(c.difficulty)}
+                        </span>
+                      </span>
+                    </div>
+                    <p className="mt-1 text-xs font-semibold text-foreground">{c.title}</p>
+                  </button>
+                );
+              })}
+            </div>
+          </aside>
+        </div>
+      )}
 
       {/* Main Split Workspace */}
       {loadingDetail || !challengeDetail ? (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
           <div className="h-96 animate-pulse rounded-2xl border border-border bg-surface lg:col-span-5" />
           <div className="h-96 animate-pulse rounded-2xl border border-border bg-surface lg:col-span-7" />
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
+        <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
           {/* Left Panel: Problem Description & Schema Explorer */}
-          <div className="space-y-5 lg:col-span-5">
+          <div className="min-w-0 space-y-5 lg:sticky lg:top-[92px] lg:col-span-5 lg:max-h-[calc(100vh-116px)] lg:overflow-y-auto lg:pr-1">
             <section className="rounded-2xl border border-border bg-surface p-5 shadow-sm">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="inline-flex rounded-full border border-border bg-surface-muted px-2.5 py-0.5 text-xs font-medium text-muted">

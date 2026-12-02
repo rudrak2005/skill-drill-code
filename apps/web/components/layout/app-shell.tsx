@@ -19,11 +19,6 @@ import { Tooltip } from "../ui/tooltip";
 import { useToast } from "../ui/toast";
 import { AssistantWidget } from "../ai/assistant-widget";
 import { AdminShell } from "../admin/admin-shell";
-import {
-  WorkspaceListDrawer,
-  detectFocusWorkspace,
-  getFocusLabel,
-} from "./workspace-list-drawer";
 
 type NavItem = {
   label: string;
@@ -256,8 +251,6 @@ export function AppShell({
   const router = useRouter();
   const { notify } = useToast();
 
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [focusDrawerOpen, setFocusDrawerOpen] = useState(false);
   const [darkMode, setDarkMode] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [currentUser, setCurrentUser] =
@@ -266,8 +259,6 @@ export function AppShell({
   const isAuthRoute = AUTH_ROUTES.includes(pathname);
   const isLandingRoute = pathname === "/" || pathname === "/landing";
   const activeNavigation = getActiveNavigation(pathname);
-  const focusKind = detectFocusWorkspace(pathname);
-  const isFocusRoute = focusKind !== null;
 
   useEffect(() => {
     let cancelled = false;
@@ -318,24 +309,6 @@ export function AppShell({
     return () => window.cancelAnimationFrame(frameId);
   }, []);
 
-  useEffect(() => {
-    if (!mobileOpen) {
-      return;
-    }
-
-    function handleEscape(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        setMobileOpen(false);
-      }
-    }
-
-    document.addEventListener("keydown", handleEscape);
-
-    return () => {
-      document.removeEventListener("keydown", handleEscape);
-    };
-  }, [mobileOpen]);
-
   function toggleTheme() {
     const nextDark = !darkMode;
 
@@ -363,7 +336,6 @@ export function AppShell({
       ? `/problems?search=${encodeURIComponent(term)}`
       : "/problems";
 
-    setMobileOpen(false);
     router.push(destination);
   }
 
@@ -429,22 +401,9 @@ export function AppShell({
   return (
     <div className="min-h-screen">
       <header className="surface-glass fixed inset-x-0 top-0 z-40 flex h-[76px] items-center gap-3 px-4 sm:px-6 lg:px-7">
-        {isFocusRoute && focusKind && (
-          <Button
-            variant="outline"
-            size="sm"
-            aria-label={`Open ${getFocusLabel(focusKind)}`}
-            onClick={() => setFocusDrawerOpen((current) => !current)}
-            className="shrink-0 gap-2"
-          >
-            <Icon name={focusDrawerOpen ? "x" : "menu"} size={16} />
-            <span>{getFocusLabel(focusKind)}</span>
-          </Button>
-        )}
-
-        <div className="hidden shrink-0 items-center gap-4 lg:flex">
+        <div className="flex shrink-0 items-center gap-4">
           <Brand />
-          <nav aria-label="Primary navigation" className="flex items-center gap-1">
+          <nav aria-label="Primary navigation" className="hidden items-center gap-1 lg:flex">
             <Link
               href="/home"
               className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition ${
@@ -540,16 +499,6 @@ export function AppShell({
             />
           </nav>
         </div>
-
-        <Button
-          variant="outline"
-          size="icon"
-          aria-label={mobileOpen ? "Close navigation" : "Open navigation"}
-          className={isFocusRoute ? "hidden" : "lg:hidden"}
-          onClick={() => setMobileOpen((current) => !current)}
-        >
-          <Icon name={mobileOpen ? "x" : "menu"} size={19} />
-        </Button>
 
         <div className="min-w-0 flex-1">
           <form
@@ -699,39 +648,6 @@ export function AppShell({
           {children}
         </main>
       </div>
-
-      {mobileOpen && (
-        <div
-          className={`fixed inset-0 z-50 ${
-            isFocusRoute ? "" : "lg:hidden"
-          }`}
-        >
-          <button
-            type="button"
-            aria-label="Close navigation backdrop"
-            onClick={() => setMobileOpen(false)}
-            className="absolute inset-0 bg-slate-950/30"
-          />
-
-          <div className="absolute inset-y-0 left-0 pt-[76px]">
-            <Sidebar
-              mobile
-              active={activeNavigation}
-              onNavigate={() => setMobileOpen(false)}
-            />
-          </div>
-        </div>
-      )}
-
-      {isFocusRoute && focusKind && (
-        <WorkspaceListDrawer
-          kind={focusKind}
-          open={focusDrawerOpen}
-          pathname={pathname}
-          onClose={() => setFocusDrawerOpen(false)}
-          onOpenMainMenu={() => setMobileOpen(true)}
-        />
-      )}
     </div>
   );
 }
