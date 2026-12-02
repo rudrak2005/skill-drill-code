@@ -232,6 +232,16 @@ export function SystemDesignClient() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerSearch, setDrawerSearch] = useState("");
   const [leftTab, setLeftTab] = useState<"components" | "notes" | "copilot" | "scoring">("components");
+  const [isCanvasFullscreen, setIsCanvasFullscreen] = useState(false);
+
+  useEffect(() => {
+    if (!isCanvasFullscreen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsCanvasFullscreen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isCanvasFullscreen]);
 
   // Diagram AI Copilot state
   const [aiPrompt, setAiPrompt] = useState("");
@@ -1273,6 +1283,137 @@ export function SystemDesignClient() {
               )}
             </section>
           )}
+
+          {/* Selected Node Inspector (Left Panel) */}
+          {selectedNode && (
+            <section className="rounded-2xl border border-border bg-surface p-4 shadow-sm space-y-3">
+              <div className="flex items-center justify-between border-b border-border pb-2">
+                <h3 className="text-xs font-semibold uppercase tracking-wide text-foreground">
+                  Selected Node
+                </h3>
+                <span className="rounded-md bg-surface-muted px-2 py-0.5 text-[10px] font-semibold uppercase text-muted">
+                  {selectedNode.type}
+                </span>
+              </div>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="block text-xs font-semibold text-muted mb-1">Component label</label>
+                  <input
+                    type="text"
+                    value={selectedNode.label}
+                    onChange={(e) =>
+                      setNodes((prev) =>
+                        prev.map((n) =>
+                          n.id === selectedNode.id ? { ...n, label: e.target.value } : n
+                        )
+                      )
+                    }
+                    className="h-9 w-full rounded-xl border border-border bg-background px-3 text-xs text-foreground outline-none focus:border-accent"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-muted mb-1">Shape</label>
+                  <select
+                    value={selectedNode.shape ?? defaultShapeForType(selectedNode.type)}
+                    onChange={(e) =>
+                      setNodes((prev) =>
+                        prev.map((n) =>
+                          n.id === selectedNode.id
+                            ? { ...n, shape: e.target.value as NodeShape }
+                            : n
+                        )
+                      )
+                    }
+                    className="h-9 w-full rounded-xl border border-border bg-background px-2.5 text-xs text-foreground outline-none focus:border-accent"
+                  >
+                    <option value="card">Rectangle Card</option>
+                    <option value="pill">Pill / Oval</option>
+                    <option value="cylinder">Database Cylinder</option>
+                    <option value="gateway">Gateway Frame</option>
+                    <option value="dashed">Dashed Box</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-muted mb-1">Width × Height</label>
+                  <div className="flex items-center gap-1.5">
+                    <input
+                      type="number"
+                      min={120}
+                      max={340}
+                      value={selectedNode.width ?? 156}
+                      onChange={(e) =>
+                        setNodes((prev) =>
+                          prev.map((n) =>
+                            n.id === selectedNode.id
+                              ? { ...n, width: Math.max(120, Number(e.target.value) || 156) }
+                              : n
+                          )
+                        )
+                      }
+                      className="h-9 w-full rounded-xl border border-border bg-background px-2 text-xs text-foreground outline-none focus:border-accent"
+                    />
+                    <span className="text-xs text-muted">×</span>
+                    <input
+                      type="number"
+                      min={52}
+                      max={180}
+                      value={selectedNode.height ?? 62}
+                      onChange={(e) =>
+                        setNodes((prev) =>
+                          prev.map((n) =>
+                            n.id === selectedNode.id
+                              ? { ...n, height: Math.max(52, Number(e.target.value) || 62) }
+                              : n
+                          )
+                        )
+                      }
+                      className="h-9 w-full rounded-xl border border-border bg-background px-2 text-xs text-foreground outline-none focus:border-accent"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-muted mb-1">Node notes</label>
+                  <input
+                    type="text"
+                    value={selectedNode.notes || ""}
+                    onChange={(e) =>
+                      setNodes((prev) =>
+                        prev.map((n) =>
+                          n.id === selectedNode.id ? { ...n, notes: e.target.value } : n
+                        )
+                      )
+                    }
+                    className="h-9 w-full rounded-xl border border-border bg-background px-3 text-xs text-foreground outline-none focus:border-accent"
+                  />
+                </div>
+              </div>
+
+              <div className="flex justify-end gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setConnectSourceId(selectedNode.id)}
+                  className="rounded-xl border border-border px-3 py-1.5 text-xs font-medium text-foreground hover:bg-surface-muted"
+                >
+                  Connect from here
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setNodes((prev) => prev.filter((n) => n.id !== selectedNode.id));
+                    setEdges((prev) =>
+                      prev.filter(
+                        (e) => e.sourceId !== selectedNode.id && e.targetId !== selectedNode.id
+                      )
+                    );
+                    setSelectedNodeId(null);
+                  }}
+                  className="rounded-xl border border-border px-3 py-1.5 text-xs font-medium text-muted hover:bg-surface-muted"
+                >
+                  Delete
+                </button>
+              </div>
+            </section>
+          )}
         </aside>
 
         {/* Right: Problem Statement + Interactive Canvas + Inspector */}
@@ -1310,58 +1451,102 @@ export function SystemDesignClient() {
             );
           })()}
 
-          {/* Toolbar: Canvas Size, Zoom, Connect Hint */}
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4 py-2.5 text-xs text-muted">
-            <span>
-              {connectSourceId
-                ? "Click a target component to connect..."
-                : "Drag nodes to move. Drag bottom-right corner to resize."}
-            </span>
+          {/* Interactive Canvas + Fullscreen Preview Container */}
+          <div
+            className={
+              isCanvasFullscreen
+                ? "fixed inset-0 z-50 flex flex-col gap-3 bg-background p-4"
+                : "flex flex-col gap-3"
+            }
+          >
+            {/* Toolbar: Canvas Size, Zoom, Connect Hint, Fullscreen */}
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4 py-2.5 text-xs text-muted">
+              <div className="flex items-center gap-2">
+                {isCanvasFullscreen && (
+                  <span className="font-semibold text-foreground">{title || "System Design Preview"}</span>
+                )}
+                <span>
+                  {connectSourceId
+                    ? "Click a target component to connect..."
+                    : "Drag nodes to move. Drag bottom-right corner to resize."}
+                </span>
+              </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              {connectSourceId && (
+              <div className="flex flex-wrap items-center gap-2">
+                {isCanvasFullscreen && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveFlowStepIndex(0);
+                      setIsFlowRunning((prev) => !prev);
+                    }}
+                    className={`rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
+                      isFlowRunning
+                        ? "border-accent bg-accent text-white"
+                        : "border-border bg-background text-foreground hover:bg-surface-muted"
+                    }`}
+                  >
+                    {isFlowRunning ? "■ Stop flow" : "▶ Run flow"}
+                  </button>
+                )}
+                {connectSourceId && (
+                  <button
+                    type="button"
+                    onClick={() => setConnectSourceId(null)}
+                    className="font-semibold text-foreground hover:underline mr-2"
+                  >
+                    Cancel link
+                  </button>
+                )}
+                <label className="flex items-center gap-1">
+                  <span>Size:</span>
+                  <select
+                    value={`${canvasSize.width}x${canvasSize.height}`}
+                    onChange={(e) => {
+                      const [w, h] = e.target.value.split("x").map(Number);
+                      setCanvasSize({ width: w, height: h });
+                    }}
+                    className="rounded-lg border border-border bg-background px-2 py-1 text-xs text-foreground outline-none"
+                  >
+                    <option value="1200x700">1200 × 700</option>
+                    <option value="1400x820">1400 × 820</option>
+                    <option value="1800x1050">1800 × 1050</option>
+                    <option value="2400x1400">2400 × 1400</option>
+                  </select>
+                </label>
+
+                <label className="flex items-center gap-1">
+                  <span>Zoom:</span>
+                  <select
+                    value={zoomPercent}
+                    onChange={(e) => setZoomPercent(Number(e.target.value))}
+                    className="rounded-lg border border-border bg-background px-2 py-1 text-xs text-foreground outline-none"
+                  >
+                    <option value={75}>75%</option>
+                    <option value={100}>100%</option>
+                    <option value={125}>125%</option>
+                  </select>
+                </label>
+
                 <button
                   type="button"
-                  onClick={() => setConnectSourceId(null)}
-                  className="font-semibold text-foreground hover:underline mr-2"
+                  onClick={() => setIsCanvasFullscreen((prev) => !prev)}
+                  className="rounded-lg border border-border bg-background px-2.5 py-1 text-xs font-medium text-foreground hover:bg-surface-muted transition"
+                  title="Fullscreen preview with live run flow"
                 >
-                  Cancel link
+                  {isCanvasFullscreen ? "✕ Exit Fullscreen" : "⛶ Fullscreen Preview"}
                 </button>
-              )}
-              <label className="flex items-center gap-1">
-                <span>Size:</span>
-                <select
-                  value={`${canvasSize.width}x${canvasSize.height}`}
-                  onChange={(e) => {
-                    const [w, h] = e.target.value.split("x").map(Number);
-                    setCanvasSize({ width: w, height: h });
-                  }}
-                  className="rounded-lg border border-border bg-background px-2 py-1 text-xs text-foreground outline-none"
-                >
-                  <option value="1200x700">1200 × 700</option>
-                  <option value="1400x820">1400 × 820</option>
-                  <option value="1800x1050">1800 × 1050</option>
-                  <option value="2400x1400">2400 × 1400</option>
-                </select>
-              </label>
-
-              <label className="flex items-center gap-1">
-                <span>Zoom:</span>
-                <select
-                  value={zoomPercent}
-                  onChange={(e) => setZoomPercent(Number(e.target.value))}
-                  className="rounded-lg border border-border bg-background px-2 py-1 text-xs text-foreground outline-none"
-                >
-                  <option value={75}>75%</option>
-                  <option value={100}>100%</option>
-                  <option value={125}>125%</option>
-                </select>
-              </label>
+              </div>
             </div>
-          </div>
 
-          {/* Scrollable Viewport (Horizontal + Vertical Scrollbars) */}
-          <div className="h-[500px] w-full overflow-auto rounded-2xl border border-border bg-surface shadow-sm">
+            {/* Scrollable Viewport (Horizontal + Vertical Scrollbars) */}
+            <div
+              className={
+                isCanvasFullscreen
+                  ? "flex-1 w-full overflow-auto rounded-2xl border border-border bg-surface shadow-sm"
+                  : "h-[500px] w-full overflow-auto rounded-2xl border border-border bg-surface shadow-sm"
+              }
+            >
             <div
               onPointerMove={handleCanvasPointerMove}
               onPointerUp={handleCanvasPointerUp}
@@ -1561,129 +1746,7 @@ export function SystemDesignClient() {
               </div>
             </section>
           )}
-
-          {/* Selected Node Inspector (Label, Notes, Shape, Size, Connect, Delete) */}
-          {selectedNode && (
-            <section className="rounded-2xl border border-border bg-surface p-4 shadow-sm space-y-3">
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
-                <div>
-                  <label className="block text-xs font-semibold text-muted mb-1">Component label</label>
-                  <input
-                    type="text"
-                    value={selectedNode.label}
-                    onChange={(e) =>
-                      setNodes((prev) =>
-                        prev.map((n) =>
-                          n.id === selectedNode.id ? { ...n, label: e.target.value } : n
-                        )
-                      )
-                    }
-                    className="h-9 w-full rounded-xl border border-border bg-background px-3 text-xs text-foreground outline-none focus:border-accent"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-muted mb-1">Shape</label>
-                  <select
-                    value={selectedNode.shape ?? defaultShapeForType(selectedNode.type)}
-                    onChange={(e) =>
-                      setNodes((prev) =>
-                        prev.map((n) =>
-                          n.id === selectedNode.id
-                            ? { ...n, shape: e.target.value as NodeShape }
-                            : n
-                        )
-                      )
-                    }
-                    className="h-9 w-full rounded-xl border border-border bg-background px-2.5 text-xs text-foreground outline-none focus:border-accent"
-                  >
-                    <option value="card">Rectangle Card</option>
-                    <option value="pill">Pill / Oval</option>
-                    <option value="cylinder">Database Cylinder</option>
-                    <option value="gateway">Gateway Frame</option>
-                    <option value="dashed">Dashed Box</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-muted mb-1">Width × Height</label>
-                  <div className="flex items-center gap-1.5">
-                    <input
-                      type="number"
-                      min={120}
-                      max={340}
-                      value={selectedNode.width ?? 156}
-                      onChange={(e) =>
-                        setNodes((prev) =>
-                          prev.map((n) =>
-                            n.id === selectedNode.id
-                              ? { ...n, width: Math.max(120, Number(e.target.value) || 156) }
-                              : n
-                          )
-                        )
-                      }
-                      className="h-9 w-full rounded-xl border border-border bg-background px-2 text-xs text-foreground outline-none focus:border-accent"
-                    />
-                    <span className="text-xs text-muted">×</span>
-                    <input
-                      type="number"
-                      min={52}
-                      max={180}
-                      value={selectedNode.height ?? 62}
-                      onChange={(e) =>
-                        setNodes((prev) =>
-                          prev.map((n) =>
-                            n.id === selectedNode.id
-                              ? { ...n, height: Math.max(52, Number(e.target.value) || 62) }
-                              : n
-                          )
-                        )
-                      }
-                      className="h-9 w-full rounded-xl border border-border bg-background px-2 text-xs text-foreground outline-none focus:border-accent"
-                    />
-                  </div>
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-muted mb-1">Node notes</label>
-                  <input
-                    type="text"
-                    value={selectedNode.notes || ""}
-                    onChange={(e) =>
-                      setNodes((prev) =>
-                        prev.map((n) =>
-                          n.id === selectedNode.id ? { ...n, notes: e.target.value } : n
-                        )
-                      )
-                    }
-                    className="h-9 w-full rounded-xl border border-border bg-background px-3 text-xs text-foreground outline-none focus:border-accent"
-                  />
-                </div>
-              </div>
-
-              <div className="flex justify-end gap-2 pt-1">
-                <button
-                  type="button"
-                  onClick={() => setConnectSourceId(selectedNode.id)}
-                  className="rounded-xl border border-border px-3 py-1.5 text-xs font-medium text-foreground hover:bg-surface-muted"
-                >
-                  Connect from here
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setNodes((prev) => prev.filter((n) => n.id !== selectedNode.id));
-                    setEdges((prev) =>
-                      prev.filter(
-                        (e) => e.sourceId !== selectedNode.id && e.targetId !== selectedNode.id
-                      )
-                    );
-                    setSelectedNodeId(null);
-                  }}
-                  className="rounded-xl border border-border px-3 py-1.5 text-xs font-medium text-muted hover:bg-surface-muted"
-                >
-                  Delete
-                </button>
-              </div>
-            </section>
-          )}
+          </div>
         </div>
       </div>
     </main>
