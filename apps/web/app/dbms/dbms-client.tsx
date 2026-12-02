@@ -361,23 +361,13 @@ export function DbmsClient() {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold tabular-nums text-emerald-700 dark:text-emerald-300">
-            {mastery.masteredCount} / {mastery.totalCount} Mastered
-          </span>
-          <select
-            aria-label="Select DBMS scenario"
-            value={selectedSlug}
-            onChange={(e) => setSelectedSlug(e.target.value)}
-            className="h-9 max-w-[260px] rounded-xl border border-border bg-background px-3 text-xs font-medium text-foreground outline-none focus:border-accent"
-          >
-            {scenarios.map((s) => (
-              <option key={s.slug} value={s.slug}>
-                {s.mastered ? "✓ " : ""}
-                {s.title} ({displayLabel(s.difficulty)})
-              </option>
-            ))}
-          </select>
+        <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5 rounded-xl border border-border bg-surface-muted/60 px-3 py-1.5">
+            <span className="text-xs font-medium text-muted">Mastered</span>
+            <span className="font-mono text-xs font-semibold tabular-nums text-foreground">
+              {mastery.masteredCount}/{mastery.totalCount}
+            </span>
+          </div>
         </div>
       </div>
 

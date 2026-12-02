@@ -396,23 +396,13 @@ export function SqlWorkspaceClient() {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold tabular-nums text-emerald-700 dark:text-emerald-300">
-            {solvedTotal} / {challenges.length} Solved
-          </span>
-          <select
-            aria-label="Select SQL challenge"
-            value={selectedSlug}
-            onChange={(e) => setSelectedSlug(e.target.value)}
-            className="h-9 max-w-[260px] rounded-xl border border-border bg-background px-3 text-xs font-medium text-foreground outline-none focus:border-accent"
-          >
-            {challenges.map((c) => (
-              <option key={c.slug} value={c.slug}>
-                {c.solved ? "✓ " : ""}
-                {c.title} ({displayDifficulty(c.difficulty)})
-              </option>
-            ))}
-          </select>
+        <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5 rounded-xl border border-border bg-surface-muted/60 px-3 py-1.5">
+            <span className="text-xs font-medium text-muted">Solved</span>
+            <span className="font-mono text-xs font-semibold tabular-nums text-foreground">
+              {solvedTotal}/{challenges.length}
+            </span>
+          </div>
         </div>
       </div>
 
