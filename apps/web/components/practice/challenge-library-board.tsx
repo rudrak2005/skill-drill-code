@@ -1,0 +1,446 @@
+"use client";
+
+import { useMemo, useState } from "react";
+
+export type ChallengeDifficulty =
+  | "ROOKIE"
+  | "CORE"
+  | "ELITE"
+  | "APEX"
+  | "QUANTUM"
+  | "MINDBEND";
+
+export interface LibraryChallengeItem {
+  id: string;
+  code?: string;
+  title: string;
+  topic: string;
+  difficulty: string;
+  summary?: string;
+  solved?: boolean;
+  failed?: boolean;
+}
+
+const DIFFICULTY_META: Array<{
+  id: ChallengeDifficulty;
+  step: string;
+  label: string;
+  subtitle: string;
+  offsetClass: string;
+}> = [
+  { id: "ROOKIE", step: "01", label: "Rookie", subtitle: "Basic", offsetClass: "lg:translate-y-0" },
+  { id: "CORE", step: "02", label: "Core", subtitle: "Easy", offsetClass: "lg:translate-y-4" },
+  { id: "ELITE", step: "03", label: "Elite", subtitle: "Medium", offsetClass: "lg:translate-y-0" },
+  { id: "APEX", step: "04", label: "Apex", subtitle: "Hard", offsetClass: "lg:translate-y-4" },
+  { id: "QUANTUM", step: "05", label: "Quantum", subtitle: "Complex", offsetClass: "lg:translate-y-0" },
+  { id: "MINDBEND", step: "06", label: "Mindbend", subtitle: "Unique", offsetClass: "lg:translate-y-4" },
+];
+
+const DIFFICULTY_ORDER: Record<string, number> = {
+  ROOKIE: 1,
+  CORE: 2,
+  ELITE: 3,
+  APEX: 4,
+  QUANTUM: 5,
+  MINDBEND: 6,
+};
+
+function normalizeDifficulty(value: string): ChallengeDifficulty {
+  const upper = value.toUpperCase();
+  if (upper in DIFFICULTY_ORDER) {
+    return upper as ChallengeDifficulty;
+  }
+  if (upper === "EASY" || upper === "BASIC") return "ROOKIE";
+  if (upper === "MEDIUM") return "ELITE";
+  if (upper === "HARD") return "APEX";
+  return "CORE";
+}
+
+function displayDifficulty(value: string): string {
+  const norm = normalizeDifficulty(value);
+  return norm.charAt(0) + norm.slice(1).toLowerCase();
+}
+
+function chunkIntoColumns<T>(items: T[], maxRows = 3): T[][] {
+  const cols: T[][] = [];
+  for (let i = 0; i < items.length; i += maxRows) {
+    cols.push(items.slice(i, i + maxRows));
+  }
+  return cols;
+}
+
+interface ChallengeLibraryBoardProps {
+  trackLabel: string;
+  heading: string;
+  subtitle: string;
+  items: LibraryChallengeItem[];
+  onSelectChallenge: (item: LibraryChallengeItem) => void;
+  actionLabel?: string;
+}
+
+/**
+ * Reusable DSA-style Problem Library & Topic Flow Board for SQL, DBMS,
+ * System Design, and OOP practice tracks.
+ */
+export function ChallengeLibraryBoard({
+  trackLabel,
+  heading,
+  subtitle,
+  items,
+  onSelectChallenge,
+  actionLabel = "Solve",
+}: ChallengeLibraryBoardProps) {
+  const [search, setSearch] = useState("");
+  const [selectedDifficulty, setSelectedDifficulty] = useState<string>("");
+  const [selectedTopic, setSelectedTopic] = useState<string>("ALL");
+  const [topicsExpanded, setTopicsExpanded] = useState(false);
+
+  const tierCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const item of items) {
+      const diff = normalizeDifficulty(item.difficulty);
+      counts[diff] = (counts[diff] ?? 0) + 1;
+    }
+    return counts;
+  }, [items]);
+
+  const filteredItems = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return items.filter((item) => {
+      if (selectedDifficulty && normalizeDifficulty(item.difficulty) !== selectedDifficulty) {
+        return false;
+      }
+      if (q) {
+        const hay = `${item.code ?? ""} ${item.title} ${item.topic} ${item.summary ?? ""}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [items, search, selectedDifficulty]);
+
+  const topicGroups = useMemo(() => {
+    const map = new Map<string, LibraryChallengeItem[]>();
+    for (const item of filteredItems) {
+      const bucket = map.get(item.topic) ?? [];
+      bucket.push(item);
+      map.set(item.topic, bucket);
+    }
+    return Array.from(map.entries()).map(([topic, list]) => ({
+      topic,
+      items: [...list].sort(
+        (a, b) =>
+          (DIFFICULTY_ORDER[normalizeDifficulty(a.difficulty)] ?? 99) -
+            (DIFFICULTY_ORDER[normalizeDifficulty(b.difficulty)] ?? 99) ||
+          a.title.localeCompare(b.title),
+      ),
+    }));
+  }, [filteredItems]);
+
+  const visibleGroups =
+    selectedTopic === "ALL"
+      ? topicGroups
+      : topicGroups.filter((g) => g.topic === selectedTopic);
+
+  const collapsedLimit = 14;
+  const visibleTopicChips = topicsExpanded
+    ? topicGroups
+    : topicGroups.slice(0, collapsedLimit);
+
+  const solvedTotal = items.filter((i) => i.solved).length;
+
+  return (
+    <div className="space-y-6">
+      {/* Header matching DSA Problem Library */}
+      <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wider text-accent">
+            {trackLabel}
+          </p>
+          <h1 className="mt-1 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+            {heading}
+          </h1>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">
+            {subtitle}
+          </p>
+        </div>
+        <div className="flex items-center gap-3">
+          <div className="rounded-xl border border-border bg-surface px-4 py-3">
+            <p className="text-xs text-muted">Solved</p>
+            <p className="mt-1 text-2xl font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">
+              {solvedTotal}
+            </p>
+          </div>
+          <div className="rounded-xl border border-border bg-surface px-4 py-3">
+            <p className="text-xs text-muted">Challenges</p>
+            <p className="mt-1 text-2xl font-semibold tabular-nums text-foreground">
+              {items.length}
+            </p>
+          </div>
+        </div>
+      </header>
+
+      {/* 6 Arena Level Cards */}
+      <section className="relative overflow-hidden rounded-3xl border border-border bg-surface p-5 shadow-sm sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-accent">
+              Progression Path · 6 Levels
+            </p>
+            <h2 className="mt-0.5 text-base font-semibold text-foreground sm:text-lg">
+              Choose Your Level
+            </h2>
+          </div>
+          {selectedDifficulty && (
+            <button
+              type="button"
+              onClick={() => setSelectedDifficulty("")}
+              className="rounded-full border border-border px-3 py-1 text-xs font-medium text-muted hover:text-foreground"
+            >
+              Show All Levels
+            </button>
+          )}
+        </div>
+
+        <div className="mt-4 grid grid-cols-2 gap-3 pb-3 sm:grid-cols-3 lg:grid-cols-6">
+          {DIFFICULTY_META.map((node) => {
+            const isSelected = selectedDifficulty === node.id;
+            const count = tierCounts[node.id] ?? 0;
+            return (
+              <button
+                key={node.id}
+                type="button"
+                onClick={() => setSelectedDifficulty(isSelected ? "" : node.id)}
+                className={`flex flex-col items-start rounded-2xl border p-3.5 text-left transition ${node.offsetClass} ${
+                  isSelected
+                    ? "border-accent bg-accent text-accent-foreground shadow-md"
+                    : "border-border bg-background/95 text-foreground hover:-translate-y-0.5 hover:border-accent/50"
+                }`}
+              >
+                <div className="flex w-full items-center justify-between">
+                  <span
+                    className={`rounded-md px-1.5 py-0.5 font-mono text-[10px] font-bold ${
+                      isSelected ? "bg-white/20 text-accent-foreground" : "bg-accent-soft text-accent"
+                    }`}
+                  >
+                    L{node.step}
+                  </span>
+                  <span
+                    className={`font-mono text-[11px] font-semibold ${
+                      isSelected ? "text-accent-foreground/90" : "text-muted"
+                    }`}
+                  >
+                    {count} Qs
+                  </span>
+                </div>
+                <p className="mt-2.5 text-sm font-bold tracking-tight">{node.label}</p>
+                <p className={`text-[11px] ${isSelected ? "text-accent-foreground/80" : "text-muted"}`}>
+                  {node.subtitle}
+                </p>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Search Bar */}
+      <div className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-4 sm:flex-row sm:items-center">
+        <input
+          type="search"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search challenges by title, topic, or keyword..."
+          className="h-10 flex-1 rounded-xl border border-border bg-background px-3.5 text-sm text-foreground outline-none focus:border-accent"
+        />
+        {(search || selectedDifficulty || selectedTopic !== "ALL") && (
+          <button
+            type="button"
+            onClick={() => {
+              setSearch("");
+              setSelectedDifficulty("");
+              setSelectedTopic("ALL");
+            }}
+            className="h-10 rounded-xl border border-border px-4 text-xs font-medium text-muted hover:bg-surface-muted hover:text-foreground"
+          >
+            Clear Filters
+          </button>
+        )}
+      </div>
+
+      {/* Compact LeetCode-style Topic Bar */}
+      <div className="rounded-2xl border border-border bg-surface p-3.5">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5">
+          <button
+            type="button"
+            onClick={() => setSelectedTopic("ALL")}
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition ${
+              selectedTopic === "ALL"
+                ? "bg-accent font-semibold text-accent-foreground shadow-2xs"
+                : "text-foreground hover:text-accent"
+            }`}
+          >
+            <span>All Topics</span>
+            <span
+              className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold tabular-nums ${
+                selectedTopic === "ALL"
+                  ? "bg-white/20 text-accent-foreground"
+                  : "bg-surface-muted text-muted"
+              }`}
+            >
+              {filteredItems.length}
+            </span>
+          </button>
+
+          {visibleTopicChips.map((g) => {
+            const isActive = selectedTopic === g.topic;
+            return (
+              <button
+                key={g.topic}
+                type="button"
+                onClick={() => setSelectedTopic(isActive ? "ALL" : g.topic)}
+                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs transition ${
+                  isActive
+                    ? "bg-accent font-semibold text-accent-foreground shadow-2xs"
+                    : "text-foreground/90 hover:bg-surface-muted hover:text-accent"
+                }`}
+              >
+                <span>{g.topic}</span>
+                <span
+                  className={`rounded-full px-1.5 py-0.5 text-[10px] font-medium tabular-nums ${
+                    isActive
+                      ? "bg-white/20 text-accent-foreground"
+                      : "bg-surface-muted text-muted"
+                  }`}
+                >
+                  {g.items.length}
+                </span>
+              </button>
+            );
+          })}
+
+          {topicGroups.length > collapsedLimit && (
+            <button
+              type="button"
+              onClick={() => setTopicsExpanded((prev) => !prev)}
+              className="ml-auto rounded-full px-2.5 py-1 text-xs font-medium text-muted hover:bg-surface-muted hover:text-foreground"
+            >
+              {topicsExpanded ? "Collapse ^" : `Expand (${topicGroups.length - collapsedLimit} more) v`}
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Topic Flow Roadmap */}
+      <div className="relative overflow-hidden rounded-3xl border border-border bg-surface p-4 shadow-sm sm:p-5">
+        {visibleGroups.length === 0 ? (
+          <div className="py-10 text-center text-sm text-muted">
+            No challenges match your current filters.
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {visibleGroups.map((group, groupIdx) => {
+              const solvedCount = group.items.filter((i) => i.solved).length;
+              const columns = chunkIntoColumns(group.items, 3);
+
+              return (
+                <div
+                  key={group.topic}
+                  className="flex flex-col gap-3 rounded-2xl border border-border bg-background/90 p-3 lg:flex-row lg:items-center lg:gap-0"
+                >
+                  {/* Left: Topic Node */}
+                  <div className="flex shrink-0 items-center lg:w-48">
+                    <div className="w-full rounded-xl border-2 border-accent/60 bg-surface p-2.5 shadow-2xs">
+                      <div className="flex items-center justify-between gap-1.5">
+                        <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-accent font-mono text-[9px] font-bold text-accent-foreground">
+                          {String(groupIdx + 1).padStart(2, "0")}
+                        </span>
+                        <span className="font-mono text-[10px] font-semibold text-muted">
+                          {solvedCount}/{group.items.length}
+                        </span>
+                      </div>
+                      <h3 className="mt-1 truncate text-xs font-bold text-foreground">
+                        {group.topic}
+                      </h3>
+                    </div>
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 28 16"
+                      className="hidden h-4 w-7 shrink-0 text-accent lg:block"
+                      fill="none"
+                    >
+                      <circle cx="2" cy="8" r="2" className="fill-accent" />
+                      <line x1="4" y1="8" x2="23" y2="8" stroke="currentColor" strokeWidth="1.8" />
+                      <polyline points="18,4 24,8 18,12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </div>
+
+                  {/* Right: Horizontal Scrollable Columns */}
+                  <div className="min-w-0 flex-1 overflow-x-auto pb-1.5">
+                    <div className="flex w-max flex-nowrap items-stretch gap-2.5">
+                      {columns.map((colItems, colIdx) => (
+                        <div key={`${group.topic}-col-${colIdx}`} className="flex flex-col gap-2">
+                          {colItems.map((item, rowIdx) => {
+                            const code = item.code || `#${String(colIdx * 3 + rowIdx + 1).padStart(2, "0")}`;
+                            const isSolved = Boolean(item.solved);
+                            const isFailed = !isSolved && Boolean(item.failed);
+
+                            return (
+                              <button
+                                key={item.id}
+                                type="button"
+                                onClick={() => onSelectChallenge(item)}
+                                className={`group flex w-[168px] flex-col justify-between rounded-xl border p-2.5 text-left transition hover:-translate-y-0.5 hover:border-accent hover:shadow-xs ${
+                                  isSolved
+                                    ? "border-emerald-500/70 bg-emerald-500/10"
+                                    : isFailed
+                                      ? "border-amber-500/70 bg-amber-500/10"
+                                      : "border-border bg-surface"
+                                }`}
+                              >
+                                <div className="flex items-center justify-between gap-1">
+                                  <span className="rounded bg-accent-soft px-1.5 py-0.5 font-mono text-[9px] font-bold text-accent">
+                                    {code}
+                                  </span>
+                                  <div className="flex items-center gap-1">
+                                    {isSolved && (
+                                      <span className="rounded-full bg-emerald-500/20 px-1 text-[9px] font-bold text-emerald-700 dark:text-emerald-300">
+                                        ✓
+                                      </span>
+                                    )}
+                                    {isFailed && (
+                                      <span className="rounded-full bg-amber-500/25 px-1 text-[9px] font-bold text-amber-800 dark:text-amber-300">
+                                        !
+                                      </span>
+                                    )}
+                                    <span className="rounded border border-border bg-surface-muted px-1.5 py-0.5 text-[9px] font-medium text-muted">
+                                      {displayDifficulty(item.difficulty)}
+                                    </span>
+                                  </div>
+                                </div>
+
+                                <p
+                                  title={item.title}
+                                  className="mt-1.5 line-clamp-2 text-xs font-semibold text-foreground group-hover:text-accent"
+                                >
+                                  {item.title}
+                                </p>
+
+                                <div className="mt-1.5 flex items-center justify-between text-[10px] text-muted">
+                                  <span>{item.topic}</span>
+                                  <span className="font-semibold text-accent">{actionLabel} →</span>
+                                </div>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

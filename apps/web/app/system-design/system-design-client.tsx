@@ -2,6 +2,129 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  ChallengeLibraryBoard,
+  type LibraryChallengeItem,
+} from "../../components/practice/challenge-library-board";
+
+const SYSTEM_DESIGN_CHALLENGES: Array<{
+  id: string;
+  code: string;
+  title: string;
+  topic: string;
+  difficulty: string;
+  brief: string;
+  starterNotes: string;
+}> = [
+  {
+    id: "sd-url-shortener",
+    code: "SD-01",
+    title: "Design a URL Shortener (TinyURL)",
+    topic: "Caching & Storage",
+    difficulty: "ROOKIE",
+    brief: "Design a URL shortening service supporting 100M DAU, 10:1 read/write ratio, custom aliases, and 301/302 redirects under 20ms p99.",
+    starterNotes: "1. Base62 key generation / KGS\n2. Redis read-through cache for hot short codes\n3. Partitioned key-value store + analytics queue",
+  },
+  {
+    id: "sd-rate-limiter",
+    code: "SD-02",
+    title: "Distributed API Rate Limiter",
+    topic: "Caching & Storage",
+    difficulty: "CORE",
+    brief: "Build a distributed rate limiter at the API gateway supporting token bucket and sliding window rules across multi-region edge nodes.",
+    starterNotes: "1. Token bucket / sliding window log in Redis Lua\n2. Fail-open vs fail-closed policy\n3. Rate limit headers (X-RateLimit-Remaining)",
+  },
+  {
+    id: "sd-distributed-cache",
+    code: "SD-03",
+    title: "Distributed LRU Cache Cluster",
+    topic: "Caching & Storage",
+    difficulty: "ELITE",
+    brief: "Architect a fault-tolerant distributed cache with consistent hashing, hot-key mitigation, replication, and eviction.",
+    starterNotes: "1. Consistent hashing ring with virtual nodes\n2. Read replicas & local L1 cache for hot keys\n3. Lease / singleflight to prevent cache stampede",
+  },
+  {
+    id: "sd-notification-service",
+    code: "SD-04",
+    title: "Multi-Channel Notification System",
+    topic: "Messaging & Real-Time",
+    difficulty: "CORE",
+    brief: "Design a reliable notification pipeline delivering Push, SMS, and Email with user preferences, retries, and dead-letter queues.",
+    starterNotes: "1. Priority queues (transactional vs marketing)\n2. Kafka + worker pools per provider\n3. Deduplication & exponential backoff",
+  },
+  {
+    id: "sd-realtime-chat",
+    code: "SD-05",
+    title: "Real-Time Chat & Presence (WhatsApp)",
+    topic: "Messaging & Real-Time",
+    difficulty: "ELITE",
+    brief: "Support 1-on-1 & group messaging, online/last-seen presence, read receipts, and offline message sync over WebSockets.",
+    starterNotes: "1. Stateful WebSocket gateways + service discovery\n2. Message sequence IDs & Cassandra/ScyllaDB\n3. Heartbeat presence store in Redis",
+  },
+  {
+    id: "sd-news-feed",
+    code: "SD-06",
+    title: "Social News Feed (Fan-out Hybrid)",
+    topic: "Messaging & Real-Time",
+    difficulty: "APEX",
+    brief: "Design a personalized timeline supporting both regular users and celebrities (10M+ followers) with sub-200ms feed reads.",
+    starterNotes: "1. Hybrid fan-out on write (normal) + fan-out on read (celebrity)\n2. Precomputed feed cache in Redis\n3. Ranking & cursor-based pagination",
+  },
+  {
+    id: "sd-search-autocomplete",
+    code: "SD-07",
+    title: "Search Autocomplete (Typeahead)",
+    topic: "Distributed Systems",
+    difficulty: "ELITE",
+    brief: "Return top-10 prefix suggestions within 50ms for 50k QPS while continuously updating popularity weights from search logs.",
+    starterNotes: "1. Prefix Trie with top-K cached per node\n2. Browser + CDN + edge caching\n3. Offline MapReduce/Flink trie snapshot builder",
+  },
+  {
+    id: "sd-job-scheduler",
+    code: "SD-08",
+    title: "Distributed Task & Cron Scheduler",
+    topic: "Distributed Systems",
+    difficulty: "APEX",
+    brief: "Execute millions of delayed and recurring jobs with at-least-once guarantees, worker heartbeats, and shard rebalancing.",
+    starterNotes: "1. Time-bucketed DB / Raft-coordinated scheduler\n2. Leases & idempotency keys on workers\n3. Dead-letter queue & observability",
+  },
+  {
+    id: "sd-collab-editor",
+    code: "SD-09",
+    title: "Collaborative Document Editor (CRDT/OT)",
+    topic: "Distributed Systems",
+    difficulty: "MINDBEND",
+    brief: "Allow hundreds of concurrent editors on a single document with conflict-free merging, cursor presence, and version history.",
+    starterNotes: "1. Operational Transformation / CRDT state sync\n2. Room-sharded WebSocket collaboration servers\n3. Periodic snapshots + append-only op log",
+  },
+  {
+    id: "sd-ride-dispatch",
+    code: "SD-10",
+    title: "Ride-Sharing Geo Dispatch (Uber)",
+    topic: "High-Scale Platforms",
+    difficulty: "APEX",
+    brief: "Match riders and drivers in real time using geospatial indexing (S2/H3/QuadTree), ETA estimation, and surge pricing.",
+    starterNotes: "1. H3 / S2 cell sharded location index\n2. High-frequency driver telemetry ingestion\n3. Atomic trip lock & state machine",
+  },
+  {
+    id: "sd-video-streaming",
+    code: "SD-11",
+    title: "Adaptive Video Streaming (YouTube)",
+    topic: "High-Scale Platforms",
+    difficulty: "QUANTUM",
+    brief: "Ingest raw video uploads, transcode into ABR HLS/DASH segments, and serve globally via multi-tier CDN.",
+    starterNotes: "1. Chunked upload + DAG transcoding pipeline\n2. S3 object storage + CloudFront/edge CDN\n3. Adaptive bitrate manifest & view counter",
+  },
+  {
+    id: "sd-payment-ledger",
+    code: "SD-12",
+    title: "Double-Entry Payment Ledger",
+    topic: "High-Scale Platforms",
+    difficulty: "QUANTUM",
+    brief: "Design an idempotent, strongly consistent payment processor & double-entry ledger with zero lost or double-charged funds.",
+    starterNotes: "1. Idempotency keys at API & DB boundary\n2. Append-only double-entry ledger + outbox pattern\n3. PSP reconciliation & saga orchestration",
+  },
+];
 
 const API_BASE_URL = (
   process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:4000/api/v1"
@@ -220,6 +343,10 @@ export function SystemDesignClient() {
   const [designBrief, setDesignBrief] = useState("Design a scalable web platform for 10M DAU");
   const [evaluation, setEvaluation] = useState<EvaluationRecord | null>(null);
   const [scoring, setScoring] = useState(false);
+  const [viewMode, setViewMode] = useState<"library" | "workspace">("library");
+  const [activeChallengeId, setActiveChallengeId] = useState<string>(SYSTEM_DESIGN_CHALLENGES[0].id);
+  const [solvedChallengeIds, setSolvedChallengeIds] = useState<Set<string>>(() => new Set());
+  const [failedChallengeIds, setFailedChallengeIds] = useState<Set<string>>(() => new Set());
 
   // Diagram AI Copilot state
   const [aiPrompt, setAiPrompt] = useState("");
@@ -545,6 +672,11 @@ export function SystemDesignClient() {
       const raw = await res.json();
       const evalData = (raw?.data ?? raw)?.evaluation as EvaluationRecord;
       setEvaluation(evalData);
+      if (evalData?.overallScore >= 70) {
+        setSolvedChallengeIds((prev) => new Set(prev).add(activeChallengeId));
+      } else if (evalData) {
+        setFailedChallengeIds((prev) => new Set(prev).add(activeChallengeId));
+      }
       void loadData(false);
     } catch (err: unknown) {
       alert(err instanceof Error ? err.message : "Scoring failed.");
@@ -653,8 +785,72 @@ export function SystemDesignClient() {
     );
   }
 
+  if (viewMode === "library") {
+    const libraryItems: LibraryChallengeItem[] = [
+      ...SYSTEM_DESIGN_CHALLENGES.map((c) => ({
+        id: c.id,
+        code: c.code,
+        title: c.title,
+        topic: c.topic,
+        difficulty: c.difficulty,
+        summary: c.brief,
+        solved: solvedChallengeIds.has(c.id),
+        failed: !solvedChallengeIds.has(c.id) && failedChallengeIds.has(c.id),
+      })),
+      ...canvases.map((c, idx) => ({
+        id: `canvas:${c.id}`,
+        code: `SAVED-${idx + 1}`,
+        title: c.title,
+        topic: "Saved Diagrams",
+        difficulty: "CORE",
+        summary: `${c.nodeCount} nodes · ${c.edgeCount} edges · v${c.currentVersion}`,
+      })),
+    ];
+
+    return (
+      <main className="mx-auto max-w-6xl space-y-6">
+        <ChallengeLibraryBoard
+          trackLabel="System Design Studio"
+          heading="System Design Challenge Library"
+          subtitle="Pick a real-world architecture challenge or open your saved canvas to design, animate traffic flows, and score across 12 dimensions."
+          items={libraryItems}
+          actionLabel="Design"
+          onSelectChallenge={(item) => {
+            if (item.id.startsWith("canvas:")) {
+              const canvasId = item.id.slice("canvas:".length);
+              void loadCanvasById(canvasId);
+              setViewMode("workspace");
+              return;
+            }
+            const preset = SYSTEM_DESIGN_CHALLENGES.find((c) => c.id === item.id);
+            if (preset) {
+              setActiveChallengeId(preset.id);
+              setEditingId(null);
+              setCanvasSlug(null);
+              setTitle(preset.title);
+              setDesignBrief(preset.brief);
+              setNotesText(preset.starterNotes);
+              setEvaluation(null);
+              setViewMode("workspace");
+            }
+          }}
+        />
+      </main>
+    );
+  }
+
   return (
     <main className="mx-auto max-w-6xl space-y-6">
+      <div>
+        <button
+          type="button"
+          onClick={() => setViewMode("library")}
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted transition hover:text-accent"
+        >
+          <span aria-hidden="true">←</span>
+          All System Design Challenges
+        </button>
+      </div>
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">

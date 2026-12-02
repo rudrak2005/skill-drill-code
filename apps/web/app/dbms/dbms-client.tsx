@@ -2,6 +2,10 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import {
+  ChallengeLibraryBoard,
+  type LibraryChallengeItem,
+} from "../../components/practice/challenge-library-board";
 
 const API_BASE_URL = (
   process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:4000/api/v1"
@@ -100,6 +104,8 @@ export function DbmsClient() {
   const [simulating, setSimulating] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [viewMode, setViewMode] = useState<"library" | "workspace">("library");
+  const [failedSlugs, setFailedSlugs] = useState<Set<string>>(() => new Set());
 
   const loadScenarios = useCallback(async (category: string) => {
     setLoadingList(true);
@@ -217,6 +223,8 @@ export function DbmsClient() {
       setSubmitResult(result);
       if (result.isCorrect) {
         void loadScenarios(activeCategory);
+      } else {
+        setFailedSlugs((prev) => new Set(prev).add(selectedSlug));
       }
     } catch (err: unknown) {
       alert(err instanceof Error ? err.message : "Failed to submit answer.");
@@ -266,9 +274,48 @@ export function DbmsClient() {
     );
   }
 
+  if (viewMode === "library") {
+    const libraryItems: LibraryChallengeItem[] = scenarios.map((s, idx) => ({
+      id: s.slug,
+      code: `DBMS-${String(idx + 1).padStart(2, "0")}`,
+      title: s.title,
+      topic: displayLabel(s.category),
+      difficulty: s.difficulty,
+      summary: s.summary,
+      solved: s.mastered,
+      failed: !s.mastered && failedSlugs.has(s.slug),
+    }));
+
+    return (
+      <main className="mx-auto max-w-6xl space-y-6">
+        <ChallengeLibraryBoard
+          trackLabel="DBMS Practice"
+          heading="DBMS Challenge Library"
+          subtitle="Master transactions, indexing, normalization, isolation levels, and locking protocols across interactive production labs."
+          items={libraryItems}
+          actionLabel="Open Lab"
+          onSelectChallenge={(item) => {
+            setSelectedSlug(item.id);
+            setViewMode("workspace");
+          }}
+        />
+      </main>
+    );
+  }
+
   return (
     <main className="mx-auto max-w-6xl space-y-6">
       {/* Header */}
+      <div>
+        <button
+          type="button"
+          onClick={() => setViewMode("library")}
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted transition hover:text-accent"
+        >
+          <span aria-hidden="true">←</span>
+          All DBMS Challenges
+        </button>
+      </div>
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">

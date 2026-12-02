@@ -2,6 +2,10 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Icon } from "../../components/ui/icons";
+import {
+  ChallengeLibraryBoard,
+  type LibraryChallengeItem,
+} from "../../components/practice/challenge-library-board";
 
 type OopLanguage = "Java" | "C++" | "Python" | "TypeScript";
 type OopPillar =
@@ -903,6 +907,8 @@ export function OopClient() {
     missing: string[];
   } | null>(null);
   const [completedIds, setCompletedIds] = useState<string[]>([]);
+  const [failedIds, setFailedIds] = useState<Set<string>>(() => new Set());
+  const [viewMode, setViewMode] = useState<"library" | "workspace">("library");
 
   useEffect(() => {
     try {
@@ -968,11 +974,54 @@ export function OopClient() {
         message: `Missing ${missing.length} expected OOP construct(s) for ${selectedLang}.`,
         missing,
       });
+      setFailedIds((prev) => new Set(prev).add(activeChallenge.id));
     }
   };
 
+  if (viewMode === "library") {
+    const libraryItems: LibraryChallengeItem[] = OOP_CHALLENGES.map((c) => ({
+      id: c.id,
+      code: c.code,
+      title: c.title,
+      topic: c.pillar,
+      difficulty: c.difficulty,
+      summary: c.summary,
+      solved: completedIds.includes(c.id),
+      failed: !completedIds.includes(c.id) && failedIds.has(c.id),
+    }));
+
+    return (
+      <div className="mx-auto w-full max-w-6xl pb-16">
+        <ChallengeLibraryBoard
+          trackLabel="OOP & LLD Practice"
+          heading="OOP Challenge Library"
+          subtitle="Master Encapsulation, Inheritance, Polymorphism, SOLID Principles, Design Patterns, and Low-Level Design scenarios."
+          items={libraryItems}
+          actionLabel="Solve OOP"
+          onSelectChallenge={(item) => {
+            const match = OOP_CHALLENGES.find((c) => c.id === item.id);
+            if (match) {
+              handleSelectChallenge(match);
+              setViewMode("workspace");
+            }
+          }}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 pb-16">
+      <div>
+        <button
+          type="button"
+          onClick={() => setViewMode("library")}
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted transition hover:text-accent"
+        >
+          <span aria-hidden="true">←</span>
+          All OOP Challenges
+        </button>
+      </div>
       {/* Header */}
       <section className="rounded-2xl border border-border bg-surface p-6">
         <div className="flex flex-wrap items-center justify-between gap-4">

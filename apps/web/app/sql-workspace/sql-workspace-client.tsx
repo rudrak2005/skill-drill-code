@@ -2,6 +2,10 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import {
+  ChallengeLibraryBoard,
+  type LibraryChallengeItem,
+} from "../../components/practice/challenge-library-board";
 
 const API_BASE_URL = (
   process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:4000/api/v1"
@@ -106,6 +110,8 @@ export function SqlWorkspaceClient() {
 
   const [executionResult, setExecutionResult] = useState<QueryExecutionResponse | null>(null);
   const [activeTab, setActiveTab] = useState<"results" | "performance" | "submissions">("results");
+  const [viewMode, setViewMode] = useState<"library" | "workspace">("library");
+  const [failedSlugs, setFailedSlugs] = useState<Set<string>>(() => new Set());
 
   const loadChallenges = useCallback(async () => {
     setLoadingList(true);
@@ -205,6 +211,9 @@ export function SqlWorkspaceClient() {
       setExecutionResult(result);
 
       if (mode === "submit") {
+        if (result.verdict && result.verdict !== "ACCEPTED") {
+          setFailedSlugs((prev) => new Set(prev).add(selectedSlug));
+        }
         // Refresh challenge detail & list to update solved badge & submission history
         void loadChallengeDetailSilent(selectedSlug);
       }
@@ -300,9 +309,48 @@ export function SqlWorkspaceClient() {
     );
   }
 
+  if (viewMode === "library") {
+    const libraryItems: LibraryChallengeItem[] = challenges.map((c, idx) => ({
+      id: c.slug,
+      code: `SQL-${String(idx + 1).padStart(2, "0")}`,
+      title: c.title,
+      topic: c.topic,
+      difficulty: c.difficulty,
+      summary: c.description,
+      solved: c.solved,
+      failed: !c.solved && failedSlugs.has(c.slug),
+    }));
+
+    return (
+      <main className="mx-auto max-w-6xl space-y-6">
+        <ChallengeLibraryBoard
+          trackLabel="SQL Practice"
+          heading="SQL Challenge Library"
+          subtitle="Browse SQL problems by topic and difficulty level. Click any challenge to open the interactive sandbox and query plan inspector."
+          items={libraryItems}
+          actionLabel="Solve SQL"
+          onSelectChallenge={(item) => {
+            setSelectedSlug(item.id);
+            setViewMode("workspace");
+          }}
+        />
+      </main>
+    );
+  }
+
   return (
     <main className="mx-auto max-w-6xl space-y-6">
       {/* Header & Challenge Selector */}
+      <div>
+        <button
+          type="button"
+          onClick={() => setViewMode("library")}
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted transition hover:text-accent"
+        >
+          <span aria-hidden="true">←</span>
+          All SQL Challenges
+        </button>
+      </div>
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
