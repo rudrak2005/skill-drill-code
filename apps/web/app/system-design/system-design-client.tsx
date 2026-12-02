@@ -956,9 +956,9 @@ export function SystemDesignClient() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 items-start">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-stretch">
         {/* Left: Tabbed Studio Panel (Components, Notes & Edges, AI Copilot, Scoring) */}
-        <aside className="space-y-3 lg:sticky lg:top-[88px] lg:col-span-4 lg:max-h-[calc(100vh-110px)] lg:overflow-y-auto lg:pr-1">
+        <aside className="flex flex-col gap-3 lg:col-span-4">
           <div className="grid grid-cols-2 gap-1.5 rounded-2xl border border-border bg-surface p-2 shadow-xs sm:grid-cols-4 lg:grid-cols-2">
             {(
               [
@@ -1011,7 +1011,7 @@ export function SystemDesignClient() {
                 </div>
               </section>
 
-              <section className="rounded-2xl border border-border bg-surface p-4 shadow-sm space-y-2">
+              <section className="flex-1 rounded-2xl border border-border bg-surface p-4 shadow-sm space-y-2">
                 <div className="flex items-center justify-between">
                   <h2 className="text-xs font-semibold text-foreground">Saved designs</h2>
                   <button
@@ -1085,7 +1085,7 @@ export function SystemDesignClient() {
 
           {leftTab === "notes" && (
             <div className="space-y-3">
-              <section className="rounded-2xl border border-border bg-surface p-4 shadow-sm space-y-2">
+              <section className="flex-1 rounded-2xl border border-border bg-surface p-4 shadow-sm space-y-2">
                 <h3 className="text-xs font-semibold text-foreground">Connection labels ({edges.length})</h3>
                 {edges.length === 0 ? (
                   <p className="text-xs text-muted">No connections yet.</p>
@@ -1125,7 +1125,7 @@ export function SystemDesignClient() {
                 )}
               </section>
 
-              <section className="rounded-2xl border border-border bg-surface p-4 shadow-sm space-y-2">
+              <section className="flex-1 rounded-2xl border border-border bg-surface p-4 shadow-sm space-y-2">
                 <h3 className="text-xs font-semibold text-foreground">
                   Design notes (requirements, APIs, trade-offs)
                 </h3>
@@ -1276,7 +1276,7 @@ export function SystemDesignClient() {
         </aside>
 
         {/* Right: Problem Statement + Interactive Canvas + Inspector */}
-        <div className="space-y-5 lg:col-span-8 min-w-0">
+        <div className="flex flex-col gap-4 lg:col-span-8 min-w-0">
           {/* Polished Problem Statement Card */}
           {(() => {
             const activePreset = SYSTEM_DESIGN_CHALLENGES.find((c) => c.id === activeChallengeId);
