@@ -107,6 +107,8 @@ export function DbmsClient() {
   const [error, setError] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<"library" | "workspace">("library");
   const [failedSlugs, setFailedSlugs] = useState<Set<string>>(() => new Set());
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [drawerSearch, setDrawerSearch] = useState("");
 
   const loadScenarios = useCallback(async (category: string) => {
     setLoadingList(true);
@@ -304,138 +306,228 @@ export function DbmsClient() {
     );
   }
 
+  const currentIdx = scenarios.findIndex((s) => s.slug === selectedSlug);
+  const prevScenario = currentIdx > 0 ? scenarios[currentIdx - 1] : null;
+  const nextScenario =
+    currentIdx >= 0 && currentIdx < scenarios.length - 1
+      ? scenarios[currentIdx + 1]
+      : null;
+  const drawerFiltered = scenarios.filter((s) => {
+    const q = drawerSearch.trim().toLowerCase();
+    if (!q) return true;
+    return `${s.title} ${s.category} ${s.difficulty}`.toLowerCase().includes(q);
+  });
+
   return (
-    <main className="mx-auto max-w-6xl space-y-6">
-      {/* Header */}
-      <div>
-        <button
-          type="button"
-          onClick={() => setViewMode("library")}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted transition hover:text-accent"
-        >
-          <span aria-hidden="true">←</span>
-          All DBMS Challenges
-        </button>
-      </div>
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-            DBMS Learning
-          </h1>
-          <p className="mt-1 text-sm text-muted">
-            Interactive simulations and production scenarios for transactions, indexing, normalization, isolation, and locks.
-          </p>
-        </div>
-
-        <div className="rounded-2xl border border-border bg-surface px-4 py-3 shadow-sm min-w-[220px]">
-          <div className="flex items-center justify-between text-xs text-muted">
-            <span className="font-medium">DBMS mastery</span>
-            <span className="font-semibold tabular-nums text-foreground">
-              {mastery.masteredCount} / {mastery.totalCount}
-            </span>
-          </div>
-          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-surface-muted">
-            <div
-              className="h-full rounded-full bg-accent transition-all duration-500"
-              style={{ width: `${mastery.percent}%` }}
-            />
-          </div>
-        </div>
-      </header>
-
-      {/* Category Filter Pills */}
-      <div className="flex flex-wrap gap-2">
-        {CATEGORY_TABS.map((tab) => (
+    <main className="mx-auto max-w-7xl space-y-5">
+      {/* Aligned Workspace Action Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-surface px-4 py-3 shadow-xs">
+        <div className="flex flex-wrap items-center gap-2">
           <button
-            key={tab.id}
             type="button"
-            onClick={() => setActiveCategory(tab.id)}
-            className={`rounded-xl border px-3.5 py-1.5 text-xs font-medium transition ${
-              activeCategory === tab.id
-                ? "border-accent bg-accent text-white"
-                : "border-border bg-surface text-muted hover:bg-surface-muted hover:text-foreground"
-            }`}
+            onClick={() => setViewMode("library")}
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-border bg-background px-3 text-xs font-semibold text-foreground transition hover:border-accent/50 hover:text-accent"
           >
-            {tab.label}
+            <span aria-hidden="true">←</span>
+            All Challenges
           </button>
-        ))}
+
+          <button
+            type="button"
+            onClick={() => setDrawerOpen((prev) => !prev)}
+            className="inline-flex h-9 items-center gap-2 rounded-xl border border-accent/35 bg-accent-soft/50 px-3 text-xs font-semibold text-accent transition hover:bg-accent-soft"
+          >
+            <span aria-hidden="true">☰</span>
+            DBMS Scenarios ({scenarios.length})
+          </button>
+
+          <div className="hidden items-center gap-1 sm:flex">
+            <button
+              type="button"
+              disabled={!prevScenario}
+              onClick={() => prevScenario && setSelectedSlug(prevScenario.slug)}
+              className="inline-flex h-9 items-center rounded-xl border border-border bg-background px-2.5 text-xs font-medium text-muted transition hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              ‹ Prev
+            </button>
+            <button
+              type="button"
+              disabled={!nextScenario}
+              onClick={() => nextScenario && setSelectedSlug(nextScenario.slug)}
+              className="inline-flex h-9 items-center rounded-xl border border-border bg-background px-2.5 text-xs font-medium text-muted transition hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              Next ›
+            </button>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold tabular-nums text-emerald-700 dark:text-emerald-300">
+            {mastery.masteredCount} / {mastery.totalCount} Mastered
+          </span>
+          <select
+            aria-label="Select DBMS scenario"
+            value={selectedSlug}
+            onChange={(e) => setSelectedSlug(e.target.value)}
+            className="h-9 max-w-[260px] rounded-xl border border-border bg-background px-3 text-xs font-medium text-foreground outline-none focus:border-accent"
+          >
+            {scenarios.map((s) => (
+              <option key={s.slug} value={s.slug}>
+                {s.mastered ? "✓ " : ""}
+                {s.title} ({displayLabel(s.difficulty)})
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
 
-      {/* Main Content */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
-        {/* Left: Scenario List */}
-        <aside className="space-y-2.5 lg:col-span-4">
-          {scenarios.map((scen) => {
-            const active = scen.slug === selectedSlug;
-            return (
+      {/* In-Page DBMS Scenarios Slide-Over Drawer */}
+      {drawerOpen && (
+        <div className="fixed inset-0 z-50 flex">
+          <button
+            type="button"
+            aria-label="Close DBMS scenarios drawer"
+            onClick={() => setDrawerOpen(false)}
+            className="fixed inset-0 bg-slate-950/35"
+          />
+          <aside className="relative z-10 flex h-full w-full max-w-sm flex-col border-r border-border bg-surface shadow-2xl">
+            <div className="flex items-center justify-between border-b border-border px-4 py-3.5">
+              <div>
+                <h2 className="text-sm font-bold text-foreground">DBMS Scenarios</h2>
+                <p className="text-[11px] text-muted">
+                  {mastery.masteredCount} mastered of {mastery.totalCount}
+                </p>
+              </div>
               <button
-                key={scen.slug}
                 type="button"
-                onClick={() => setSelectedSlug(scen.slug)}
-                className={`w-full text-left rounded-2xl border p-4 transition ${
-                  active
-                    ? "border-accent bg-surface shadow-sm"
-                    : "border-border bg-surface hover:border-accent/40"
-                }`}
+                onClick={() => setDrawerOpen(false)}
+                className="rounded-lg border border-border px-2.5 py-1 text-xs font-semibold text-muted hover:text-foreground"
               >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex rounded-full border border-border bg-surface-muted px-2 py-0.5 text-[11px] font-medium text-muted">
-                    {displayLabel(scen.category)}
-                  </span>
-                  {scen.mastered ? (
-                    <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
-                      ✓ Mastered
-                    </span>
-                  ) : (
-                    <span className="text-[11px] text-muted">{displayLabel(scen.difficulty)}</span>
-                  )}
-                </div>
-                <h2 className="mt-2 text-sm font-semibold text-foreground">{scen.title}</h2>
-                <p className="mt-1 text-xs text-muted line-clamp-2">{scen.summary}</p>
+                ✕
               </button>
-            );
-          })}
-        </aside>
+            </div>
+            <div className="space-y-2 border-b border-border p-3">
+              <input
+                type="search"
+                value={drawerSearch}
+                onChange={(e) => setDrawerSearch(e.target.value)}
+                placeholder="Search DBMS scenarios..."
+                className="h-9 w-full rounded-xl border border-border bg-background px-3 text-xs text-foreground outline-none focus:border-accent"
+              />
+              <div className="flex flex-wrap gap-1.5">
+                {CATEGORY_TABS.map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setActiveCategory(tab.id)}
+                    className={`rounded-lg border px-2 py-0.5 text-[10px] font-medium transition ${
+                      activeCategory === tab.id
+                        ? "border-accent bg-accent text-white"
+                        : "border-border bg-background text-muted hover:text-foreground"
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="flex-1 space-y-1.5 overflow-y-auto p-3">
+              {drawerFiltered.map((scen, idx) => {
+                const active = scen.slug === selectedSlug;
+                const isFailed = !scen.mastered && failedSlugs.has(scen.slug);
+                return (
+                  <button
+                    key={scen.slug}
+                    type="button"
+                    onClick={() => {
+                      setSelectedSlug(scen.slug);
+                      setDrawerOpen(false);
+                    }}
+                    className={`w-full rounded-xl border p-2.5 text-left transition ${
+                      active
+                        ? "border-accent bg-accent-soft/40"
+                        : scen.mastered
+                          ? "border-emerald-500/40 bg-emerald-500/5 hover:border-emerald-500"
+                          : isFailed
+                            ? "border-amber-500/40 bg-amber-500/5 hover:border-amber-500"
+                            : "border-border bg-background hover:border-accent/40"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-[10px] font-semibold text-muted">
+                        #{String(idx + 1).padStart(2, "0")} · {displayLabel(scen.category)}
+                      </span>
+                      <span className="flex items-center gap-1">
+                        {scen.mastered && (
+                          <span className="rounded-full bg-emerald-500/20 px-1.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
+                            ✓
+                          </span>
+                        )}
+                        {isFailed && (
+                          <span className="rounded-full bg-amber-500/25 px-1.5 text-[10px] font-bold text-amber-800 dark:text-amber-300">
+                            !
+                          </span>
+                        )}
+                        <span className="rounded border border-border bg-surface px-1.5 py-0.5 text-[10px] text-muted">
+                          {displayLabel(scen.difficulty)}
+                        </span>
+                      </span>
+                    </div>
+                    <p className="mt-1 text-xs font-semibold text-foreground">{scen.title}</p>
+                  </button>
+                );
+              })}
+            </div>
+          </aside>
+        </div>
+      )}
 
-        {/* Right: Interactive Simulator + Decision Check */}
-        <div className="space-y-6 lg:col-span-8">
-          {loadingDetail || !detail ? (
-            <div className="h-96 animate-pulse rounded-2xl border border-border bg-surface" />
-          ) : (
-            <>
-              {/* Concept Notes & Scenario Prompt */}
-              <section className="rounded-2xl border border-border bg-surface p-6 shadow-sm space-y-4">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex rounded-full border border-border bg-surface-muted px-2.5 py-0.5 text-xs font-medium text-muted">
-                    {displayLabel(detail.category)}
+      {/* Aligned 2-Column Workspace */}
+      {loadingDetail || !detail ? (
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+          <div className="h-96 animate-pulse rounded-2xl border border-border bg-surface lg:col-span-6" />
+          <div className="h-96 animate-pulse rounded-2xl border border-border bg-surface lg:col-span-6" />
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
+          {/* Left: Concept Notes, Visual Diagram & Production Scenario */}
+          <div className="min-w-0 space-y-5 lg:sticky lg:top-[92px] lg:col-span-6 lg:max-h-[calc(100vh-116px)] lg:overflow-y-auto lg:pr-1">
+            <section className="min-w-0 overflow-hidden rounded-2xl border border-border bg-surface p-6 shadow-sm space-y-4">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex rounded-full border border-border bg-surface-muted px-2.5 py-0.5 text-xs font-medium text-muted">
+                  {displayLabel(detail.category)}
+                </span>
+                <span className="inline-flex rounded-full border border-border bg-surface-muted px-2.5 py-0.5 text-xs font-medium text-muted">
+                  {displayLabel(detail.difficulty)}
+                </span>
+                {detail.mastered && (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                    ✓ Mastered
                   </span>
-                  <span className="inline-flex rounded-full border border-border bg-surface-muted px-2.5 py-0.5 text-xs font-medium text-muted">
-                    {displayLabel(detail.difficulty)}
-                  </span>
-                  {detail.mastered && (
-                    <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
-                      ✓ Mastered
-                    </span>
-                  )}
-                </div>
+                )}
+              </div>
 
-                <div>
-                  <h2 className="text-xl font-bold tracking-tight text-foreground">{detail.title}</h2>
-                  <div className="mt-3">
-                    <ProblemStatementRenderer
-                      content={detail.conceptNotes}
-                      title={detail.title}
-                      slug={detail.slug}
-                      diagramMode="mermaid"
-                    />
-                  </div>
+              <div>
+                <h2 className="text-xl font-bold tracking-tight text-foreground">{detail.title}</h2>
+                <div className="mt-3">
+                  <ProblemStatementRenderer
+                    content={detail.conceptNotes}
+                    title={detail.title}
+                    slug={detail.slug}
+                    diagramMode="mermaid"
+                  />
                 </div>
+              </div>
 
-                <div className="rounded-xl border border-border bg-surface-muted/60 p-4">
-                  <h3 className="text-xs font-semibold text-foreground">Production scenario</h3>
-                  <p className="mt-1 text-sm leading-relaxed text-foreground">{detail.scenarioPrompt}</p>
-                </div>
-              </section>
+              <div className="rounded-xl border border-border bg-surface-muted/60 p-4">
+                <h3 className="text-xs font-semibold text-foreground">Production scenario</h3>
+                <p className="mt-1 text-sm leading-relaxed text-foreground">{detail.scenarioPrompt}</p>
+              </div>
+            </section>
+          </div>
+
+          {/* Right: Interactive Simulator + Decision Check */}
+          <div className="min-w-0 space-y-5 lg:col-span-6">
 
               {/* Interactive Simulator */}
               <section className="rounded-2xl border border-border bg-surface p-6 shadow-sm space-y-4">
@@ -693,10 +785,9 @@ export function DbmsClient() {
                   </div>
                 )}
               </section>
-            </>
-          )}
+          </div>
         </div>
-      </div>
+      )}
     </main>
   );
 }
