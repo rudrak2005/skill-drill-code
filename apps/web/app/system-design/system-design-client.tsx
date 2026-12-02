@@ -231,6 +231,7 @@ export function SystemDesignClient() {
   const [failedChallengeIds, setFailedChallengeIds] = useState<Set<string>>(() => new Set());
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerSearch, setDrawerSearch] = useState("");
+  const [leftTab, setLeftTab] = useState<"components" | "notes" | "copilot" | "scoring">("components");
 
   // Diagram AI Copilot state
   const [aiPrompt, setAiPrompt] = useState("");
@@ -985,56 +986,82 @@ export function SystemDesignClient() {
       })()}
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 items-start">
-        {/* Left: Component Palette, Versions, Saved Canvases */}
-        <aside className="space-y-4 lg:col-span-2">
-          <section className="rounded-2xl border border-border bg-surface p-4 shadow-sm space-y-3">
-            <div className="flex items-center justify-between">
-              <h2 className="text-xs font-semibold text-foreground">Components ({palette.length})</h2>
+        {/* Left: Tabbed Studio Panel (Components, Notes & Edges, AI Copilot, Scoring) */}
+        <aside className="space-y-3 lg:sticky lg:top-[88px] lg:col-span-4 lg:max-h-[calc(100vh-110px)] lg:overflow-y-auto lg:pr-1">
+          <div className="grid grid-cols-2 gap-1.5 rounded-2xl border border-border bg-surface p-2 shadow-xs sm:grid-cols-4 lg:grid-cols-2">
+            {(
+              [
+                { id: "components", label: `Components (${palette.length})` },
+                { id: "notes", label: `Notes & Edges (${edges.length})` },
+                { id: "copilot", label: "AI Copilot" },
+                { id: "scoring", label: "Scoring (12-Dim)" },
+              ] as const
+            ).map((tab) => (
               <button
+                key={tab.id}
                 type="button"
-                onClick={addGroup}
-                className="text-[11px] font-medium text-accent hover:underline"
+                onClick={() => setLeftTab(tab.id)}
+                className={`rounded-xl px-2.5 py-2 text-xs font-semibold transition ${
+                  leftTab === tab.id
+                    ? "bg-accent text-white shadow-2xs"
+                    : "border border-border bg-background text-muted hover:text-foreground"
+                }`}
               >
-                + Add group
+                {tab.label}
               </button>
-            </div>
-            <div className="grid grid-cols-1 gap-1.5">
-              {palette.map((item) => (
-                <button
-                  key={item.type}
-                  type="button"
-                  onClick={() => addComponent(item)}
-                  className="flex items-center justify-between rounded-xl border border-border bg-background/40 px-3 py-2 text-left text-xs font-medium text-foreground transition hover:border-accent/50 hover:bg-surface-muted"
-                >
-                  <span>{item.label}</span>
-                  <span className="text-[10px] text-muted">+ Add</span>
-                </button>
-              ))}
-            </div>
-          </section>
+            ))}
+          </div>
 
-          <section className="rounded-2xl border border-border bg-surface p-4 shadow-sm space-y-2">
-            <div className="flex items-center justify-between">
-              <h2 className="text-xs font-semibold text-foreground">Saved designs</h2>
-              <button
-                type="button"
-                onClick={() => {
-                  setEditingId(null);
-                  setCanvasSlug(null);
-                  setTitle("Untitled Architecture");
-                  setNodes([]);
-                  setEdges([]);
-                  setGroups([]);
-                  setNotesText("");
-                  setVersions([]);
-                  setEvaluation(null);
-                  setIsFlowRunning(false);
-                }}
-                className="text-[11px] text-accent hover:underline"
-              >
-                Clear
-              </button>
-            </div>
+          {leftTab === "components" && (
+            <>
+              <section className="rounded-2xl border border-border bg-surface p-4 shadow-sm space-y-3">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-xs font-semibold text-foreground">Components ({palette.length})</h2>
+                  <button
+                    type="button"
+                    onClick={addGroup}
+                    className="text-[11px] font-medium text-accent hover:underline"
+                  >
+                    + Add group
+                  </button>
+                </div>
+                <div className="grid grid-cols-2 gap-1.5">
+                  {palette.map((item) => (
+                    <button
+                      key={item.type}
+                      type="button"
+                      onClick={() => addComponent(item)}
+                      className="flex items-center justify-between rounded-xl border border-border bg-background/40 px-2.5 py-2 text-left text-xs font-medium text-foreground transition hover:border-accent/50 hover:bg-surface-muted"
+                    >
+                      <span className="truncate">{item.label}</span>
+                      <span className="ml-1 shrink-0 text-[10px] text-muted">+</span>
+                    </button>
+                  ))}
+                </div>
+              </section>
+
+              <section className="rounded-2xl border border-border bg-surface p-4 shadow-sm space-y-2">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-xs font-semibold text-foreground">Saved designs</h2>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingId(null);
+                      setCanvasSlug(null);
+                      setTitle("Untitled Architecture");
+                      setNodes([]);
+                      setEdges([]);
+                      setGroups([]);
+                      setNotesText("");
+                      setVersions([]);
+                      setEvaluation(null);
+                      setIsFlowRunning(false);
+                    }}
+                    className="text-[11px] text-accent hover:underline"
+                  >
+                    Clear
+                  </button>
+                </div>
             {canvases.length === 0 ? (
               <p className="text-xs text-muted">No saved diagrams yet.</p>
             ) : (
@@ -1082,10 +1109,203 @@ export function SystemDesignClient() {
               </div>
             </section>
           )}
+            </>
+          )}
+
+          {leftTab === "notes" && (
+            <div className="space-y-3">
+              <section className="rounded-2xl border border-border bg-surface p-4 shadow-sm space-y-2">
+                <h3 className="text-xs font-semibold text-foreground">Connection labels ({edges.length})</h3>
+                {edges.length === 0 ? (
+                  <p className="text-xs text-muted">No connections yet.</p>
+                ) : (
+                  <div className="space-y-1.5 max-h-48 overflow-y-auto">
+                    {edges.map((edge) => {
+                      const src = nodes.find((n) => n.id === edge.sourceId)?.label || edge.sourceId;
+                      const tgt = nodes.find((n) => n.id === edge.targetId)?.label || edge.targetId;
+                      return (
+                        <div key={edge.id} className="flex items-center gap-2 text-xs">
+                          <span className="text-muted truncate w-28" title={`${src} -> ${tgt}`}>
+                            {src} → {tgt}
+                          </span>
+                          <input
+                            type="text"
+                            value={edge.label || ""}
+                            onChange={(e) =>
+                              setEdges((prev) =>
+                                prev.map((ed) =>
+                                  ed.id === edge.id ? { ...ed, label: e.target.value } : ed
+                                )
+                              )
+                            }
+                            className="h-7 flex-1 rounded-lg border border-border bg-background px-2 text-xs text-foreground outline-none focus:border-accent"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setEdges((prev) => prev.filter((ed) => ed.id !== edge.id))}
+                            className="text-muted hover:text-foreground"
+                          >
+                            ✕
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </section>
+
+              <section className="rounded-2xl border border-border bg-surface p-4 shadow-sm space-y-2">
+                <h3 className="text-xs font-semibold text-foreground">
+                  Design notes (requirements, APIs, trade-offs)
+                </h3>
+                <textarea
+                  rows={8}
+                  value={notesText}
+                  onChange={(e) => setNotesText(e.target.value)}
+                  placeholder="Document functional/non-functional requirements, APIs, schema, caching TTLs, failure handling, and trade-offs..."
+                  className="w-full rounded-xl border border-border bg-background p-2.5 text-xs text-foreground outline-none focus:border-accent"
+                />
+              </section>
+            </div>
+          )}
+
+          {leftTab === "copilot" && (
+            <section className="rounded-2xl border border-border bg-surface p-4 shadow-sm space-y-3">
+              <div>
+                <h2 className="text-sm font-semibold text-foreground">AI Diagram Design Copilot</h2>
+                <p className="mt-0.5 text-[11px] text-muted">
+                  Generate architectures, add caching/queues, or review bottlenecks.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {[
+                  "Design a URL Shortener",
+                  "Design a Real-Time Chat System",
+                  "Add Redis Cache and Kafka Queue",
+                  "Review bottlenecks in my diagram",
+                ].map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() => void askDiagramCopilot(preset)}
+                    className="rounded-lg border border-border bg-background px-2 py-1 text-[10px] font-medium text-muted transition hover:border-accent/40 hover:text-foreground"
+                  >
+                    {preset}
+                  </button>
+                ))}
+              </div>
+              <div className="max-h-56 space-y-2 overflow-y-auto pr-1 text-xs">
+                {aiMessages.map((msg, idx) => (
+                  <div key={idx} className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
+                    <div
+                      className={`max-w-[90%] rounded-xl px-3 py-2 leading-relaxed ${
+                        msg.role === "user"
+                          ? "bg-accent text-white"
+                          : "border border-border bg-surface-muted text-foreground"
+                      }`}
+                    >
+                      <p>{msg.text}</p>
+                      {msg.proposedDiagram && (
+                        <button
+                          type="button"
+                          onClick={() => applyProposedDiagram(msg.proposedDiagram!)}
+                          className="mt-2 inline-flex rounded-lg bg-accent px-2.5 py-1 text-[11px] font-semibold text-white hover:brightness-110"
+                        >
+                          Apply to canvas ({msg.proposedDiagram.nodes.length} nodes)
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+                {aiLoading && (
+                  <div className="rounded-xl border border-border bg-surface-muted px-3 py-2 text-muted">
+                    Designing architecture…
+                  </div>
+                )}
+              </div>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void askDiagramCopilot(aiPrompt);
+                }}
+                className="flex items-center gap-2"
+              >
+                <input
+                  type="text"
+                  value={aiPrompt}
+                  onChange={(e) => setAiPrompt(e.target.value)}
+                  placeholder="Ask Copilot..."
+                  className="h-9 flex-1 rounded-xl border border-border bg-background px-3 text-xs text-foreground outline-none focus:border-accent"
+                />
+                <button
+                  type="submit"
+                  disabled={!aiPrompt.trim() || aiLoading}
+                  className="rounded-xl bg-accent px-3 py-2 text-xs font-semibold text-white hover:brightness-110 disabled:opacity-50"
+                >
+                  {aiLoading ? "…" : "Ask"}
+                </button>
+              </form>
+            </section>
+          )}
+
+          {leftTab === "scoring" && (
+            <section className="rounded-2xl border border-border bg-surface p-4 shadow-sm space-y-3">
+              <div>
+                <h2 className="text-sm font-semibold text-foreground">12-Dimension Scoring</h2>
+                <p className="mt-0.5 text-[11px] text-muted">
+                  Evaluate scalability, reliability, caching, queues, and trade-offs.
+                </p>
+              </div>
+              <div className="space-y-2">
+                <input
+                  type="text"
+                  value={designBrief}
+                  onChange={(e) => setDesignBrief(e.target.value)}
+                  placeholder="Design prompt / brief"
+                  className="h-9 w-full rounded-xl border border-border bg-background px-3 text-xs text-foreground outline-none focus:border-accent"
+                />
+                <button
+                  type="button"
+                  disabled={scoring}
+                  onClick={() => void handleScoreArchitecture()}
+                  className="w-full rounded-xl bg-accent px-4 py-2 text-xs font-semibold text-white hover:brightness-110 disabled:opacity-50"
+                >
+                  {scoring ? "Evaluating…" : "Score architecture"}
+                </button>
+              </div>
+              {evaluation ? (
+                <div className="space-y-3 pt-1">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs text-muted">Overall Score</span>
+                    <span className="text-lg font-bold tabular-nums text-foreground">
+                      {evaluation.overallScore} / 100
+                    </span>
+                  </div>
+                  <div className="space-y-1.5">
+                    {Object.entries(evaluation.dimensionScoresJson || {}).map(([dim, score]) => (
+                      <div key={dim} className="space-y-1">
+                        <div className="flex justify-between text-[11px]">
+                          <span className="text-foreground">{DIMENSION_LABELS[dim] || dim}</span>
+                          <span className="font-semibold tabular-nums">{score}%</span>
+                        </div>
+                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-muted">
+                          <div className="h-full rounded-full bg-accent" style={{ width: `${score}%` }} />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                <p className="py-2 text-center text-xs text-muted">
+                  Click &quot;Score architecture&quot; to evaluate your diagram.
+                </p>
+              )}
+            </section>
+          )}
         </aside>
 
-        {/* Center/Right: Scrollable Resizable Canvas + Flow Trace + Inspector + Notes + AI Scoring */}
-        <div className="space-y-4 lg:col-span-10 min-w-0">
+        {/* Right: Interactive Canvas + Inspector */}
+        <div className="space-y-4 lg:col-span-8 min-w-0">
           {/* Toolbar: Canvas Size, Zoom, Connect Hint */}
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4 py-2.5 text-xs text-muted">
             <span>
@@ -1460,246 +1680,6 @@ export function SystemDesignClient() {
               </div>
             </section>
           )}
-
-          {/* Edge Labels & Architecture Notes */}
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <section className="rounded-2xl border border-border bg-surface p-4 shadow-sm space-y-2">
-              <h3 className="text-xs font-semibold text-foreground">Connection labels ({edges.length})</h3>
-              {edges.length === 0 ? (
-                <p className="text-xs text-muted">No connections yet.</p>
-              ) : (
-                <div className="space-y-1.5 max-h-40 overflow-y-auto">
-                  {edges.map((edge) => {
-                    const src = nodes.find((n) => n.id === edge.sourceId)?.label || edge.sourceId;
-                    const tgt = nodes.find((n) => n.id === edge.targetId)?.label || edge.targetId;
-                    return (
-                      <div key={edge.id} className="flex items-center gap-2 text-xs">
-                        <span className="text-muted truncate w-32" title={`${src} -> ${tgt}`}>
-                          {src} → {tgt}
-                        </span>
-                        <input
-                          type="text"
-                          value={edge.label || ""}
-                          onChange={(e) =>
-                            setEdges((prev) =>
-                              prev.map((ed) =>
-                                ed.id === edge.id ? { ...ed, label: e.target.value } : ed
-                              )
-                            )
-                          }
-                          className="h-7 flex-1 rounded-lg border border-border bg-background px-2 text-xs text-foreground outline-none focus:border-accent"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => setEdges((prev) => prev.filter((ed) => ed.id !== edge.id))}
-                          className="text-muted hover:text-foreground"
-                        >
-                          ✕
-                        </button>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </section>
-
-            <section className="rounded-2xl border border-border bg-surface p-4 shadow-sm space-y-2">
-              <h3 className="text-xs font-semibold text-foreground">
-                Design notes (requirements, APIs, data model, trade-offs)
-              </h3>
-              <textarea
-                rows={5}
-                value={notesText}
-                onChange={(e) => setNotesText(e.target.value)}
-                placeholder="Document functional/non-functional requirements, APIs, schema, caching TTLs, failure handling, and trade-offs..."
-                className="w-full rounded-xl border border-border bg-background p-2.5 text-xs text-foreground outline-none focus:border-accent"
-              />
-            </section>
-          </div>
-
-          {/* Diagram Editor AI Copilot */}
-          <section className="rounded-2xl border border-border bg-surface p-5 shadow-sm space-y-4">
-            <div className="flex flex-col gap-2 border-b border-border pb-3 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <h2 className="text-base font-semibold text-foreground">
-                  AI Diagram Design Copilot
-                </h2>
-                <p className="text-xs text-muted">
-                  Generate full architectures, add missing caching/queue tiers, or ask for bottleneck feedback directly on your diagram.
-                </p>
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                {[
-                  "Design a URL Shortener",
-                  "Design a Real-Time Chat System",
-                  "Add Redis Cache and Kafka Queue",
-                  "Review bottlenecks in my diagram",
-                ].map((preset) => (
-                  <button
-                    key={preset}
-                    type="button"
-                    onClick={() => void askDiagramCopilot(preset)}
-                    className="rounded-lg border border-border bg-background px-2.5 py-1 text-[11px] font-medium text-muted transition hover:border-accent/40 hover:text-foreground"
-                  >
-                    {preset}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="max-h-56 space-y-2.5 overflow-y-auto pr-1 text-xs">
-              {aiMessages.map((msg, idx) => (
-                <div
-                  key={idx}
-                  className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}
-                >
-                  <div
-                    className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 leading-relaxed ${
-                      msg.role === "user"
-                        ? "bg-accent text-white"
-                        : "border border-border bg-surface-muted text-foreground"
-                    }`}
-                  >
-                    <p>{msg.text}</p>
-                    {msg.proposedDiagram && (
-                      <button
-                        type="button"
-                        onClick={() => applyProposedDiagram(msg.proposedDiagram!)}
-                        className="mt-2 inline-flex rounded-lg bg-accent px-3 py-1.5 text-[11px] font-semibold text-white transition hover:brightness-110"
-                      >
-                        Apply diagram to canvas ({msg.proposedDiagram.nodes.length} nodes)
-                      </button>
-                    )}
-                  </div>
-                </div>
-              ))}
-              {aiLoading && (
-                <div className="flex justify-start">
-                  <div className="rounded-2xl border border-border bg-surface-muted px-3.5 py-2 text-muted">
-                    Designing architecture…
-                  </div>
-                </div>
-              )}
-            </div>
-
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                void askDiagramCopilot(aiPrompt);
-              }}
-              className="flex items-center gap-2"
-            >
-              <input
-                type="text"
-                value={aiPrompt}
-                onChange={(e) => setAiPrompt(e.target.value)}
-                placeholder="Describe a system to design or ask how to improve this diagram..."
-                className="h-9 flex-1 rounded-xl border border-border bg-background px-3 text-xs text-foreground outline-none focus:border-accent"
-              />
-              <button
-                type="submit"
-                disabled={!aiPrompt.trim() || aiLoading}
-                className="rounded-xl bg-accent px-4 py-2 text-xs font-semibold text-white transition hover:brightness-110 disabled:opacity-50"
-              >
-                {aiLoading ? "Thinking…" : "Ask Copilot"}
-              </button>
-            </form>
-          </section>
-
-          {/* Day 58: AI System Design Scoring */}
-          <section className="rounded-2xl border border-border bg-surface p-6 shadow-sm space-y-5">
-            <div className="flex flex-col gap-3 border-b border-border pb-4 sm:flex-row sm:items-end sm:justify-between">
-              <div className="flex-1">
-                <h2 className="text-base font-semibold text-foreground">
-                  System Design Scoring (12-Dimension Evaluation)
-                </h2>
-                <p className="mt-1 text-xs text-muted">
-                  Evaluates requirements, architecture, APIs, data model, scalability, reliability, security, caching, queues, failures, observability, and trade-offs.
-                </p>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2">
-                <input
-                  type="text"
-                  value={designBrief}
-                  onChange={(e) => setDesignBrief(e.target.value)}
-                  placeholder="Design prompt / brief"
-                  className="h-9 w-64 rounded-xl border border-border bg-background px-3 text-xs text-foreground outline-none focus:border-accent"
-                />
-                <button
-                  type="button"
-                  disabled={scoring}
-                  onClick={() => void handleScoreArchitecture()}
-                  className="rounded-xl bg-accent px-4 py-2 text-xs font-semibold text-white transition hover:brightness-110 disabled:opacity-50"
-                >
-                  {scoring ? "Evaluating…" : "Score architecture"}
-                </button>
-              </div>
-            </div>
-
-            {evaluation ? (
-              <div className="space-y-5">
-                <div className="flex flex-wrap items-center justify-between gap-4">
-                  <div>
-                    <p className="text-xs font-medium text-muted">Overall architecture score</p>
-                    <p className="text-3xl font-bold tabular-nums text-foreground">
-                      {evaluation.overallScore} <span className="text-sm font-normal text-muted">/ 100</span>
-                    </p>
-                  </div>
-                  <span className="rounded-full border border-border bg-surface-muted px-3 py-1 text-xs font-medium text-muted">
-                    Evaluator: {evaluation.providerUsed}
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                  {Object.entries(evaluation.dimensionScoresJson || {}).map(([dim, score]) => (
-                    <div key={dim} className="rounded-xl border border-border bg-background/40 p-3 space-y-1.5">
-                      <div className="flex justify-between text-xs">
-                        <span className="font-medium text-foreground">{DIMENSION_LABELS[dim] || dim}</span>
-                        <span className="font-semibold tabular-nums text-foreground">{score}%</span>
-                      </div>
-                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-muted">
-                        <div className="h-full rounded-full bg-accent" style={{ width: `${score}%` }} />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                  <div className="rounded-xl border border-border bg-background/40 p-4 space-y-1.5">
-                    <h3 className="text-xs font-semibold text-foreground">Strengths</h3>
-                    <ul className="space-y-1 text-xs text-muted">
-                      {(evaluation.strengthsJson || []).map((s, i) => (
-                        <li key={i}>• {s}</li>
-                      ))}
-                    </ul>
-                  </div>
-                  <div className="rounded-xl border border-border bg-background/40 p-4 space-y-1.5">
-                    <h3 className="text-xs font-semibold text-foreground">Identified gaps</h3>
-                    <ul className="space-y-1 text-xs text-muted">
-                      {(evaluation.gapsJson || []).length === 0 ? (
-                        <li>• No critical structural gaps detected.</li>
-                      ) : (
-                        (evaluation.gapsJson || []).map((g, i) => <li key={i}>• {g}</li>)
-                      )}
-                    </ul>
-                  </div>
-                  <div className="rounded-xl border border-border bg-background/40 p-4 space-y-1.5">
-                    <h3 className="text-xs font-semibold text-foreground">Recommendations</h3>
-                    <ul className="space-y-1 text-xs text-muted">
-                      {(evaluation.recommendationsJson || []).map((r, i) => (
-                        <li key={i}>• {r}</li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-              </div>
-            ) : (
-              <p className="py-4 text-center text-sm text-muted">
-                Click &quot;Score architecture&quot; to evaluate your diagram across all 12 system design dimensions.
-              </p>
-            )}
-          </section>
         </div>
       </div>
     </main>
