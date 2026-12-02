@@ -911,6 +911,8 @@ export function OopClient() {
   const [completedIds, setCompletedIds] = useState<string[]>([]);
   const [failedIds, setFailedIds] = useState<Set<string>>(() => new Set());
   const [viewMode, setViewMode] = useState<"library" | "workspace">("library");
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [drawerSearch, setDrawerSearch] = useState("");
 
   useEffect(() => {
     try {
@@ -1012,129 +1014,226 @@ export function OopClient() {
     );
   }
 
+  const currentIdx = OOP_CHALLENGES.findIndex((c) => c.id === activeChallenge.id);
+  const prevChallenge = currentIdx > 0 ? OOP_CHALLENGES[currentIdx - 1] : null;
+  const nextChallenge =
+    currentIdx >= 0 && currentIdx < OOP_CHALLENGES.length - 1
+      ? OOP_CHALLENGES[currentIdx + 1]
+      : null;
+  const drawerFiltered = filteredChallenges.filter((c) => {
+    const q = drawerSearch.trim().toLowerCase();
+    if (!q) return true;
+    return `${c.code} ${c.title} ${c.pillar} ${c.difficulty}`.toLowerCase().includes(q);
+  });
+
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 pb-16">
-      <div>
-        <button
-          type="button"
-          onClick={() => setViewMode("library")}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted transition hover:text-accent"
-        >
-          <span aria-hidden="true">←</span>
-          All OOP Challenges
-        </button>
-      </div>
-      {/* Header */}
-      <section className="rounded-2xl border border-border bg-surface p-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/25 bg-accent-soft px-3 py-1 text-[11px] font-semibold text-accent">
-              <Icon name="layers" size={13} />
-              OOP &amp; Low-Level Design Lab
+    <div className="mx-auto flex w-full max-w-7xl flex-col gap-5 pb-16">
+      {/* Aligned Workspace Action Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-surface px-4 py-3 shadow-xs">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setViewMode("library")}
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-border bg-background px-3 text-xs font-semibold text-foreground transition hover:border-accent/50 hover:text-accent"
+          >
+            <span aria-hidden="true">←</span>
+            All Challenges
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setDrawerOpen((prev) => !prev)}
+            className="inline-flex h-9 items-center gap-2 rounded-xl border border-accent/35 bg-accent-soft/50 px-3 text-xs font-semibold text-accent transition hover:bg-accent-soft"
+          >
+            <span aria-hidden="true">☰</span>
+            OOP Challenges ({OOP_CHALLENGES.length})
+          </button>
+
+          <div className="hidden items-center gap-1 sm:flex">
+            <button
+              type="button"
+              disabled={!prevChallenge}
+              onClick={() => prevChallenge && handleSelectChallenge(prevChallenge)}
+              className="inline-flex h-9 items-center rounded-xl border border-border bg-background px-2.5 text-xs font-medium text-muted transition hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              ‹ Prev
+            </button>
+            <button
+              type="button"
+              disabled={!nextChallenge}
+              onClick={() => nextChallenge && handleSelectChallenge(nextChallenge)}
+              className="inline-flex h-9 items-center rounded-xl border border-border bg-background px-2.5 text-xs font-medium text-muted transition hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              Next ›
+            </button>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5 rounded-xl border border-border bg-surface-muted/60 px-3 py-1.5">
+            <span className="text-xs font-medium text-muted">Solved</span>
+            <span className="font-mono text-xs font-semibold tabular-nums text-foreground">
+              {completedIds.length}/{OOP_CHALLENGES.length}
             </span>
-            <h1 className="mt-2.5 text-2xl font-bold tracking-tight text-foreground">
-              Object-Oriented Programming Practice
-            </h1>
-            <p className="mt-1 max-w-2xl text-sm text-muted">
-              Master Encapsulation, Inheritance, Polymorphism, SOLID principles,
-              Design Patterns, and LLD classes in Java, C++, Python, and TypeScript.
-            </p>
-          </div>
-
-          <div className="rounded-xl border border-border bg-surface-muted px-4 py-3 text-right">
-            <p className="text-[11px] font-medium uppercase tracking-wider text-muted">
-              Completed
-            </p>
-            <p className="text-xl font-bold text-accent">
-              {completedIds.length} / {OOP_CHALLENGES.length}
-            </p>
           </div>
         </div>
+      </div>
 
-        {/* Pillar Filters */}
-        <div className="mt-5 flex flex-wrap gap-2">
-          {PILLARS.map((pillar) => {
-            const active = selectedPillar === pillar;
-            return (
-              <button
-                key={pillar}
-                type="button"
-                onClick={() => setSelectedPillar(pillar)}
-                className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
-                  active
-                    ? "bg-accent text-white shadow-xs"
-                    : "border border-border bg-surface-muted text-foreground hover:border-accent/40"
-                }`}
-              >
-                {pillar}
-              </button>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* Main Split Workspace */}
-      <div className="grid gap-5 lg:grid-cols-[320px_1fr]">
-        {/* Challenge Sidebar */}
-        <aside className="space-y-2.5">
-          {filteredChallenges.map((item) => {
-            const active = item.id === activeChallenge.id;
-            const done = completedIds.includes(item.id);
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => handleSelectChallenge(item)}
-                className={`w-full rounded-xl border p-3.5 text-left transition ${
-                  active
-                    ? "border-accent bg-accent-soft/50 shadow-xs"
-                    : "border-border bg-surface hover:border-accent/40"
-                }`}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-[11px] font-semibold text-accent">
-                    {item.code}
-                  </span>
-                  <div className="flex items-center gap-1.5">
-                    {done && (
-                      <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
-                        Done
-                      </span>
-                    )}
-                    <span className="rounded-full border border-border bg-surface-muted px-2 py-0.5 text-[10px] font-medium text-muted">
-                      {item.difficulty}
-                    </span>
-                  </div>
-                </div>
-                <p className="mt-1.5 text-sm font-semibold text-foreground">
-                  {item.title}
+      {/* In-Page OOP Challenges Slide-Over Drawer */}
+      {drawerOpen && (
+        <div className="fixed inset-0 z-50 flex">
+          <button
+            type="button"
+            aria-label="Close OOP challenges drawer"
+            onClick={() => setDrawerOpen(false)}
+            className="fixed inset-0 bg-slate-950/35"
+          />
+          <aside className="relative z-10 flex h-full w-full max-w-sm flex-col border-r border-border bg-surface shadow-2xl">
+            <div className="flex items-center justify-between border-b border-border px-4 py-3.5">
+              <div>
+                <h2 className="text-sm font-bold text-foreground">OOP Challenges</h2>
+                <p className="text-[11px] text-muted">
+                  {completedIds.length} solved of {OOP_CHALLENGES.length}
                 </p>
-                <p className="mt-0.5 text-[11px] text-muted">{item.pillar}</p>
-              </button>
-            );
-          })}
-        </aside>
-
-        {/* Active Challenge + Code Editor */}
-        <section className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-5">
-          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-4">
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="rounded-md bg-accent-soft px-2 py-0.5 font-mono text-xs font-semibold text-accent">
-                  {activeChallenge.code}
-                </span>
-                <span className="text-xs font-medium text-muted">
-                  {activeChallenge.pillar} · {activeChallenge.difficulty}
-                </span>
               </div>
-              <h2 className="mt-2 text-lg font-bold text-foreground">
-                {activeChallenge.title}
-              </h2>
-              <p className="mt-1 text-sm text-muted">
-                {activeChallenge.summary}
-              </p>
+              <button
+                type="button"
+                onClick={() => setDrawerOpen(false)}
+                className="rounded-lg border border-border px-2.5 py-1 text-xs font-semibold text-muted hover:text-foreground"
+              >
+                ✕
+              </button>
             </div>
+            <div className="space-y-2 border-b border-border p-3">
+              <input
+                type="search"
+                value={drawerSearch}
+                onChange={(e) => setDrawerSearch(e.target.value)}
+                placeholder="Search OOP challenges..."
+                className="h-9 w-full rounded-xl border border-border bg-background px-3 text-xs text-foreground outline-none focus:border-accent"
+              />
+              <div className="flex flex-wrap gap-1.5">
+                {PILLARS.map((pillar) => (
+                  <button
+                    key={pillar}
+                    type="button"
+                    onClick={() => setSelectedPillar(pillar)}
+                    className={`rounded-lg border px-2 py-0.5 text-[10px] font-medium transition ${
+                      selectedPillar === pillar
+                        ? "border-accent bg-accent text-white"
+                        : "border-border bg-background text-muted hover:text-foreground"
+                    }`}
+                  >
+                    {pillar}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="flex-1 space-y-1.5 overflow-y-auto p-3">
+              {drawerFiltered.map((item) => {
+                const active = item.id === activeChallenge.id;
+                const done = completedIds.includes(item.id);
+                const failed = !done && failedIds.has(item.id);
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => {
+                      handleSelectChallenge(item);
+                      setDrawerOpen(false);
+                    }}
+                    className={`w-full rounded-xl border p-2.5 text-left transition ${
+                      active
+                        ? "border-accent bg-accent-soft/40"
+                        : done
+                          ? "border-emerald-500/40 bg-emerald-500/5 hover:border-emerald-500"
+                          : failed
+                            ? "border-amber-500/40 bg-amber-500/5 hover:border-amber-500"
+                            : "border-border bg-background hover:border-accent/40"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-[10px] font-semibold text-accent">
+                        {item.code} · {item.pillar}
+                      </span>
+                      <span className="flex items-center gap-1">
+                        {done && (
+                          <span className="rounded-full bg-emerald-500/20 px-1.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
+                            ✓
+                          </span>
+                        )}
+                        {failed && (
+                          <span className="rounded-full bg-amber-500/25 px-1.5 text-[10px] font-bold text-amber-800 dark:text-amber-300">
+                            !
+                          </span>
+                        )}
+                        <span className="rounded border border-border bg-surface px-1.5 py-0.5 text-[10px] text-muted">
+                          {item.difficulty}
+                        </span>
+                      </span>
+                    </div>
+                    <p className="mt-1 text-xs font-semibold text-foreground">{item.title}</p>
+                  </button>
+                );
+              })}
+            </div>
+          </aside>
+        </div>
+      )}
 
+      {/* Aligned 2-Column Workspace */}
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
+        {/* Left: Challenge Prompt & Requirements */}
+        <section className="min-w-0 space-y-4 rounded-2xl border border-border bg-surface p-6 shadow-sm lg:sticky lg:top-[92px] lg:col-span-5 lg:max-h-[calc(100vh-116px)] lg:overflow-y-auto">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="rounded-md bg-accent-soft px-2 py-0.5 font-mono text-xs font-semibold text-accent">
+              {activeChallenge.code}
+            </span>
+            <span className="inline-flex rounded-full border border-border bg-surface-muted px-2.5 py-0.5 text-xs font-medium text-muted">
+              {activeChallenge.pillar}
+            </span>
+            <span className="inline-flex rounded-full border border-border bg-surface-muted px-2.5 py-0.5 text-xs font-medium text-muted">
+              {activeChallenge.difficulty}
+            </span>
+            {completedIds.includes(activeChallenge.id) && (
+              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                ✓ Solved
+              </span>
+            )}
+          </div>
+
+          <div>
+            <h1 className="text-xl font-bold tracking-tight text-foreground">
+              {activeChallenge.title}
+            </h1>
+            <p className="mt-2 text-sm leading-relaxed text-muted">
+              {activeChallenge.summary}
+            </p>
+          </div>
+
+          {/* Design Requirements */}
+          <div className="rounded-xl border border-border bg-surface-muted/60 p-4">
+            <p className="text-xs font-semibold uppercase tracking-wider text-muted">
+              Class &amp; Design Requirements
+            </p>
+            <ul className="mt-2.5 space-y-2 text-xs leading-relaxed text-foreground">
+              {activeChallenge.requirements.map((req) => (
+                <li key={req} className="flex items-start gap-2">
+                  <Icon
+                    name="check"
+                    size={14}
+                    className="mt-0.5 shrink-0 text-accent"
+                  />
+                  <span>{req}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        {/* Right: Code Editor & Verification */}
+        <section className="min-w-0 flex flex-col gap-4 rounded-2xl border border-border bg-surface p-5 shadow-sm lg:col-span-7">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3.5">
             <div className="flex flex-wrap gap-1.5">
               {LANGUAGES.map((lang) => (
                 <button
@@ -1151,69 +1250,42 @@ export function OopClient() {
                 </button>
               ))}
             </div>
-          </div>
 
-          {/* Design Requirements */}
-          <div className="rounded-xl border border-border bg-surface-muted/60 p-4">
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted">
-              Class &amp; Design Requirements
-            </p>
-            <ul className="mt-2 space-y-1.5 text-xs text-foreground">
-              {activeChallenge.requirements.map((req) => (
-                <li key={req} className="flex items-start gap-2">
-                  <Icon
-                    name="check"
-                    size={14}
-                    className="mt-0.5 shrink-0 text-accent"
-                  />
-                  <span>{req}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Code Editor */}
-          <div>
-            <div className="mb-2 flex items-center justify-between">
-              <span className="text-xs font-semibold text-foreground">
-                {selectedLang} Implementation
-              </span>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    const nextShow = !showSolution;
-                    setShowSolution(nextShow);
-                    setCode(
-                      nextShow
-                        ? activeChallenge.solutionCode[selectedLang]
-                        : activeChallenge.starterCode[selectedLang],
-                    );
-                    setCheckResult(null);
-                  }}
-                  className="rounded-lg border border-border bg-surface-muted px-3 py-1.5 text-xs font-medium text-foreground hover:border-accent/40"
-                >
-                  {showSolution ? "Reset to Starter" : "View Reference Solution"}
-                </button>
-                <button
-                  type="button"
-                  onClick={handleRunCheck}
-                  className="rounded-lg bg-accent px-4 py-1.5 text-xs font-semibold text-white transition hover:brightness-110"
-                >
-                  Check OOP Design
-                </button>
-              </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  const nextShow = !showSolution;
+                  setShowSolution(nextShow);
+                  setCode(
+                    nextShow
+                      ? activeChallenge.solutionCode[selectedLang]
+                      : activeChallenge.starterCode[selectedLang],
+                  );
+                  setCheckResult(null);
+                }}
+                className="rounded-lg border border-border bg-surface-muted px-3 py-1.5 text-xs font-medium text-foreground hover:border-accent/40"
+              >
+                {showSolution ? "Reset to Starter" : "View Solution"}
+              </button>
+              <button
+                type="button"
+                onClick={handleRunCheck}
+                className="rounded-lg bg-accent px-4 py-1.5 text-xs font-semibold text-white transition hover:brightness-110"
+              >
+                Check OOP Design
+              </button>
             </div>
-
-            <textarea
-              value={code}
-              onChange={(e) => setCode(e.target.value)}
-              spellCheck={false}
-              rows={15}
-              aria-label="OOP code editor"
-              className="w-full rounded-xl border border-border bg-background p-4 font-mono text-xs leading-6 text-foreground outline-none focus:border-accent"
-            />
           </div>
+
+          <textarea
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+            spellCheck={false}
+            rows={18}
+            aria-label="OOP code editor"
+            className="w-full rounded-xl border border-border bg-background p-4 font-mono text-xs leading-6 text-foreground outline-none focus:border-accent"
+          />
 
           {checkResult && (
             <div
