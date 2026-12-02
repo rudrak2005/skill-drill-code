@@ -1353,7 +1353,7 @@ export function OopClient() {
               ))}
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="ml-auto flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => {
@@ -1363,7 +1363,7 @@ export function OopClient() {
                 }}
                 className="rounded-lg border border-border bg-surface-muted px-3 py-1.5 text-xs font-medium text-foreground hover:border-accent/40"
               >
-                Reset Starter
+                Reset
               </button>
 
               {isSolutionUnlocked ? (
@@ -1384,7 +1384,7 @@ export function OopClient() {
                   {showSolution ? "Hide Solution" : "View Solution & AI Explain"}
                 </button>
               ) : currentReq?.requested ? (
-                <span className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-amber-800 dark:text-amber-300">
+                <span className="inline-flex items-center gap-1.5 rounded-lg border border-accent/30 bg-accent-soft/50 px-3 py-1.5 text-xs font-semibold text-accent">
                   Unlocks in {formatCountdown(liveRemainingMs)}
                 </span>
               ) : (
@@ -1392,19 +1392,11 @@ export function OopClient() {
                   type="button"
                   disabled={requestingSolution}
                   onClick={() => void handleRequestSolution()}
-                  className="rounded-lg border border-border bg-surface-muted px-3 py-1.5 text-xs font-medium text-foreground hover:border-accent/40 disabled:opacity-50"
+                  className="rounded-lg border border-accent/30 bg-accent-soft/40 px-3 py-1.5 text-xs font-semibold text-accent hover:bg-accent-soft disabled:opacity-50"
                 >
                   {requestingSolution ? "Requesting..." : "Request Solution (24h)"}
                 </button>
               )}
-
-              <button
-                type="button"
-                onClick={handleRunCheck}
-                className="rounded-lg bg-accent px-4 py-1.5 text-xs font-semibold text-white transition hover:brightness-110"
-              >
-                Check OOP Design
-              </button>
             </div>
           </div>
 
@@ -1415,11 +1407,11 @@ export function OopClient() {
           )}
 
           {currentReq?.requested && !isSolutionUnlocked && (
-            <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-900 dark:text-amber-200">
-              <p className="font-semibold">
+            <div className="rounded-xl border border-accent/25 bg-accent-soft/25 px-4 py-3 text-xs text-foreground">
+              <p className="font-semibold text-accent">
                 Solution &amp; AI Explanation requested — unlocks in {formatCountdown(liveRemainingMs)}
               </p>
-              <p className="mt-1 opacity-85">
+              <p className="mt-1 text-muted">
                 Keep practicing on your own! After 24 hours ({new Date(currentReq.unlockAt ?? "").toLocaleString()}), the reference solution and AI-generated design breakdown will unlock here.
               </p>
             </div>
@@ -1442,6 +1434,19 @@ export function OopClient() {
             aria-label="OOP code editor"
             className="w-full rounded-xl border border-border bg-background p-4 font-mono text-xs leading-6 text-foreground outline-none focus:border-accent"
           />
+
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-xs text-muted">
+              Implement the required classes and methods, then submit to verify.
+            </p>
+            <button
+              type="button"
+              onClick={handleRunCheck}
+              className="ml-auto rounded-xl bg-accent px-5 py-2 text-xs font-semibold text-white shadow-xs transition hover:brightness-110"
+            >
+              Submit Solution
+            </button>
+          </div>
 
           {checkResult && (
             <div
