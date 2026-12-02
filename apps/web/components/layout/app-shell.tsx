@@ -399,8 +399,8 @@ export function AppShell({
     : false;
 
   return (
-    <div className="min-h-screen">
-      <header className="surface-glass fixed inset-x-0 top-0 z-40 flex h-[76px] items-center gap-3 px-4 sm:px-6 lg:px-7">
+    <div className="flex h-screen flex-col overflow-hidden">
+      <header className="surface-glass relative z-40 flex h-[76px] shrink-0 items-center gap-3 px-4 sm:px-6 lg:px-7">
         <div className="flex shrink-0 items-center gap-4">
           <Brand />
           <nav aria-label="Primary navigation" className="hidden items-center gap-1 lg:flex">
@@ -643,8 +643,8 @@ export function AppShell({
         </div>
       </header>
 
-      <div className="flex min-h-screen pt-[76px]">
-        <main className="min-w-0 flex-1 px-4 pb-8 pt-5 sm:px-6 sm:pt-7 xl:px-8">
+      <div className="flex-1 overflow-y-auto">
+        <main className="min-w-0 px-4 pb-8 pt-5 sm:px-6 sm:pt-7 xl:px-8">
           {children}
         </main>
       </div>
