@@ -229,6 +229,8 @@ export function SystemDesignClient() {
   const [activeChallengeId, setActiveChallengeId] = useState<string>(SYSTEM_DESIGN_CHALLENGES[0].id);
   const [solvedChallengeIds, setSolvedChallengeIds] = useState<Set<string>>(() => new Set());
   const [failedChallengeIds, setFailedChallengeIds] = useState<Set<string>>(() => new Set());
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [drawerSearch, setDrawerSearch] = useState("");
 
   // Diagram AI Copilot state
   const [aiPrompt, setAiPrompt] = useState("");
@@ -731,35 +733,95 @@ export function SystemDesignClient() {
     );
   }
 
+  const loadPresetChallenge = (preset: (typeof SYSTEM_DESIGN_CHALLENGES)[number]) => {
+    setActiveChallengeId(preset.id);
+    setEditingId(null);
+    setCanvasSlug(null);
+    setTitle(preset.title);
+    setDesignBrief(preset.brief);
+    setNotesText(preset.starterNotes);
+    setNodes(
+      preset.starterNodes.map((n) => ({
+        ...n,
+        width: 170,
+        height: 68,
+        shape: defaultShapeForType(n.type),
+      })),
+    );
+    setEdges(preset.starterEdges);
+    setGroups([]);
+    setEvaluation(null);
+    setIsFlowRunning(false);
+  };
+
+  const currentPresetIdx = SYSTEM_DESIGN_CHALLENGES.findIndex((c) => c.id === activeChallengeId);
+  const prevPreset = currentPresetIdx > 0 ? SYSTEM_DESIGN_CHALLENGES[currentPresetIdx - 1] : null;
+  const nextPreset =
+    currentPresetIdx >= 0 && currentPresetIdx < SYSTEM_DESIGN_CHALLENGES.length - 1
+      ? SYSTEM_DESIGN_CHALLENGES[currentPresetIdx + 1]
+      : null;
+  const drawerFiltered = SYSTEM_DESIGN_CHALLENGES.filter((c) => {
+    const q = drawerSearch.trim().toLowerCase();
+    if (!q) return true;
+    return `${c.code} ${c.title} ${c.topic} ${c.difficulty}`.toLowerCase().includes(q);
+  });
+
   return (
-    <main className="mx-auto max-w-6xl space-y-6">
-      <div>
-        <button
-          type="button"
-          onClick={() => setViewMode("library")}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted transition hover:text-accent"
-        >
-          <span aria-hidden="true">←</span>
-          All System Design Challenges
-        </button>
-      </div>
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-            System Design Studio
-          </h1>
-          <p className="mt-1 text-sm text-muted">
-            Interactive diagram editor with custom shapes, resizable nodes, workflow animation, versions, and 12-dimension scoring.
-          </p>
+    <main className="mx-auto max-w-7xl space-y-5">
+      {/* Aligned Workspace Action Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-surface px-4 py-3 shadow-xs">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setViewMode("library")}
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-border bg-background px-3 text-xs font-semibold text-foreground transition hover:border-accent/50 hover:text-accent"
+          >
+            <span aria-hidden="true">←</span>
+            All Challenges
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setDrawerOpen((prev) => !prev)}
+            className="inline-flex h-9 items-center gap-2 rounded-xl border border-accent/35 bg-accent-soft/50 px-3 text-xs font-semibold text-accent transition hover:bg-accent-soft"
+          >
+            <span aria-hidden="true">☰</span>
+            Design Challenges ({SYSTEM_DESIGN_CHALLENGES.length})
+          </button>
+
+          <div className="hidden items-center gap-1 sm:flex">
+            <button
+              type="button"
+              disabled={!prevPreset}
+              onClick={() => prevPreset && loadPresetChallenge(prevPreset)}
+              className="inline-flex h-9 items-center rounded-xl border border-border bg-background px-2.5 text-xs font-medium text-muted transition hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              ‹ Prev
+            </button>
+            <button
+              type="button"
+              disabled={!nextPreset}
+              onClick={() => nextPreset && loadPresetChallenge(nextPreset)}
+              className="inline-flex h-9 items-center rounded-xl border border-border bg-background px-2.5 text-xs font-medium text-muted transition hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              Next ›
+            </button>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-2 rounded-xl border border-border bg-surface-muted/60 px-3 py-1.5">
+            <span className="text-xs font-medium text-muted">Solved</span>
+            <span className="font-mono text-xs font-semibold tabular-nums text-foreground">
+              {solvedChallengeIds.size}/{SYSTEM_DESIGN_CHALLENGES.length}
+            </span>
+          </div>
           <input
             type="text"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             aria-label="Canvas title"
-            className="h-9 rounded-xl border border-border bg-surface px-3 text-sm font-medium text-foreground outline-none focus:border-accent"
+            className="h-9 w-48 rounded-xl border border-border bg-background px-3 text-xs font-medium text-foreground outline-none focus:border-accent sm:w-56"
           />
           <button
             type="button"
@@ -767,10 +829,10 @@ export function SystemDesignClient() {
               setActiveFlowStepIndex(0);
               setIsFlowRunning((prev) => !prev);
             }}
-            className={`rounded-xl border px-3.5 py-1.5 text-xs font-semibold transition ${
+            className={`h-9 rounded-xl border px-3 text-xs font-semibold transition ${
               isFlowRunning
                 ? "border-accent bg-accent text-white"
-                : "border-border bg-surface text-foreground hover:bg-surface-muted"
+                : "border-border bg-background text-foreground hover:bg-surface-muted"
             }`}
           >
             {isFlowRunning ? "■ Stop flow" : "▶ Run flow"}
@@ -778,7 +840,7 @@ export function SystemDesignClient() {
           <button
             type="button"
             onClick={() => setIsPublic(!isPublic)}
-            className="rounded-xl border border-border bg-surface px-3 py-1.5 text-xs font-medium text-foreground hover:bg-surface-muted"
+            className="h-9 rounded-xl border border-border bg-background px-3 text-xs font-medium text-foreground hover:bg-surface-muted"
           >
             {isPublic ? "Public" : "Private"}
           </button>
@@ -786,7 +848,7 @@ export function SystemDesignClient() {
             type="button"
             disabled={savingVersion}
             onClick={() => void handleSaveVersion()}
-            className="rounded-xl border border-border bg-surface px-3 py-1.5 text-xs font-medium text-foreground hover:bg-surface-muted disabled:opacity-50"
+            className="h-9 rounded-xl border border-border bg-background px-3 text-xs font-medium text-foreground hover:bg-surface-muted disabled:opacity-50"
           >
             {savingVersion ? "Saving…" : "Save version"}
           </button>
@@ -794,12 +856,98 @@ export function SystemDesignClient() {
             type="button"
             disabled={saving}
             onClick={() => void handleSaveCanvas()}
-            className="rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-white transition hover:brightness-110 disabled:opacity-50"
+            className="h-9 rounded-xl bg-accent px-4 text-xs font-semibold text-white transition hover:brightness-110 disabled:opacity-50"
           >
             {saving ? "Saving…" : "Save diagram"}
           </button>
         </div>
-      </header>
+      </div>
+
+      {/* In-Page System Design Challenges Slide-Over Drawer */}
+      {drawerOpen && (
+        <div className="fixed inset-0 z-50 flex">
+          <button
+            type="button"
+            aria-label="Close System Design challenges drawer"
+            onClick={() => setDrawerOpen(false)}
+            className="fixed inset-0 bg-slate-950/35"
+          />
+          <aside className="relative z-10 flex h-full w-full max-w-sm flex-col border-r border-border bg-surface shadow-2xl">
+            <div className="flex items-center justify-between border-b border-border px-4 py-3.5">
+              <div>
+                <h2 className="text-sm font-bold text-foreground">System Design Challenges</h2>
+                <p className="text-[11px] text-muted">
+                  {solvedChallengeIds.size} solved of {SYSTEM_DESIGN_CHALLENGES.length}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDrawerOpen(false)}
+                className="rounded-lg border border-border px-2.5 py-1 text-xs font-semibold text-muted hover:text-foreground"
+              >
+                ✕
+              </button>
+            </div>
+            <div className="border-b border-border p-3">
+              <input
+                type="search"
+                value={drawerSearch}
+                onChange={(e) => setDrawerSearch(e.target.value)}
+                placeholder="Search System Design challenges..."
+                className="h-9 w-full rounded-xl border border-border bg-background px-3 text-xs text-foreground outline-none focus:border-accent"
+              />
+            </div>
+            <div className="flex-1 space-y-1.5 overflow-y-auto p-3">
+              {drawerFiltered.map((c) => {
+                const active = c.id === activeChallengeId;
+                const done = solvedChallengeIds.has(c.id);
+                const failed = !done && failedChallengeIds.has(c.id);
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    onClick={() => {
+                      loadPresetChallenge(c);
+                      setDrawerOpen(false);
+                    }}
+                    className={`w-full rounded-xl border p-2.5 text-left transition ${
+                      active
+                        ? "border-accent bg-accent-soft/40"
+                        : done
+                          ? "border-emerald-500/40 bg-emerald-500/5 hover:border-emerald-500"
+                          : failed
+                            ? "border-amber-500/40 bg-amber-500/5 hover:border-amber-500"
+                            : "border-border bg-background hover:border-accent/40"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-[10px] font-semibold text-accent">
+                        {c.code} · {c.topic}
+                      </span>
+                      <span className="flex items-center gap-1">
+                        {done && (
+                          <span className="rounded-full bg-emerald-500/20 px-1.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
+                            ✓
+                          </span>
+                        )}
+                        {failed && (
+                          <span className="rounded-full bg-amber-500/25 px-1.5 text-[10px] font-bold text-amber-800 dark:text-amber-300">
+                            !
+                          </span>
+                        )}
+                        <span className="rounded border border-border bg-surface px-1.5 py-0.5 text-[10px] text-muted">
+                          {c.difficulty}
+                        </span>
+                      </span>
+                    </div>
+                    <p className="mt-1 text-xs font-semibold text-foreground">{c.title}</p>
+                  </button>
+                );
+              })}
+            </div>
+          </aside>
+        </div>
+      )}
 
       {saveMessage && (
         <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-xs font-medium text-emerald-700 dark:text-emerald-300">
