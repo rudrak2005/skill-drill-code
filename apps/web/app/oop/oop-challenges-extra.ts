@@ -130,7 +130,7 @@ export const EXTRA_OOP_CHALLENGES: OopChallenge[] = [
     "compute_pay",
   ),
   makeChallenge(
-    "poly-payment-gateway",
+    "poly-unified-checkout",
     "OOP-11",
     "Unified Payment Processor (Polymorphism)",
     "Polymorphism",
@@ -242,7 +242,7 @@ export const EXTRA_OOP_CHALLENGES: OopChallenge[] = [
     "create_transport",
   ),
   makeChallenge(
-    "lld-parking-lot",
+    "lld-multi-floor-parking",
     "OOP-18",
     "Multi-Floor Parking Lot (LLD)",
     "LLD Scenarios",
