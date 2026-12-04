@@ -46,6 +46,9 @@ export default function ProblemDetailPage() {
   const [failedSlugs, setFailedSlugs] = useState<Set<string>>(() => new Set());
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerSearch, setDrawerSearch] = useState("");
+  const [leftTab, setLeftTab] = useState<
+    "description" | "examples" | "constraints" | "submissions"
+  >("description");
 
   useEffect(() => {
     const controller = new AbortController();
@@ -206,7 +209,7 @@ export default function ProblemDetailPage() {
   }
 
   return (
-    <article className="mx-auto w-full max-w-6xl space-y-6 pb-12">
+    <article className="mx-auto w-full max-w-[1440px] space-y-5 pb-12">
       {/* SQL-style Top Navigation Bar + Problem Drawer Trigger */}
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border bg-surface px-4 py-2.5 shadow-2xs">
         <div className="flex flex-wrap items-center gap-2">
@@ -334,156 +337,232 @@ export default function ProblemDetailPage() {
         </div>
       )}
 
-      <header className="rounded-2xl border border-border bg-surface p-6 sm:p-8">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-full border border-border bg-surface-muted px-3 py-1 text-xs font-semibold">
-            {problem.difficulty}
-          </span>
-
-          {problem.tags.map((tag) => (
-            <span
-              key={tag.slug}
-              className="rounded-full border border-border px-3 py-1 text-xs text-muted"
-            >
-              {tag.name}
-            </span>
-          ))}
-        </div>
-
-        <h1 className="mt-5 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-          {problem.title}
-        </h1>
-
-        <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-xs text-muted">
-          <span>Time limit: {problem.timeLimitMs} ms</span>
-          <span>Memory limit: {problem.memoryLimitMb} MB</span>
-        </div>
-      </header>
-
-      <ContentSection title="Problem Statement">
-        <ProblemStatementRenderer
-          content={problem.statement}
-          topics={problem.topics}
-          title={problem.title}
-          slug={problem.slug}
-          examples={problem.examples}
-        />
-      </ContentSection>
-
-      {(() => {
-        const complexityItems = problem.constraints.filter((c) =>
-          /complexity/i.test(c.label),
-        );
-        if (complexityItems.length === 0) return null;
-        return (
-          <ContentSection title="Accepted Complexity">
-            <div className="grid gap-3 sm:grid-cols-2">
-              {complexityItems.map((item, idx) => (
-                <div
-                  key={`${item.label}-${idx}`}
-                  className="min-w-0 rounded-xl border border-accent/25 bg-accent-soft/30 p-3.5"
+      {/* Split-Pane LeetCode-Style IDE Layout */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+        {/* Left Pane: Problem Header + Tabbed Statement / Examples / Constraints / Submissions */}
+        <section className="flex flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-sm lg:sticky lg:top-20 lg:col-span-5 lg:max-h-[calc(100vh-6.5rem)]">
+          {/* Problem Header */}
+          <header className="border-b border-border bg-surface p-5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="rounded-full border border-accent/30 bg-accent-soft px-2.5 py-0.5 text-[11px] font-bold text-accent">
+                {problem.difficulty}
+              </span>
+              {solvedSlugs.has(problem.slug) && (
+                <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
+                  ✓ Solved
+                </span>
+              )}
+              {problem.tags.slice(0, 4).map((tag) => (
+                <span
+                  key={tag.slug}
+                  className="rounded-full border border-border bg-surface-muted px-2.5 py-0.5 text-[11px] text-muted"
                 >
-                  <p className="text-xs font-semibold uppercase tracking-wider text-accent">
-                    {item.label}
-                  </p>
-                  <p className="mt-1 break-words font-mono text-sm font-semibold text-foreground">
-                    {item.description}
-                  </p>
-                </div>
+                  {tag.name}
+                </span>
               ))}
             </div>
-          </ContentSection>
-        );
-      })()}
 
-      {problem.constraints.length > 0 && (
-        <ContentSection title="Constraints">
-          <ul className="space-y-3">
-            {problem.constraints.map((constraint, index) => (
-              <li
-                key={`${constraint.label}-${index}`}
-                className="rounded-xl bg-surface-muted p-3"
+            <h1 className="mt-3 text-2xl font-bold tracking-tight text-foreground sm:text-[26px]">
+              {problem.title}
+            </h1>
+
+            <div className="mt-2.5 flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted">
+              <span>Time limit: {problem.timeLimitMs} ms</span>
+              <span>Memory limit: {problem.memoryLimitMb} MB</span>
+            </div>
+          </header>
+
+          {/* Left Pane Tabs */}
+          <div className="flex gap-1 overflow-x-auto border-b border-border bg-surface-muted/40 px-3 py-2">
+            {(
+              [
+                ["description", "Description"],
+                ["examples", `Examples (${problem.examples.length})`],
+                ["constraints", "Constraints & I/O"],
+                ["submissions", "Submissions"],
+              ] as const
+            ).map(([tabId, label]) => (
+              <button
+                key={tabId}
+                type="button"
+                onClick={() => setLeftTab(tabId)}
+                className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                  leftTab === tabId
+                    ? "bg-accent text-white shadow-2xs"
+                    : "text-muted hover:bg-surface hover:text-foreground"
+                }`}
               >
-                <p className="text-sm font-medium">
-                  {constraint.label}
-                </p>
-                <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-6 text-muted">
-                  {constraint.description}
-                </p>
-              </li>
-            ))}
-          </ul>
-        </ContentSection>
-      )}
-
-      <ContentSection title="Input Format">
-        <p className="whitespace-pre-wrap break-words text-sm leading-7">
-          {problem.inputFormat}
-        </p>
-      </ContentSection>
-
-      <ContentSection title="Output Format">
-        <p className="whitespace-pre-wrap break-words text-sm leading-7">
-          {problem.outputFormat}
-        </p>
-      </ContentSection>
-
-      <ContentSection title="Examples">
-        {problem.examples.length === 0 ? (
-          <p className="text-sm text-muted">
-            No examples have been published for this problem.
-          </p>
-        ) : (
-          <div className="space-y-5">
-            {problem.examples.map((example, index) => (
-              <div
-                key={`example-${index}`}
-                className="rounded-xl border border-border p-4"
-              >
-                <h3 className="text-sm font-semibold">
-                  Example {index + 1}
-                </h3>
-
-                <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                  <div className="min-w-0">
-                    <p className="mb-2 text-xs font-semibold text-muted">
-                      Input
-                    </p>
-                    <pre className="max-w-full overflow-x-auto whitespace-pre-wrap break-words rounded-lg bg-surface-muted p-3 text-sm">
-                      {example.input}
-                    </pre>
-                  </div>
-
-                  <div className="min-w-0">
-                    <p className="mb-2 text-xs font-semibold text-muted">
-                      Output
-                    </p>
-                    <pre className="overflow-x-auto whitespace-pre-wrap break-words rounded-lg bg-surface-muted p-3 text-sm">
-                      {example.output}
-                    </pre>
-                  </div>
-                </div>
-
-                {example.explanation && (
-                  <div className="mt-4">
-                    <p className="mb-1 text-xs font-semibold text-muted">
-                      Explanation
-                    </p>
-                    <p className="whitespace-pre-wrap break-words text-sm leading-6">
-                      {example.explanation}
-                    </p>
-                  </div>
-                )}
-              </div>
+                {label}
+              </button>
             ))}
           </div>
-        )}
-      </ContentSection>
 
-      <div className="border-t border-border pt-8">
-        <ProblemWorkspace key={problem.id} problem={problem} />
+          {/* Left Pane Scrollable Body */}
+          <div className="flex-1 space-y-5 overflow-y-auto p-5">
+            {leftTab === "description" && (
+              <>
+                <ProblemStatementRenderer
+                  content={problem.statement}
+                  topics={problem.topics}
+                  title={problem.title}
+                  slug={problem.slug}
+                  examples={problem.examples}
+                />
+
+                {(() => {
+                  const complexityItems = problem.constraints.filter((c) =>
+                    /complexity/i.test(c.label),
+                  );
+                  if (complexityItems.length === 0) return null;
+                  return (
+                    <div className="space-y-2 border-t border-border pt-4">
+                      <p className="text-xs font-semibold uppercase tracking-wider text-muted">
+                        Accepted Complexity
+                      </p>
+                      <div className="grid gap-2.5 sm:grid-cols-2">
+                        {complexityItems.map((item, idx) => (
+                          <div
+                            key={`${item.label}-${idx}`}
+                            className="min-w-0 rounded-xl border border-accent/25 bg-accent-soft/30 p-3"
+                          >
+                            <p className="text-[11px] font-semibold uppercase tracking-wider text-accent">
+                              {item.label}
+                            </p>
+                            <p className="mt-1 break-words font-mono text-xs font-semibold text-foreground">
+                              {item.description}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })()}
+
+                {problem.examples.length > 0 && (
+                  <div className="space-y-3 border-t border-border pt-4">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-muted">
+                      Sample Example
+                    </p>
+                    <div className="rounded-xl border border-border bg-background/60 p-3.5">
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        <div className="min-w-0">
+                          <p className="mb-1 text-[11px] font-semibold text-muted">Input</p>
+                          <pre className="max-w-full overflow-x-auto whitespace-pre-wrap break-words rounded-lg bg-surface-muted p-2.5 font-mono text-xs">
+                            {problem.examples[0].input}
+                          </pre>
+                        </div>
+                        <div className="min-w-0">
+                          <p className="mb-1 text-[11px] font-semibold text-muted">Output</p>
+                          <pre className="overflow-x-auto whitespace-pre-wrap break-words rounded-lg bg-surface-muted p-2.5 font-mono text-xs">
+                            {problem.examples[0].output}
+                          </pre>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </>
+            )}
+
+            {leftTab === "examples" && (
+              <>
+                {problem.examples.length === 0 ? (
+                  <p className="text-sm text-muted">
+                    No examples have been published for this problem.
+                  </p>
+                ) : (
+                  <div className="space-y-4">
+                    {problem.examples.map((example, index) => (
+                      <div
+                        key={`example-${index}`}
+                        className="rounded-xl border border-border bg-background/60 p-4"
+                      >
+                        <h3 className="text-xs font-bold uppercase tracking-wider text-foreground">
+                          Example {index + 1}
+                        </h3>
+                        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                          <div className="min-w-0">
+                            <p className="mb-1.5 text-[11px] font-semibold text-muted">Input</p>
+                            <pre className="max-w-full overflow-x-auto whitespace-pre-wrap break-words rounded-lg bg-surface-muted p-2.5 font-mono text-xs">
+                              {example.input}
+                            </pre>
+                          </div>
+                          <div className="min-w-0">
+                            <p className="mb-1.5 text-[11px] font-semibold text-muted">Output</p>
+                            <pre className="overflow-x-auto whitespace-pre-wrap break-words rounded-lg bg-surface-muted p-2.5 font-mono text-xs">
+                              {example.output}
+                            </pre>
+                          </div>
+                        </div>
+                        {example.explanation && (
+                          <div className="mt-3">
+                            <p className="mb-1 text-[11px] font-semibold text-muted">Explanation</p>
+                            <p className="whitespace-pre-wrap break-words text-xs leading-5 text-foreground/90">
+                              {example.explanation}
+                            </p>
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </>
+            )}
+
+            {leftTab === "constraints" && (
+              <div className="space-y-5">
+                {problem.constraints.length > 0 && (
+                  <div className="space-y-2.5">
+                    <h3 className="text-xs font-semibold uppercase tracking-wider text-muted">
+                      Constraints
+                    </h3>
+                    <ul className="space-y-2.5">
+                      {problem.constraints.map((constraint, index) => (
+                        <li
+                          key={`${constraint.label}-${index}`}
+                          className="rounded-xl border border-border bg-surface-muted/60 p-3"
+                        >
+                          <p className="text-xs font-semibold text-foreground">{constraint.label}</p>
+                          <p className="mt-1 whitespace-pre-wrap break-words text-xs leading-5 text-muted">
+                            {constraint.description}
+                          </p>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                <div className="space-y-2">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-muted">
+                    Input Format
+                  </h3>
+                  <p className="whitespace-pre-wrap break-words rounded-xl border border-border bg-background/60 p-3 text-xs leading-6 text-foreground">
+                    {problem.inputFormat}
+                  </p>
+                </div>
+
+                <div className="space-y-2">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-muted">
+                    Output Format
+                  </h3>
+                  <p className="whitespace-pre-wrap break-words rounded-xl border border-border bg-background/60 p-3 text-xs leading-6 text-foreground">
+                    {problem.outputFormat}
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {leftTab === "submissions" && (
+              <ProblemSubmissionHistory key={problem.id} slug={problem.slug} />
+            )}
+          </div>
+        </section>
+
+        {/* Right Pane: Code Editor, Run/Submit, AI Tools & Visualizer */}
+        <div className="min-w-0 lg:col-span-7">
+          <ProblemWorkspace key={problem.id} problem={problem} />
+        </div>
       </div>
-      <ProblemSubmissionHistory key={problem.id} slug={problem.slug} />
     </article>
   );
 }
