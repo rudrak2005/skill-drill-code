@@ -506,7 +506,7 @@ export function VisualizationClient() {
 
   useEffect(() => {
     const controller = new AbortController();
-    void listPublicProblems({ page: 1, limit: 100 }, controller.signal)
+    void listPublicProblems({ page: 1, limit: 50 }, controller.signal)
       .then((res) => {
         if (controller.signal.aborted) return;
         setDsaProblems(res.data);

@@ -80,22 +80,25 @@ export default function ProblemDetailPage() {
     const controller = new AbortController();
     void (async () => {
       try {
-        const first = await listPublicProblems({ page: 1, limit: 100 }, controller.signal);
+        const first = await listPublicProblems({ page: 1, limit: 50 }, controller.signal);
         if (controller.signal.aborted) return;
         const collected = [...first.data];
         setAllProblems(collected);
         const totalPages = first.pagination.totalPages;
         if (totalPages > 1) {
-          const rest = await Promise.all(
-            Array.from({ length: totalPages - 1 }, (_, i) =>
-              listPublicProblems({ page: i + 2, limit: 100 }, controller.signal),
-            ),
-          );
-          if (controller.signal.aborted) return;
-          for (const pageRes of rest) {
-            collected.push(...pageRes.data);
+          const remaining = Array.from({ length: totalPages - 1 }, (_, i) => i + 2);
+          const BATCH_SIZE = 6;
+          for (let i = 0; i < remaining.length; i += BATCH_SIZE) {
+            const batch = remaining.slice(i, i + BATCH_SIZE);
+            const batchRes = await Promise.all(
+              batch.map((p) => listPublicProblems({ page: p, limit: 50 }, controller.signal)),
+            );
+            if (controller.signal.aborted) return;
+            for (const pageRes of batchRes) {
+              collected.push(...pageRes.data);
+            }
+            setAllProblems([...collected]);
           }
-          setAllProblems([...collected]);
         }
       } catch {
         // Non-blocking: drawer list is optional
@@ -249,14 +252,14 @@ export default function ProblemDetailPage() {
 
       {/* In-Page Slide-Over DSA Problems Drawer */}
       {drawerOpen && (
-        <div className="fixed inset-0 z-50 flex">
+        <div className="fixed inset-0 z-[60] flex">
           <button
             type="button"
             aria-label="Close DSA problems drawer"
             onClick={() => setDrawerOpen(false)}
-            className="fixed inset-0 bg-slate-950/35"
+            className="fixed inset-0 bg-slate-950/45 backdrop-blur-2xs"
           />
-          <aside className="relative z-10 flex h-full w-full max-w-sm flex-col border-r border-border bg-surface shadow-2xl">
+          <aside className="relative z-10 flex h-full w-full max-w-sm flex-col border-r border-border bg-surface-solid shadow-2xl">
             <div className="flex items-center justify-between border-b border-border px-4 py-3.5">
               <div>
                 <h2 className="text-sm font-bold text-foreground">DSA Problems</h2>
