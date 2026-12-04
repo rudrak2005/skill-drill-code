@@ -11,6 +11,7 @@ import {
 
 import {
   getMyProblemProgress,
+  listAllPublishedProblems,
   listPublicProblems,
   type ProblemDifficulty,
   type ProblemSummary,
@@ -187,10 +188,39 @@ export function ProblemsClient({
         controller.signal,
       );
 
+      if (!controller.signal.aborted) {
+        setRequestResult({
+          key: requestKey,
+          response: {
+            data: firstPage.data,
+            pagination: {
+              ...firstPage.pagination,
+              page: 1,
+              totalPages: 1,
+            },
+          },
+          error: null,
+        });
+      }
+
       const allItems = [...firstPage.data];
       const totalPages = firstPage.pagination.totalPages;
 
       if (totalPages > 1) {
+        const isUnfiltered =
+          !request.search && !request.difficulty && !request.tag;
+        if (isUnfiltered) {
+          const allCatalog = await listAllPublishedProblems(controller.signal);
+          return {
+            data: allCatalog,
+            pagination: {
+              ...firstPage.pagination,
+              page: 1,
+              totalPages: 1,
+            },
+          };
+        }
+
         const remainingPages = Array.from(
           { length: totalPages - 1 },
           (_, index) => index + 2,

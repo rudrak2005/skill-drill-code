@@ -185,6 +185,15 @@ async function requestJson(
   return unwrapEnvelope(payload);
 }
 
+const CACHE_TTL_MS = 5 * 60 * 1000;
+const PROGRESS_TTL_MS = 60 * 1000;
+
+const listCache = new Map<string, { ts: number; data: ProblemsListResponse }>();
+const problemCache = new Map<string, { ts: number; data: PublicProblem }>();
+let progressCache: { ts: number; data: ProgressSummary } | null = null;
+let allProblemsCache: { ts: number; data: ProblemSummary[] } | null = null;
+let allProblemsInFlight: Promise<ProblemSummary[]> | null = null;
+
 export async function listPublicProblems(
   params: ListProblemParams,
   signal?: AbortSignal,
@@ -206,8 +215,14 @@ export async function listPublicProblems(
     query.set("tag", params.tag.trim().toLowerCase());
   }
 
+  const cacheKey = query.toString();
+  const cached = listCache.get(cacheKey);
+  if (cached && Date.now() - cached.ts < CACHE_TTL_MS) {
+    return cached.data;
+  }
+
   const payload = await requestJson(
-    `/problems?${query.toString()}`,
+    `/problems?${cacheKey}`,
     signal,
   );
 
@@ -219,13 +234,57 @@ export async function listPublicProblems(
     throw new Error("The problems API returned an invalid response.");
   }
 
-  return payload as unknown as ProblemsListResponse;
+  const result = payload as unknown as ProblemsListResponse;
+  listCache.set(cacheKey, { ts: Date.now(), data: result });
+  return result;
+}
+
+export async function listAllPublishedProblems(
+  signal?: AbortSignal,
+): Promise<ProblemSummary[]> {
+  if (allProblemsCache && Date.now() - allProblemsCache.ts < CACHE_TTL_MS) {
+    return allProblemsCache.data;
+  }
+  if (allProblemsInFlight) {
+    return allProblemsInFlight;
+  }
+
+  allProblemsInFlight = (async () => {
+    const first = await listPublicProblems({ page: 1, limit: 50 }, signal);
+    const collected = [...first.data];
+    const totalPages = first.pagination.totalPages;
+    if (totalPages > 1) {
+      const remaining = Array.from({ length: totalPages - 1 }, (_, i) => i + 2);
+      const BATCH_SIZE = 6;
+      for (let i = 0; i < remaining.length; i += BATCH_SIZE) {
+        const batch = remaining.slice(i, i + BATCH_SIZE);
+        const batchRes = await Promise.all(
+          batch.map((p) => listPublicProblems({ page: p, limit: 50 }, signal)),
+        );
+        for (const pageRes of batchRes) {
+          collected.push(...pageRes.data);
+        }
+      }
+    }
+    const unique = Array.from(new Map(collected.map((item) => [item.slug, item])).values());
+    allProblemsCache = { ts: Date.now(), data: unique };
+    return unique;
+  })().finally(() => {
+    allProblemsInFlight = null;
+  });
+
+  return allProblemsInFlight;
 }
 
 export async function getPublicProblem(
   slug: string,
   signal?: AbortSignal,
 ): Promise<PublicProblem> {
+  const cached = problemCache.get(slug);
+  if (cached && Date.now() - cached.ts < CACHE_TTL_MS) {
+    return cached.data;
+  }
+
   const payload = await requestJson(
     `/problems/${encodeURIComponent(slug)}`,
     signal,
@@ -239,12 +298,18 @@ export async function getPublicProblem(
     throw new Error("Problem not found or response is invalid.");
   }
 
-  return payload as unknown as PublicProblem;
+  const result = payload as unknown as PublicProblem;
+  problemCache.set(slug, { ts: Date.now(), data: result });
+  return result;
 }
 
 export async function getMyProblemProgress(
   signal?: AbortSignal,
 ): Promise<ProgressSummary> {
+  if (progressCache && Date.now() - progressCache.ts < PROGRESS_TTL_MS) {
+    return progressCache.data;
+  }
+
   const payload = await requestJson("/problems/progress/me", signal);
 
   if (
@@ -256,7 +321,9 @@ export async function getMyProblemProgress(
     throw new Error("The progress API returned an invalid response.");
   }
 
-  return payload as unknown as ProgressSummary;
+  const result = payload as unknown as ProgressSummary;
+  progressCache = { ts: Date.now(), data: result };
+  return result;
 }
 
 export async function getProblemSubmissionHistory(

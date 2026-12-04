@@ -8,7 +8,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   getMyProblemProgress,
   getPublicProblem,
-  listPublicProblems,
+  listAllPublishedProblems,
   type ProblemSummary,
   type PublicProblem,
 } from "../../../lib/problems-api";
@@ -81,32 +81,15 @@ export default function ProblemDetailPage() {
 
   useEffect(() => {
     const controller = new AbortController();
-    void (async () => {
-      try {
-        const first = await listPublicProblems({ page: 1, limit: 50 }, controller.signal);
-        if (controller.signal.aborted) return;
-        const collected = [...first.data];
-        setAllProblems(collected);
-        const totalPages = first.pagination.totalPages;
-        if (totalPages > 1) {
-          const remaining = Array.from({ length: totalPages - 1 }, (_, i) => i + 2);
-          const BATCH_SIZE = 6;
-          for (let i = 0; i < remaining.length; i += BATCH_SIZE) {
-            const batch = remaining.slice(i, i + BATCH_SIZE);
-            const batchRes = await Promise.all(
-              batch.map((p) => listPublicProblems({ page: p, limit: 50 }, controller.signal)),
-            );
-            if (controller.signal.aborted) return;
-            for (const pageRes of batchRes) {
-              collected.push(...pageRes.data);
-            }
-            setAllProblems([...collected]);
-          }
+    void listAllPublishedProblems(controller.signal)
+      .then((items) => {
+        if (!controller.signal.aborted) {
+          setAllProblems(items);
         }
-      } catch {
+      })
+      .catch(() => {
         // Non-blocking: drawer list is optional
-      }
-    })();
+      });
 
     void getMyProblemProgress(controller.signal)
       .then((progress) => {

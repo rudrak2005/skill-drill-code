@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   getPublicProblem,
-  listPublicProblems,
+  listAllPublishedProblems,
   type ProblemSummary,
   type PublicProblem,
 } from "../../lib/problems-api";
@@ -507,18 +507,18 @@ export function VisualizationClient() {
 
   useEffect(() => {
     const controller = new AbortController();
-    void listPublicProblems({ page: 1, limit: 50 }, controller.signal)
-      .then((res) => {
+    void listAllPublishedProblems(controller.signal)
+      .then((items) => {
         if (controller.signal.aborted) return;
-        setDsaProblems(res.data);
+        setDsaProblems(items);
         const querySlug =
           typeof window !== "undefined"
             ? new URLSearchParams(window.location.search).get("slug")
             : null;
         const targetSlug =
-          querySlug && res.data.some((p) => p.slug === querySlug)
+          querySlug && items.some((p) => p.slug === querySlug)
             ? querySlug
-            : querySlug || res.data[0]?.slug || "";
+            : querySlug || items[0]?.slug || "";
         if (targetSlug) {
           void loadDsaProblem(targetSlug);
         }
