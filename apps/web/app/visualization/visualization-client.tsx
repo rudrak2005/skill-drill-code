@@ -440,6 +440,7 @@ export function VisualizationClient() {
   const [activeProblem, setActiveProblem] = useState<PublicProblem | null>(null);
   const [activeProblemAlgoLabel, setActiveProblemAlgoLabel] = useState<string>("");
   const [loadingProblem, setLoadingProblem] = useState(false);
+  const [editingCode, setEditingCode] = useState(false);
   const initial = useMemo(
     () => buildLocalPreview("bubble-sort", [34, 12, 45, 9, 28, 17, 41, 22, 15, 38]),
     [],
@@ -1317,28 +1318,97 @@ export function VisualizationClient() {
       {/* Day 65: Code Line Highlighter & Variables Inspector */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <section className="rounded-xl border border-border bg-surface p-4 lg:col-span-7">
-          <h2 className="text-base font-semibold text-foreground">
-            Source Line Execution
-          </h2>
-          <div className="mt-3 overflow-x-auto rounded-lg border border-border bg-surface-muted p-3 font-mono text-xs">
-            {codeLines.map((lineText, idx) => {
-              const lineNo = idx + 1;
-              const isCurrent = activeFrame?.line === lineNo;
-              return (
-                <div
-                  key={lineNo}
-                  className={`flex gap-3 rounded px-2 py-0.5 ${
-                    isCurrent ? "bg-accent text-white" : "text-foreground"
-                  }`}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-base font-semibold text-foreground">
+              Source Line Execution
+            </h2>
+            <div className="flex items-center gap-2">
+              {editingCode && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const parsedArray = arrayInput
+                      .split(",")
+                      .map((s) => Number(s.trim()))
+                      .filter((n) => !Number.isNaN(n));
+                    if (activeProblem) {
+                      const viz = buildProblemVisualization(
+                        activeProblem,
+                        parsedArray,
+                        Number(targetInput),
+                      );
+                      setFrames(viz.frames);
+                      setMetrics(viz.metrics);
+                    }
+                    setEditingCode(false);
+                    setStepIdx(0);
+                    setPlaying(true);
+                  }}
+                  className="rounded-lg bg-accent px-3 py-1 text-xs font-semibold text-white transition hover:brightness-110"
                 >
-                  <span className="w-6 shrink-0 select-none opacity-60 tabular-nums">
-                    {lineNo}
-                  </span>
-                  <span className="whitespace-pre">{lineText || " "}</span>
-                </div>
-              );
-            })}
+                  ▶ Run &amp; Visualize
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setEditingCode((prev) => !prev)}
+                className="rounded-lg border border-border bg-background px-3 py-1 text-xs font-medium text-foreground transition hover:bg-surface-muted"
+              >
+                {editingCode ? "Line Playback" : "✎ Manual Code"}
+              </button>
+            </div>
           </div>
+
+          {editingCode ? (
+            <div className="mt-3 space-y-2">
+              <textarea
+                aria-label="Manual source code for visualization"
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+                rows={10}
+                spellCheck={false}
+                placeholder="Write or paste your algorithm code here..."
+                className="w-full rounded-lg border border-border bg-background p-3 font-mono text-xs leading-5 text-foreground outline-none focus:border-accent"
+              />
+              <p className="text-[11px] text-muted">
+                Edit or paste your own code above, then click{" "}
+                <strong className="text-foreground">▶ Run &amp; Visualize</strong>{" "}
+                to step through your lines with the live playback.
+              </p>
+            </div>
+          ) : (
+            <div className="mt-3 overflow-x-auto rounded-lg border border-border bg-surface-muted p-3 font-mono text-xs">
+              {codeLines.map((lineText, idx) => {
+                const lineNo = idx + 1;
+                const mappedLine = activeProblem
+                  ? Math.min(
+                      codeLines.length,
+                      Math.max(
+                        1,
+                        Math.round(
+                          (stepIdx / Math.max(1, frames.length - 1)) *
+                            Math.max(0, codeLines.length - 1),
+                        ) + 1,
+                      ),
+                    )
+                  : activeFrame?.line;
+                const isCurrent = mappedLine === lineNo;
+                return (
+                  <div
+                    key={lineNo}
+                    className={`flex gap-3 rounded px-2 py-0.5 ${
+                      isCurrent ? "bg-accent text-white" : "text-foreground"
+                    }`}
+                  >
+                    <span className="w-6 shrink-0 select-none opacity-60 tabular-nums">
+                      {lineNo}
+                    </span>
+                    <span className="whitespace-pre">{lineText || " "}</span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </section>
 
         <section className="flex flex-col gap-4 lg:col-span-5">
