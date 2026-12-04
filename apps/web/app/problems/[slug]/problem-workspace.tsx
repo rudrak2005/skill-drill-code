@@ -8,6 +8,7 @@ import { AiTranslationPanel } from "./ai-translation-panel";
 import { AiCodeReviewPanel } from "./ai-code-review-panel";
 import { AiOptimizationReviewPanel } from "./ai-optimization-review-panel";
 import { ThinkBeforeCode } from "./think-before-code";
+import { ProblemVisualizerPanel } from "./problem-visualizer-panel";
 
 const API_BASE_URL = (
   process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:4000/api/v1"
@@ -242,6 +243,7 @@ export function ProblemWorkspace({ problem }: WorkspaceProps) {
   );
   const [output, setOutput] = useState<OutputState>({ mode: "idle" });
   const [busy, setBusy] = useState<Operation | null>(null);
+  const [hasRunOrSubmitted, setHasRunOrSubmitted] = useState(false);
   const [copyMessage, setCopyMessage] = useState("");
   const [solveSessionId, setSolveSessionId] = useState<string | null>(null);
 
@@ -268,12 +270,14 @@ export function ProblemWorkspace({ problem }: WorkspaceProps) {
     setLanguage(nextLanguage);
     setCode(STARTER_CODE[nextLanguage]);
     setOutput({ mode: "idle" });
+    setHasRunOrSubmitted(false);
     setCopyMessage("");
   }
 
   function resetCode() {
     setCode(STARTER_CODE[language]);
     setOutput({ mode: "idle" });
+    setHasRunOrSubmitted(false);
     setCopyMessage("");
   }
 
@@ -377,6 +381,7 @@ export function ProblemWorkspace({ problem }: WorkspaceProps) {
     if (busy || !validateCode()) return;
 
     setBusy(operation);
+    setHasRunOrSubmitted(true);
     setOutput({
       mode: "running",
       operation,
@@ -770,6 +775,12 @@ export function ProblemWorkspace({ problem }: WorkspaceProps) {
       </div>
 
       <p className="text-xs leading-5 text-muted">Your code is stored locally in this editor and is not automatically saved as a draft.</p>
+
+      <ProblemVisualizerPanel
+        problem={problem}
+        userCode={code}
+        unlocked={hasRunOrSubmitted}
+      />
         </>
       )}
     </section>

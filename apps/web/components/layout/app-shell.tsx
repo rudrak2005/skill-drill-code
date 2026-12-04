@@ -410,8 +410,8 @@ export function AppShell({
     }`;
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden">
-      <header className="surface-glass relative z-40 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-border/80 px-4 sm:px-6 lg:px-7">
+    <div className="flex min-h-screen flex-col">
+      <header className="surface-glass sticky top-0 z-40 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-border/80 px-4 sm:px-6 lg:px-7">
         <div className="flex shrink-0 items-center gap-3">
           <Brand />
           <nav aria-label="Primary navigation" className="hidden items-center gap-0.5 rounded-xl border border-border/70 bg-surface/60 p-1 lg:flex">
@@ -634,11 +634,9 @@ export function AppShell({
         </div>
       </header>
 
-      <div className="flex-1 overflow-y-auto">
-        <main className="min-w-0 px-4 pb-8 pt-5 sm:px-6 sm:pt-7 xl:px-8">
-          {children}
-        </main>
-      </div>
+      <main className="min-w-0 flex-1 px-4 pb-8 pt-5 sm:px-6 sm:pt-7 xl:px-8">
+        {children}
+      </main>
     </div>
   );
 }

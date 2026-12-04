@@ -13,7 +13,15 @@ function edgeKey(a: number, b: number): string {
   return a < b ? `${a}-${b}` : `${b}-${a}`;
 }
 
-export function ProblemVisualizerPanel({ problem }: { problem: PublicProblem }) {
+export function ProblemVisualizerPanel({
+  problem,
+  userCode,
+  unlocked,
+}: {
+  problem: PublicProblem;
+  userCode: string;
+  unlocked: boolean;
+}) {
   const initial = useMemo(() => buildProblemVisualization(problem), [problem]);
   const [arrayInput, setArrayInput] = useState(initial.defaultArray.join(", "));
   const [targetInput, setTargetInput] = useState(String(initial.defaultTarget));
@@ -51,7 +59,15 @@ export function ProblemVisualizerPanel({ problem }: { problem: PublicProblem }) 
     const arr = activeFrame?.arrayState ?? [];
     return Math.max(1, ...arr.map((v) => Math.abs(v)));
   }, [activeFrame]);
-  const codeLines = useMemo(() => viz.code.split("\n"), [viz.code]);
+  const codeLines = useMemo(() => {
+    const src = userCode.trim() ? userCode : "// Write your solution in the editor above";
+    return src.split("\n");
+  }, [userCode]);
+  const activeUserLine = useMemo(() => {
+    if (!activeFrame || viz.frames.length <= 1) return 1;
+    const ratio = stepIdx / (viz.frames.length - 1);
+    return Math.min(codeLines.length, Math.max(1, Math.round(ratio * (codeLines.length - 1)) + 1));
+  }, [activeFrame, codeLines.length, stepIdx, viz.frames.length]);
   const isGraphMode =
     viz.algorithmKey === "dfs-graph" || viz.algorithmKey === "bfs-graph";
 
@@ -110,7 +126,20 @@ export function ProblemVisualizerPanel({ problem }: { problem: PublicProblem }) 
         </div>
       </div>
 
-      {expanded && (
+      {expanded && !unlocked && (
+        <div className="mt-4 rounded-xl border border-dashed border-border bg-background/70 p-6 text-center">
+          <p className="text-sm font-semibold text-foreground">
+            Visualizer unlocks after you run or submit your code
+          </p>
+          <p className="mx-auto mt-1 max-w-md text-xs leading-5 text-muted">
+            Write your own solution in the code editor above and click{" "}
+            <strong className="text-foreground">Run code</strong> or{" "}
+            <strong className="text-foreground">Submit solution</strong> to step through your execution trace without answer spoilers.
+          </p>
+        </div>
+      )}
+
+      {expanded && unlocked && (
         <div className="mt-5 space-y-4">
           {/* Controls & Custom Input */}
           <form
@@ -307,13 +336,13 @@ export function ProblemVisualizerPanel({ problem }: { problem: PublicProblem }) 
             <div className="flex flex-col gap-3 lg:col-span-5">
               <div className="overflow-hidden rounded-xl border border-border bg-background">
                 <div className="flex items-center justify-between border-b border-border bg-surface-muted/50 px-3 py-2 text-[11px] font-semibold text-muted">
-                  <span>Code Playback</span>
-                  <span>Line {activeFrame?.line ?? 1}</span>
+                  <span>Your Code Playback</span>
+                  <span>Line {activeUserLine}</span>
                 </div>
                 <pre className="max-h-44 overflow-auto p-2.5 font-mono text-[11px] leading-5">
                   {codeLines.map((ln, idx) => {
                     const lineNo = idx + 1;
-                    const active = activeFrame?.line === lineNo;
+                    const active = activeUserLine === lineNo;
                     return (
                       <div
                         key={lineNo}

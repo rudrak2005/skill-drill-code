@@ -488,7 +488,9 @@ export function VisualizationClient() {
       setAlgorithmKey(viz.algorithmKey);
       setArrayInput(viz.defaultArray.join(", "));
       setTargetInput(String(viz.defaultTarget));
-      setCode(viz.code);
+      setCode(
+        `// Write or paste your solution for "${detail.title}"\n// Sample Array: [${viz.defaultArray.join(", ")}] · Target: ${viz.defaultTarget}\n\nfunction solve(input) {\n  // Your implementation here\n}`,
+      );
       setFrames(viz.frames);
       setMetrics(viz.metrics);
       setStepIdx(0);
@@ -582,7 +584,6 @@ export function VisualizationClient() {
         );
         setFrames(viz.frames);
         setMetrics(viz.metrics);
-        setCode(viz.code);
         setStepIdx(0);
         setPlaying(true);
         return;
