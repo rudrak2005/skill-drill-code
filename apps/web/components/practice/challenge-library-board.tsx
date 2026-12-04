@@ -29,11 +29,11 @@ const DIFFICULTY_META: Array<{
   offsetClass: string;
 }> = [
   { id: "ROOKIE", step: "01", label: "Rookie", subtitle: "Basic", offsetClass: "lg:translate-y-0" },
-  { id: "CORE", step: "02", label: "Core", subtitle: "Easy", offsetClass: "lg:translate-y-4" },
+  { id: "CORE", step: "02", label: "Core", subtitle: "Easy", offsetClass: "lg:translate-y-7" },
   { id: "ELITE", step: "03", label: "Elite", subtitle: "Medium", offsetClass: "lg:translate-y-0" },
-  { id: "APEX", step: "04", label: "Apex", subtitle: "Hard", offsetClass: "lg:translate-y-4" },
+  { id: "APEX", step: "04", label: "Apex", subtitle: "Hard", offsetClass: "lg:translate-y-7" },
   { id: "QUANTUM", step: "05", label: "Quantum", subtitle: "Complex", offsetClass: "lg:translate-y-0" },
-  { id: "MINDBEND", step: "06", label: "Mindbend", subtitle: "Unique", offsetClass: "lg:translate-y-4" },
+  { id: "MINDBEND", step: "06", label: "Mindbend", subtitle: "Unique", offsetClass: "lg:translate-y-7" },
 ];
 
 const DIFFICULTY_ORDER: Record<string, number> = {
@@ -189,9 +189,19 @@ export function ChallengeLibraryBoard({
         </div>
       </header>
 
-      {/* 6 Arena Level Cards */}
+      {/* 6 Arena Level Cards (Zig-Zag Circuit Path matching DSA) */}
       <section className="relative overflow-hidden rounded-3xl border border-border bg-surface p-5 shadow-sm sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-35"
+          style={{
+            backgroundImage:
+              "radial-gradient(rgba(59,130,246,0.2) 1px, transparent 1px)",
+            backgroundSize: "22px 22px",
+          }}
+        />
+
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-wider text-accent">
               Progression Path · 6 Levels
@@ -200,61 +210,82 @@ export function ChallengeLibraryBoard({
               Choose Your Level
             </h2>
           </div>
-          {selectedDifficulty && (
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedDifficulty("");
-                setTopicPage(1);
-              }}
-              className="rounded-full border border-border px-3 py-1 text-xs font-medium text-muted hover:text-foreground"
-            >
-              Show All Levels
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedDifficulty("");
+              setTopicPage(1);
+            }}
+            className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${
+              selectedDifficulty === ""
+                ? "border-accent bg-accent text-accent-foreground"
+                : "border-border bg-surface-muted text-muted hover:border-accent/40 hover:text-foreground"
+            }`}
+          >
+            All Levels
+          </button>
         </div>
 
-        <div className="mt-4 grid grid-cols-2 gap-3 pb-3 sm:grid-cols-3 lg:grid-cols-6">
-          {DIFFICULTY_META.map((node) => {
-            const isSelected = selectedDifficulty === node.id;
-            const count = tierCounts[node.id] ?? 0;
-            return (
-              <button
-                key={node.id}
-                type="button"
-                onClick={() => {
-                  setSelectedDifficulty(isSelected ? "" : node.id);
-                  setTopicPage(1);
-                }}
-                className={`flex flex-col items-start rounded-2xl border p-3.5 text-left transition ${node.offsetClass} ${
-                  isSelected
-                    ? "border-accent bg-accent text-accent-foreground shadow-md"
-                    : "border-border bg-background/95 text-foreground hover:-translate-y-0.5 hover:border-accent/50"
-                }`}
-              >
-                <div className="flex w-full items-center justify-between">
-                  <span
-                    className={`rounded-md px-1.5 py-0.5 font-mono text-[10px] font-bold ${
-                      isSelected ? "bg-white/20 text-accent-foreground" : "bg-accent-soft text-accent"
-                    }`}
-                  >
-                    L{node.step}
-                  </span>
-                  <span
-                    className={`font-mono text-[11px] font-semibold ${
-                      isSelected ? "text-accent-foreground/90" : "text-muted"
-                    }`}
-                  >
-                    {count} Qs
-                  </span>
-                </div>
-                <p className="mt-2.5 text-sm font-bold tracking-tight">{node.label}</p>
-                <p className={`text-[11px] ${isSelected ? "text-accent-foreground/80" : "text-muted"}`}>
-                  {node.subtitle}
-                </p>
-              </button>
-            );
-          })}
+        <div className="relative z-10 mt-6 lg:pb-8">
+          {/* Dashed zig-zag SVG connector (desktop) */}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 1000 110"
+            preserveAspectRatio="none"
+            className="pointer-events-none absolute top-7 right-8 left-8 hidden h-20 w-[calc(100%-4rem)] lg:block"
+            fill="none"
+          >
+            <polyline
+              points="40,25 225,75 410,25 595,75 780,25 960,75"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeDasharray="6 6"
+              className="text-accent/40"
+            />
+          </svg>
+
+          <div className="relative grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6 lg:gap-4">
+            {DIFFICULTY_META.map((node) => {
+              const isSelected = selectedDifficulty === node.id;
+              const count = tierCounts[node.id] ?? 0;
+              return (
+                <button
+                  key={node.id}
+                  type="button"
+                  onClick={() => {
+                    setSelectedDifficulty(isSelected ? "" : node.id);
+                    setTopicPage(1);
+                  }}
+                  className={`group relative flex flex-col items-start rounded-2xl border p-3.5 text-left transition duration-200 ${node.offsetClass} ${
+                    isSelected
+                      ? "border-accent bg-accent text-accent-foreground shadow-md"
+                      : "border-border bg-background/95 text-foreground shadow-2xs hover:-translate-y-0.5 hover:border-accent/50"
+                  }`}
+                >
+                  <div className="flex w-full items-center justify-between">
+                    <span
+                      className={`rounded-md px-1.5 py-0.5 font-mono text-[10px] font-bold ${
+                        isSelected ? "bg-white/20 text-accent-foreground" : "bg-accent-soft text-accent"
+                      }`}
+                    >
+                      L{node.step}
+                    </span>
+                    <span
+                      className={`font-mono text-[11px] font-semibold ${
+                        isSelected ? "text-accent-foreground/90" : "text-muted"
+                      }`}
+                    >
+                      {count} Qs
+                    </span>
+                  </div>
+                  <p className="mt-2.5 text-sm font-bold tracking-tight">{node.label}</p>
+                  <p className={`text-[11px] ${isSelected ? "text-accent-foreground/80" : "text-muted"}`}>
+                    {node.subtitle}
+                  </p>
+                </button>
+              );
+            })}
+          </div>
         </div>
       </section>
 

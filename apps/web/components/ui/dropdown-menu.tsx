@@ -21,11 +21,13 @@ export function DropdownMenu({
   items,
   label = "Open menu",
   align = "right",
+  triggerClassName,
 }: {
   trigger?: ReactNode;
   items: DropdownItem[];
   label?: string;
   align?: "left" | "right";
+  triggerClassName?: string;
 }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -94,7 +96,10 @@ export function DropdownMenu({
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((current) => !current)}
-        className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-border bg-surface-solid px-3 text-sm font-medium text-foreground transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        className={cn(
+          "inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-border bg-surface-solid px-3 text-sm font-medium text-foreground transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+          triggerClassName,
+        )}
       >
         {trigger ?? <Icon name="more" size={18} />}
       </button>

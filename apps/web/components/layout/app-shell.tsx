@@ -398,29 +398,38 @@ export function AppShell({
     ? adminEmails.includes(currentUser.email.trim().toLowerCase())
     : false;
 
+  const isPracticeRoute = ["/problems", "/daily-challenge", "/skill-graph", "/recommendations", "/roadmap", "/progress"].some((p) => pathname.startsWith(p));
+  const isLabsRoute = ["/sql-workspace", "/dbms", "/oop", "/system-design", "/projects", "/visualization", "/workspace"].some((p) => pathname.startsWith(p));
+  const isCompeteRoute = ["/contests", "/assessments", "/passport", "/interview", "/community", "/collaboration", "/study-groups", "/forums", "/social", "/gamification"].some((p) => pathname.startsWith(p));
+
+  const navPillClass = (isActive: boolean) =>
+    `min-h-8 rounded-lg border-0 bg-transparent px-2.5 py-1.5 text-xs font-medium shadow-none transition ${
+      isActive
+        ? "bg-accent-soft font-semibold text-accent hover:bg-accent-soft"
+        : "text-muted hover:bg-surface-muted hover:text-foreground"
+    }`;
+
   return (
     <div className="flex h-screen flex-col overflow-hidden">
-      <header className="surface-glass relative z-40 flex h-[76px] shrink-0 items-center gap-3 px-4 sm:px-6 lg:px-7">
-        <div className="flex shrink-0 items-center gap-4">
+      <header className="surface-glass relative z-40 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-border/80 px-4 sm:px-6 lg:px-7">
+        <div className="flex shrink-0 items-center gap-3">
           <Brand />
-          <nav aria-label="Primary navigation" className="hidden items-center gap-1 lg:flex">
+          <nav aria-label="Primary navigation" className="hidden items-center gap-0.5 rounded-xl border border-border/70 bg-surface/60 p-1 lg:flex">
             <Link
               href="/home"
-              className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition ${
-                activeNavigation === "Home"
-                  ? "bg-accent-soft font-semibold text-accent"
-                  : "text-muted hover:bg-surface-muted hover:text-foreground"
-              }`}
+              className={navPillClass(activeNavigation === "Home")}
             >
               Home
             </Link>
 
             <DropdownMenu
+              align="left"
               label="Practice menu"
+              triggerClassName={navPillClass(isPracticeRoute)}
               trigger={
-                <span className="flex items-center gap-1 text-xs font-medium">
+                <span className="flex items-center gap-1 text-xs">
                   <span>Practice</span>
-                  <Icon name="chevron-down" size={13} />
+                  <Icon name="chevron-down" size={12} />
                 </span>
               }
               items={[
@@ -434,11 +443,13 @@ export function AppShell({
             />
 
             <DropdownMenu
+              align="left"
               label="Labs and IDE menu"
+              triggerClassName={navPillClass(isLabsRoute)}
               trigger={
-                <span className="flex items-center gap-1 text-xs font-medium">
+                <span className="flex items-center gap-1 text-xs">
                   <span>Labs</span>
-                  <Icon name="chevron-down" size={13} />
+                  <Icon name="chevron-down" size={12} />
                 </span>
               }
               items={[
@@ -453,11 +464,13 @@ export function AppShell({
             />
 
             <DropdownMenu
+              align="left"
               label="Compete and Community menu"
+              triggerClassName={navPillClass(isCompeteRoute)}
               trigger={
-                <span className="flex items-center gap-1 text-xs font-medium">
+                <span className="flex items-center gap-1 text-xs">
                   <span>Compete</span>
-                  <Icon name="chevron-down" size={13} />
+                  <Icon name="chevron-down" size={12} />
                 </span>
               }
               items={[
@@ -475,11 +488,13 @@ export function AppShell({
             />
 
             <DropdownMenu
+              align="left"
               label="More tools menu"
+              triggerClassName={navPillClass(false)}
               trigger={
-                <span className="flex items-center gap-1 text-xs font-medium">
+                <span className="flex items-center gap-1 text-xs">
                   <span>More</span>
-                  <Icon name="chevron-down" size={13} />
+                  <Icon name="chevron-down" size={12} />
                 </span>
               }
               items={[
@@ -507,12 +522,12 @@ export function AppShell({
               event.preventDefault();
               handleSearch();
             }}
-            className="relative mx-auto max-w-[580px]"
+            className="relative mx-auto max-w-[360px] xl:max-w-[440px]"
           >
             <Icon
               name="search"
-              size={18}
-              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted"
+              size={16}
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted"
             />
 
             <Input
@@ -522,44 +537,17 @@ export function AppShell({
                 setSearchQuery(event.target.value)
               }
               placeholder="Search problems, topics, or ask AI..."
-              className="h-11 rounded-full bg-surface/80 pl-10 pr-14 shadow-sm"
+              className="h-9 rounded-full bg-surface/80 pl-9 pr-14 text-xs shadow-2xs"
             />
 
-            <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 rounded-md border border-border bg-surface-muted px-1.5 py-0.5 text-[10px] text-muted">
+            <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md border border-border bg-surface-muted px-1.5 py-0.5 text-[10px] text-muted">
               Enter
             </span>
           </form>
         </div>
 
-        <AssistantWidget variant="navbar" />
-
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-          <div className="hidden sm:block">
-            <DropdownMenu
-              label="Language preferences"
-              trigger={
-                <>
-                  <Icon name="globe" size={16} />
-                  <span>English</span>
-                  <Icon name="chevron-down" size={14} />
-                </>
-              }
-              items={[
-                {
-                  label: "English",
-                  onSelect: () =>
-                    notify("English selected.", {
-                      variant: "success",
-                    }),
-                },
-                {
-                  label: "Hindi (coming later)",
-                  onSelect: () =>
-                    notify("Hindi localization is planned for later."),
-                },
-              ]}
-            />
-          </div>
+          <AssistantWidget variant="navbar" />
 
           <Tooltip
             label={
@@ -571,6 +559,7 @@ export function AppShell({
             <Button
               variant="ghost"
               size="icon"
+              className="h-9 w-9 rounded-xl"
               aria-label={
                 darkMode
                   ? "Switch to light theme"
@@ -580,7 +569,7 @@ export function AppShell({
             >
               <Icon
                 name={darkMode ? "sun" : "moon"}
-                size={19}
+                size={18}
               />
             </Button>
           </Tooltip>
@@ -589,6 +578,7 @@ export function AppShell({
             <Button
               variant="ghost"
               size="icon"
+              className="h-9 w-9 rounded-xl"
               aria-label="Notifications"
               onClick={() =>
                 notify("You are all caught up.", {
@@ -598,16 +588,17 @@ export function AppShell({
                 })
               }
             >
-              <Icon name="bell" size={19} />
+              <Icon name="bell" size={18} />
             </Button>
           </Tooltip>
 
           <div className="hidden sm:block">
             <DropdownMenu
               label="Account menu"
+              triggerClassName="min-h-9 rounded-full px-2.5 py-1"
               trigger={
                 <>
-                  <span className="grid size-7 place-items-center rounded-full bg-surface-muted text-xs font-semibold">
+                  <span className="grid size-6 place-items-center rounded-full bg-accent-soft text-[11px] font-bold text-accent">
                     {accountInitial}
                   </span>
 
@@ -621,7 +612,7 @@ export function AppShell({
                     </span>
                   </span>
 
-                  <Icon name="chevron-down" size={14} />
+                  <Icon name="chevron-down" size={13} />
                 </>
               }
               items={[
