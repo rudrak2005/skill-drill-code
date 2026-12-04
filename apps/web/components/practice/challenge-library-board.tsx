@@ -399,66 +399,174 @@ export function ChallengeLibraryBoard({
                     </svg>
                   </div>
 
-                  {/* Right: Horizontal Scrollable Columns */}
+                  {/* Right: Horizontal Scrollable Columns (Max 3 boxes vertically per column) */}
                   <div className="min-w-0 flex-1 overflow-x-auto pb-1.5">
-                    <div className="flex w-max flex-nowrap items-stretch gap-2.5">
-                      {columns.map((colItems, colIdx) => (
-                        <div key={`${group.topic}-col-${colIdx}`} className="flex flex-col gap-2">
-                          {colItems.map((item, rowIdx) => {
-                            const code = item.code || `#${String(colIdx * 3 + rowIdx + 1).padStart(2, "0")}`;
-                            const isSolved = Boolean(item.solved);
-                            const isFailed = !isSolved && Boolean(item.failed);
+                    <div className="flex w-max flex-nowrap items-stretch">
+                      {columns.map((colItems, colIdx) => {
+                        const hasNextCol = colIdx < columns.length - 1;
+                        const isReverseSnake = colIdx % 2 === 1;
+                        const displayCol = isReverseSnake
+                          ? [...colItems].reverse()
+                          : colItems;
 
-                            return (
-                              <button
-                                key={item.id}
-                                type="button"
-                                onClick={() => onSelectChallenge(item)}
-                                className={`group flex w-[168px] flex-col justify-between rounded-xl border p-2.5 text-left transition hover:-translate-y-0.5 hover:border-accent hover:shadow-xs ${
-                                  isSolved
-                                    ? "border-emerald-500/70 bg-emerald-500/10"
-                                    : isFailed
-                                      ? "border-amber-500/70 bg-amber-500/10"
-                                      : "border-border bg-surface"
+                        return (
+                          <div
+                            key={`${group.topic}-col-${colIdx}`}
+                            className="flex shrink-0 items-center"
+                          >
+                            {/* Vertical column of max 3 compact question boxes */}
+                            <div className="flex flex-col items-center">
+                              {displayCol.map((item, rowIdx) => {
+                                const globalIdx = isReverseSnake
+                                  ? colIdx * 3 + (colItems.length - 1 - rowIdx)
+                                  : colIdx * 3 + rowIdx;
+                                const code =
+                                  item.code ||
+                                  `#${String(globalIdx + 1).padStart(2, "0")}`;
+                                const isSolved = Boolean(item.solved);
+                                const isFailed = !isSolved && Boolean(item.failed);
+                                const hasVertNext = rowIdx < displayCol.length - 1;
+
+                                return (
+                                  <div
+                                    key={item.id}
+                                    className="flex flex-col items-center"
+                                  >
+                                    <button
+                                      type="button"
+                                      onClick={() => onSelectChallenge(item)}
+                                      className={`group flex w-[132px] flex-col justify-between rounded-lg border p-1.5 text-left transition hover:-translate-y-0.5 hover:border-accent hover:shadow-xs ${
+                                        isSolved
+                                          ? "border-emerald-500/70 bg-emerald-500/10"
+                                          : isFailed
+                                            ? "border-amber-500/70 bg-amber-500/10"
+                                            : "border-border bg-surface"
+                                      }`}
+                                    >
+                                      <div className="flex items-center justify-between gap-1">
+                                        <span className="rounded bg-accent-soft px-1 py-0.5 font-mono text-[8px] font-bold text-accent">
+                                          {code}
+                                        </span>
+                                        <div className="flex items-center gap-0.5">
+                                          {isSolved && (
+                                            <span
+                                              title="Solved"
+                                              className="rounded-full bg-emerald-500/20 px-1 text-[8px] font-bold text-emerald-700 dark:text-emerald-300"
+                                            >
+                                              ✓
+                                            </span>
+                                          )}
+                                          {isFailed && (
+                                            <span
+                                              title="Failed submission"
+                                              className="rounded-full bg-amber-500/25 px-1 text-[8px] font-bold text-amber-800 dark:text-amber-300"
+                                            >
+                                              !
+                                            </span>
+                                          )}
+                                          <span className="rounded border border-border bg-surface-muted px-1 py-0.5 text-[8px] font-medium text-muted">
+                                            {displayDifficulty(item.difficulty)}
+                                          </span>
+                                        </div>
+                                      </div>
+
+                                      <p
+                                        title={item.title}
+                                        className="mt-1 truncate text-[10px] font-semibold text-foreground group-hover:text-accent"
+                                      >
+                                        {item.title}
+                                      </p>
+
+                                      <div className="mt-0.5 flex items-center justify-between text-[8px] text-muted">
+                                        <span>Step {globalIdx + 1}</span>
+                                        <span className="font-semibold text-accent">
+                                          {actionLabel} →
+                                        </span>
+                                      </div>
+                                    </button>
+
+                                    {/* Vertical flow arrow between boxes in same column */}
+                                    {hasVertNext && (
+                                      <svg
+                                        aria-hidden="true"
+                                        viewBox="0 0 16 18"
+                                        className="my-0.5 h-4 w-4 shrink-0 text-accent/75"
+                                        fill="none"
+                                      >
+                                        <line
+                                          x1="8"
+                                          y1="1"
+                                          x2="8"
+                                          y2="14"
+                                          stroke="currentColor"
+                                          strokeWidth="1.6"
+                                        />
+                                        {isReverseSnake ? (
+                                          <polyline
+                                            points="4,5 8,1 12,5"
+                                            stroke="currentColor"
+                                            strokeWidth="1.6"
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                          />
+                                        ) : (
+                                          <polyline
+                                            points="4,10 8,14 12,10"
+                                            stroke="currentColor"
+                                            strokeWidth="1.6"
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                          />
+                                        )}
+                                      </svg>
+                                    )}
+                                  </div>
+                                );
+                              })}
+                            </div>
+
+                            {/* Horizontal snake connector to next column */}
+                            {hasNextCol && (
+                              <div
+                                className={`mx-1.5 flex shrink-0 self-stretch ${
+                                  isReverseSnake
+                                    ? "items-start pt-5"
+                                    : "items-end pb-5"
                                 }`}
                               >
-                                <div className="flex items-center justify-between gap-1">
-                                  <span className="rounded bg-accent-soft px-1.5 py-0.5 font-mono text-[9px] font-bold text-accent">
-                                    {code}
-                                  </span>
-                                  <div className="flex items-center gap-1">
-                                    {isSolved && (
-                                      <span className="rounded-full bg-emerald-500/20 px-1 text-[9px] font-bold text-emerald-700 dark:text-emerald-300">
-                                        ✓
-                                      </span>
-                                    )}
-                                    {isFailed && (
-                                      <span className="rounded-full bg-amber-500/25 px-1 text-[9px] font-bold text-amber-800 dark:text-amber-300">
-                                        !
-                                      </span>
-                                    )}
-                                    <span className="rounded border border-border bg-surface-muted px-1.5 py-0.5 text-[9px] font-medium text-muted">
-                                      {displayDifficulty(item.difficulty)}
-                                    </span>
-                                  </div>
-                                </div>
-
-                                <p
-                                  title={item.title}
-                                  className="mt-1.5 line-clamp-2 text-xs font-semibold text-foreground group-hover:text-accent"
+                                <svg
+                                  aria-hidden="true"
+                                  viewBox="0 0 28 16"
+                                  className="h-4 w-7 text-accent/80"
+                                  fill="none"
                                 >
-                                  {item.title}
-                                </p>
-
-                                <div className="mt-1.5 flex items-center justify-between text-[10px] text-muted">
-                                  <span>{item.topic}</span>
-                                  <span className="font-semibold text-accent">{actionLabel} →</span>
-                                </div>
-                              </button>
-                            );
-                          })}
-                        </div>
-                      ))}
+                                  <circle
+                                    cx="2"
+                                    cy="8"
+                                    r="2"
+                                    className="fill-accent"
+                                  />
+                                  <line
+                                    x1="4"
+                                    y1="8"
+                                    x2="23"
+                                    y2="8"
+                                    stroke="currentColor"
+                                    strokeWidth="1.8"
+                                  />
+                                  <polyline
+                                    points="18,4 24,8 18,12"
+                                    stroke="currentColor"
+                                    strokeWidth="1.8"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                  />
+                                </svg>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
                     </div>
                   </div>
                 </div>
