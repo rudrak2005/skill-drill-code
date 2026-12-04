@@ -2,6 +2,13 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  getPublicProblem,
+  listPublicProblems,
+  type ProblemSummary,
+  type PublicProblem,
+} from "../../lib/problems-api";
+import { buildProblemVisualization } from "../../lib/dsa-visualizer";
 
 const API_BASE_URL = (
   process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:4000/api/v1"
@@ -427,6 +434,12 @@ export function VisualizationClient() {
   const [arrayInput, setArrayInput] = useState("34, 12, 45, 9, 28, 17, 41, 22, 15, 38");
   const [targetInput, setTargetInput] = useState("23");
   const [code, setCode] = useState(DEFAULT_PRESETS[0].code);
+  const [dsaProblems, setDsaProblems] = useState<ProblemSummary[]>([]);
+  const [problemSearch, setProblemSearch] = useState("");
+  const [selectedSlug, setSelectedSlug] = useState<string>("");
+  const [activeProblem, setActiveProblem] = useState<PublicProblem | null>(null);
+  const [activeProblemAlgoLabel, setActiveProblemAlgoLabel] = useState<string>("");
+  const [loadingProblem, setLoadingProblem] = useState(false);
   const initial = useMemo(
     () => buildLocalPreview("bubble-sort", [34, 12, 45, 9, 28, 17, 41, 22, 15, 38]),
     [],
@@ -462,6 +475,57 @@ export function VisualizationClient() {
     void loadHistory();
   }, [loadHistory]);
 
+  const loadDsaProblem = useCallback(async (slug: string) => {
+    if (!slug) return;
+    setLoadingProblem(true);
+    setError(null);
+    try {
+      const detail = await getPublicProblem(slug);
+      const viz = buildProblemVisualization(detail);
+      setActiveProblem(detail);
+      setSelectedSlug(detail.slug);
+      setActiveProblemAlgoLabel(viz.algorithmLabel);
+      setAlgorithmKey(viz.algorithmKey);
+      setArrayInput(viz.defaultArray.join(", "));
+      setTargetInput(String(viz.defaultTarget));
+      setCode(viz.code);
+      setFrames(viz.frames);
+      setMetrics(viz.metrics);
+      setStepIdx(0);
+      setPlaying(true);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Unable to load DSA problem visualization.",
+      );
+    } finally {
+      setLoadingProblem(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void listPublicProblems({ page: 1, limit: 100 }, controller.signal)
+      .then((res) => {
+        if (controller.signal.aborted) return;
+        setDsaProblems(res.data);
+        const querySlug =
+          typeof window !== "undefined"
+            ? new URLSearchParams(window.location.search).get("slug")
+            : null;
+        const targetSlug =
+          querySlug && res.data.some((p) => p.slug === querySlug)
+            ? querySlug
+            : querySlug || res.data[0]?.slug || "";
+        if (targetSlug) {
+          void loadDsaProblem(targetSlug);
+        }
+      })
+      .catch(() => {
+        // Fallback to local presets if API is offline
+      });
+    return () => controller.abort();
+  }, [loadDsaProblem]);
+
   useEffect(() => {
     if (!playing || frames.length === 0) return;
     if (stepIdx >= frames.length - 1) {
@@ -475,6 +539,8 @@ export function VisualizationClient() {
   }, [playing, stepIdx, frames.length, speedMs]);
 
   const runImmediatePreset = (key: string, customArr?: number[]) => {
+    setActiveProblem(null);
+    setSelectedSlug("");
     setAlgorithmKey(key);
     const p = presets.find((item) => item.algorithmKey === key) ?? DEFAULT_PRESETS[0];
     const arr = customArr ?? p.defaultInput.array;
@@ -508,6 +574,19 @@ export function VisualizationClient() {
         .split(",")
         .map((s) => Number(s.trim()))
         .filter((n) => !Number.isNaN(n));
+      if (activeProblem) {
+        const viz = buildProblemVisualization(
+          activeProblem,
+          parsedArray,
+          Number(targetInput),
+        );
+        setFrames(viz.frames);
+        setMetrics(viz.metrics);
+        setCode(viz.code);
+        setStepIdx(0);
+        setPlaying(true);
+        return;
+      }
       const res = await fetch(`${API_BASE_URL}/playback/generate`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -604,6 +683,82 @@ export function VisualizationClient() {
           </Link>
         </div>
       </header>
+
+      {/* Real DSA Question Picker */}
+      <section className="rounded-xl border border-accent/30 bg-surface p-4 shadow-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-accent">
+              Real DSA Question Playback
+            </p>
+            <h2 className="text-sm font-semibold text-foreground">
+              {activeProblem
+                ? `${activeProblem.title} (${activeProblemAlgoLabel || algorithmKey})`
+                : "Select any published DSA problem to visualize its sample input & trace"}
+            </h2>
+          </div>
+          {activeProblem && (
+            <Link
+              href={`/problems/${encodeURIComponent(activeProblem.slug)}`}
+              className="rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-white transition hover:brightness-110"
+            >
+              Solve in Code Editor →
+            </Link>
+          )}
+        </div>
+
+        <div className="mt-3 flex flex-wrap items-center gap-2.5">
+          <input
+            type="search"
+            value={problemSearch}
+            onChange={(e) => setProblemSearch(e.target.value)}
+            placeholder="Filter DSA questions (e.g. Two Sum, Binary Search, DP)..."
+            className="h-9 min-w-[200px] flex-1 rounded-lg border border-border bg-background px-3 text-xs text-foreground outline-none focus:border-accent"
+          />
+          <select
+            aria-label="Select DSA problem"
+            value={selectedSlug}
+            onChange={(e) => void loadDsaProblem(e.target.value)}
+            disabled={loadingProblem || dsaProblems.length === 0}
+            className="h-9 min-w-[240px] flex-1 rounded-lg border border-border bg-background px-3 text-xs font-medium text-foreground outline-none focus:border-accent"
+          >
+            {dsaProblems.length === 0 ? (
+              <option value="">Loading DSA problems…</option>
+            ) : (
+              dsaProblems
+                .filter((p) => {
+                  const q = problemSearch.trim().toLowerCase();
+                  if (!q) return true;
+                  return (
+                    p.title.toLowerCase().includes(q) ||
+                    p.tags.some((t) => t.name.toLowerCase().includes(q))
+                  );
+                })
+                .map((p) => (
+                  <option key={p.id} value={p.slug}>
+                    [{p.difficulty}] {p.title}
+                  </option>
+                ))
+            )}
+          </select>
+          {loadingProblem && (
+            <span className="text-xs text-muted">Loading trace…</span>
+          )}
+        </div>
+
+        {activeProblem && activeProblem.examples[0] && (
+          <div className="mt-3 flex flex-wrap items-center gap-3 rounded-lg border border-border bg-background/60 px-3 py-2 text-xs text-muted">
+            <span>
+              <strong className="text-foreground">Sample Input:</strong>{" "}
+              <code className="font-mono">{activeProblem.examples[0].input.replace(/\s+/g, " ").slice(0, 90)}</code>
+            </span>
+            <span>
+              <strong className="text-foreground">Expected:</strong>{" "}
+              <code className="font-mono">{activeProblem.examples[0].output.replace(/\s+/g, " ").slice(0, 60)}</code>
+            </span>
+          </div>
+        )}
+      </section>
 
       {/* Quick Algorithm Switcher (Matches Sorting + Graph Screenshots) */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface p-3">

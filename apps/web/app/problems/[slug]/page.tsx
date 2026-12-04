@@ -12,6 +12,7 @@ import {
 import { ProblemWorkspace } from "./problem-workspace";
 import { ProblemSubmissionHistory } from "./problem-submission-history";
 import { ProblemStatementRenderer } from "./problem-statement-renderer";
+import { ProblemVisualizerPanel } from "./problem-visualizer-panel";
 function ContentSection({
   title,
   children,
@@ -288,6 +289,8 @@ export default function ProblemDetailPage() {
           </div>
         )}
       </ContentSection>
+
+      <ProblemVisualizerPanel problem={problem} />
 
       <div className="border-t border-border pt-8">
         <ProblemWorkspace key={problem.id} problem={problem} />
