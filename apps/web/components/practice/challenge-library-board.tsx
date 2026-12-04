@@ -94,6 +94,9 @@ export function ChallengeLibraryBoard({
   const [selectedDifficulty, setSelectedDifficulty] = useState<string>("");
   const [selectedTopic, setSelectedTopic] = useState<string>("ALL");
   const [topicsExpanded, setTopicsExpanded] = useState(false);
+  const [topicPage, setTopicPage] = useState(1);
+
+  const TOPICS_PER_PAGE = 3;
 
   const tierCounts = useMemo(() => {
     const counts: Record<string, number> = {};
@@ -136,10 +139,17 @@ export function ChallengeLibraryBoard({
     }));
   }, [filteredItems]);
 
-  const visibleGroups =
+  const filteredGroups =
     selectedTopic === "ALL"
       ? topicGroups
       : topicGroups.filter((g) => g.topic === selectedTopic);
+
+  const totalTopicPages = Math.max(1, Math.ceil(filteredGroups.length / TOPICS_PER_PAGE));
+  const safePage = Math.min(topicPage, totalTopicPages);
+  const visibleGroups = filteredGroups.slice(
+    (safePage - 1) * TOPICS_PER_PAGE,
+    safePage * TOPICS_PER_PAGE,
+  );
 
   const collapsedLimit = 14;
   const visibleTopicChips = topicsExpanded
@@ -193,7 +203,10 @@ export function ChallengeLibraryBoard({
           {selectedDifficulty && (
             <button
               type="button"
-              onClick={() => setSelectedDifficulty("")}
+              onClick={() => {
+                setSelectedDifficulty("");
+                setTopicPage(1);
+              }}
               className="rounded-full border border-border px-3 py-1 text-xs font-medium text-muted hover:text-foreground"
             >
               Show All Levels
@@ -209,7 +222,10 @@ export function ChallengeLibraryBoard({
               <button
                 key={node.id}
                 type="button"
-                onClick={() => setSelectedDifficulty(isSelected ? "" : node.id)}
+                onClick={() => {
+                  setSelectedDifficulty(isSelected ? "" : node.id);
+                  setTopicPage(1);
+                }}
                 className={`flex flex-col items-start rounded-2xl border p-3.5 text-left transition ${node.offsetClass} ${
                   isSelected
                     ? "border-accent bg-accent text-accent-foreground shadow-md"
@@ -247,7 +263,10 @@ export function ChallengeLibraryBoard({
         <input
           type="search"
           value={search}
-          onChange={(e) => setSearch(e.target.value)}
+          onChange={(e) => {
+            setSearch(e.target.value);
+            setTopicPage(1);
+          }}
           placeholder="Search challenges by title, topic, or keyword..."
           className="h-10 flex-1 rounded-xl border border-border bg-background px-3.5 text-sm text-foreground outline-none focus:border-accent"
         />
@@ -258,6 +277,7 @@ export function ChallengeLibraryBoard({
               setSearch("");
               setSelectedDifficulty("");
               setSelectedTopic("ALL");
+              setTopicPage(1);
             }}
             className="h-10 rounded-xl border border-border px-4 text-xs font-medium text-muted hover:bg-surface-muted hover:text-foreground"
           >
@@ -271,7 +291,10 @@ export function ChallengeLibraryBoard({
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5">
           <button
             type="button"
-            onClick={() => setSelectedTopic("ALL")}
+            onClick={() => {
+              setSelectedTopic("ALL");
+              setTopicPage(1);
+            }}
             className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition ${
               selectedTopic === "ALL"
                 ? "bg-accent font-semibold text-accent-foreground shadow-2xs"
@@ -296,7 +319,10 @@ export function ChallengeLibraryBoard({
               <button
                 key={g.topic}
                 type="button"
-                onClick={() => setSelectedTopic(isActive ? "ALL" : g.topic)}
+                onClick={() => {
+                  setSelectedTopic(isActive ? "ALL" : g.topic);
+                  setTopicPage(1);
+                }}
                 className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs transition ${
                   isActive
                     ? "bg-accent font-semibold text-accent-foreground shadow-2xs"
@@ -351,7 +377,7 @@ export function ChallengeLibraryBoard({
                     <div className="w-full rounded-xl border-2 border-accent/60 bg-surface p-2.5 shadow-2xs">
                       <div className="flex items-center justify-between gap-1.5">
                         <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-accent font-mono text-[9px] font-bold text-accent-foreground">
-                          {String(groupIdx + 1).padStart(2, "0")}
+                          {String((safePage - 1) * TOPICS_PER_PAGE + groupIdx + 1).padStart(2, "0")}
                         </span>
                         <span className="font-mono text-[10px] font-semibold text-muted">
                           {solvedCount}/{group.items.length}
@@ -438,6 +464,47 @@ export function ChallengeLibraryBoard({
                 </div>
               );
             })}
+          </div>
+        )}
+
+        {/* Vertical Topic Pagination (Max 3 topics per view) */}
+        {totalTopicPages > 1 && (
+          <div className="relative z-10 mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3.5 text-xs text-muted">
+            <span>
+              Showing {visibleGroups.length} of {filteredGroups.length} topics (max 3 rows)
+            </span>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                disabled={safePage <= 1}
+                onClick={() => setTopicPage((p) => Math.max(1, p - 1))}
+                className="rounded-lg border border-border bg-background px-3 py-1 font-medium text-foreground transition hover:bg-surface-muted disabled:opacity-40"
+              >
+                ← Prev Topics
+              </button>
+              {Array.from({ length: totalTopicPages }, (_, i) => i + 1).map((pageNum) => (
+                <button
+                  key={pageNum}
+                  type="button"
+                  onClick={() => setTopicPage(pageNum)}
+                  className={`min-w-[28px] rounded-lg border px-2 py-1 font-mono text-[11px] font-semibold transition ${
+                    pageNum === safePage
+                      ? "border-accent bg-accent text-accent-foreground"
+                      : "border-border bg-background text-foreground hover:bg-surface-muted"
+                  }`}
+                >
+                  {pageNum}
+                </button>
+              ))}
+              <button
+                type="button"
+                disabled={safePage >= totalTopicPages}
+                onClick={() => setTopicPage((p) => Math.min(totalTopicPages, p + 1))}
+                className="rounded-lg border border-border bg-background px-3 py-1 font-medium text-foreground transition hover:bg-surface-muted disabled:opacity-40"
+              >
+                Next Topics →
+              </button>
+            </div>
           </div>
         )}
       </div>
