@@ -354,11 +354,19 @@ export function ProblemsClient({
           </p>
         </div>
 
-        <div className="rounded-xl border border-border bg-surface px-4 py-3">
-          <p className="text-xs text-muted">Published problems</p>
-          <p className="mt-1 text-2xl font-semibold tabular-nums">
-            {loading ? "—" : pagination.total.toLocaleString()}
-          </p>
+        <div className="flex items-center gap-3">
+          <div className="rounded-xl border border-border bg-surface px-4 py-3">
+            <p className="text-xs text-muted">Solved</p>
+            <p className="mt-1 text-2xl font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">
+              {loading ? "—" : solvedSlugs.size}
+            </p>
+          </div>
+          <div className="rounded-xl border border-border bg-surface px-4 py-3">
+            <p className="text-xs text-muted">Published</p>
+            <p className="mt-1 text-2xl font-semibold tabular-nums">
+              {loading ? "—" : pagination.total.toLocaleString()}
+            </p>
+          </div>
         </div>
       </header>
 
@@ -452,9 +460,11 @@ export function ProblemsClient({
           >
             Available challenges
           </h2>
-          <p className="text-sm text-muted">
-            Page {pagination.page} of {Math.max(1, pagination.totalPages)}
-          </p>
+          {!loading && problems.length > 0 && (
+            <p className="text-xs font-medium text-muted">
+              {problems.length.toLocaleString()} problems grouped by topic
+            </p>
+          )}
         </div>
 
         {loading && (
@@ -514,41 +524,6 @@ export function ProblemsClient({
             solvedSlugs={solvedSlugs}
             failedSlugs={failedSlugs}
           />
-        )}
-
-        {!loading && !error && pagination.totalPages > 1 && (
-          <nav
-            aria-label="Problem pagination"
-            className="mt-6 flex items-center justify-between gap-4 rounded-xl border border-border bg-surface p-3"
-          >
-            <button
-              type="button"
-              disabled={page <= 1}
-              onClick={() =>
-                setPage((current) => Math.max(1, current - 1))
-              }
-              className="rounded-lg border border-border px-3 py-2 text-sm font-medium transition hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              ← Previous
-            </button>
-
-            <span className="text-sm tabular-nums text-muted">
-              {page} / {pagination.totalPages}
-            </span>
-
-            <button
-              type="button"
-              disabled={page >= pagination.totalPages}
-              onClick={() =>
-                setPage((current) =>
-                  Math.min(pagination.totalPages, current + 1),
-                )
-              }
-              className="rounded-lg border border-border px-3 py-2 text-sm font-medium transition hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              Next →
-            </button>
-          </nav>
         )}
       </section>
     </div>

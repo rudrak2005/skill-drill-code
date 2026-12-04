@@ -454,11 +454,11 @@ export function TopicFlowBoard({
 
         {/* Vertical Topic Pagination (Max 3 topics per view) */}
         {totalTopicPages > 1 && (
-          <div className="relative z-10 mt-5 flex items-center justify-between border-t border-border pt-3.5 text-xs text-muted">
+          <div className="relative z-10 mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3.5 text-xs text-muted">
             <span>
               Showing {visibleGroups.length} of {filteredGroups.length} topics (max 3 rows)
             </span>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
                 disabled={safePage <= 1}
@@ -467,9 +467,20 @@ export function TopicFlowBoard({
               >
                 ← Prev Topics
               </button>
-              <span className="font-mono text-[11px]">
-                {safePage} / {totalTopicPages}
-              </span>
+              {Array.from({ length: totalTopicPages }, (_, i) => i + 1).map((pageNum) => (
+                <button
+                  key={pageNum}
+                  type="button"
+                  onClick={() => setTopicPage(pageNum)}
+                  className={`min-w-[28px] rounded-lg border px-2 py-1 font-mono text-[11px] font-semibold transition ${
+                    pageNum === safePage
+                      ? "border-accent bg-accent text-accent-foreground"
+                      : "border-border bg-background text-foreground hover:bg-surface-muted"
+                  }`}
+                >
+                  {pageNum}
+                </button>
+              ))}
               <button
                 type="button"
                 disabled={safePage >= totalTopicPages}

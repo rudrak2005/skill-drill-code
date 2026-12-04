@@ -2,11 +2,14 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useParams, useRouter } from "next/navigation";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 
 import {
+  getMyProblemProgress,
   getPublicProblem,
+  listPublicProblems,
+  type ProblemSummary,
   type PublicProblem,
 } from "../../../lib/problems-api";
 import { ProblemWorkspace } from "./problem-workspace";
@@ -31,12 +34,18 @@ function ContentSection({
 
 export default function ProblemDetailPage() {
   const params = useParams<{ slug: string }>();
+  const router = useRouter();
   const slug = params.slug;
 
   const [problem, setProblem] = useState<PublicProblem | null>(null);
   const [loadedSlug, setLoadedSlug] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [retryCount, setRetryCount] = useState(0);
+  const [allProblems, setAllProblems] = useState<ProblemSummary[]>([]);
+  const [solvedSlugs, setSolvedSlugs] = useState<Set<string>>(() => new Set());
+  const [failedSlugs, setFailedSlugs] = useState<Set<string>>(() => new Set());
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [drawerSearch, setDrawerSearch] = useState("");
 
   useEffect(() => {
     const controller = new AbortController();
@@ -66,6 +75,66 @@ export default function ProblemDetailPage() {
 
     return () => controller.abort();
   }, [slug, retryCount]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void (async () => {
+      try {
+        const first = await listPublicProblems({ page: 1, limit: 100 }, controller.signal);
+        if (controller.signal.aborted) return;
+        const collected = [...first.data];
+        setAllProblems(collected);
+        const totalPages = first.pagination.totalPages;
+        if (totalPages > 1) {
+          const rest = await Promise.all(
+            Array.from({ length: totalPages - 1 }, (_, i) =>
+              listPublicProblems({ page: i + 2, limit: 100 }, controller.signal),
+            ),
+          );
+          if (controller.signal.aborted) return;
+          for (const pageRes of rest) {
+            collected.push(...pageRes.data);
+          }
+          setAllProblems([...collected]);
+        }
+      } catch {
+        // Non-blocking: drawer list is optional
+      }
+    })();
+
+    void getMyProblemProgress(controller.signal)
+      .then((progress) => {
+        if (controller.signal.aborted) return;
+        setSolvedSlugs(new Set(progress.solvedProblemSlugs));
+        setFailedSlugs(new Set(progress.failedProblemSlugs ?? []));
+      })
+      .catch(() => {
+        // Unauthenticated users won't have progress
+      });
+
+    return () => controller.abort();
+  }, []);
+
+  const currentIdx = useMemo(
+    () => allProblems.findIndex((p) => p.slug === slug),
+    [allProblems, slug],
+  );
+  const prevProblem = currentIdx > 0 ? allProblems[currentIdx - 1] : null;
+  const nextProblem =
+    currentIdx >= 0 && currentIdx < allProblems.length - 1
+      ? allProblems[currentIdx + 1]
+      : null;
+
+  const filteredDrawerProblems = useMemo(() => {
+    const q = drawerSearch.trim().toLowerCase();
+    if (!q) return allProblems;
+    return allProblems.filter(
+      (p) =>
+        p.title.toLowerCase().includes(q) ||
+        p.difficulty.toLowerCase().includes(q) ||
+        p.tags.some((t) => t.name.toLowerCase().includes(q)),
+    );
+  }, [allProblems, drawerSearch]);
 
   const loading = loadedSlug !== slug;
 
@@ -135,13 +204,132 @@ export default function ProblemDetailPage() {
 
   return (
     <article className="mx-auto w-full max-w-6xl space-y-6 pb-12">
-      <Link
-        href="/problems"
-        className="inline-flex items-center gap-2 text-sm font-medium text-muted transition hover:text-accent"
-      >
-        <span aria-hidden="true">←</span>
-        Problem Library
-      </Link>
+      {/* SQL-style Top Navigation Bar + Problem Drawer Trigger */}
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border bg-surface px-4 py-2.5 shadow-2xs">
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/problems"
+            className="inline-flex h-8 items-center gap-1.5 rounded-full border border-border bg-background px-3 text-xs font-medium text-foreground transition hover:border-accent/50 hover:text-accent"
+          >
+            <span aria-hidden="true">←</span>
+            <span>All Challenges</span>
+          </Link>
+
+          <button
+            type="button"
+            onClick={() => setDrawerOpen(true)}
+            className="inline-flex h-8 items-center gap-1.5 rounded-full border border-accent/40 bg-accent-soft/50 px-3 text-xs font-semibold text-accent transition hover:bg-accent-soft"
+          >
+            <span aria-hidden="true">☰</span>
+            <span>DSA Problems ({allProblems.length || "…"})</span>
+          </button>
+
+          <button
+            type="button"
+            disabled={!prevProblem}
+            onClick={() => prevProblem && router.push(`/problems/${encodeURIComponent(prevProblem.slug)}`)}
+            className="inline-flex h-8 items-center rounded-full border border-border bg-background px-3 text-xs font-medium text-foreground transition hover:bg-surface-muted disabled:opacity-40"
+          >
+            ‹ Prev
+          </button>
+          <button
+            type="button"
+            disabled={!nextProblem}
+            onClick={() => nextProblem && router.push(`/problems/${encodeURIComponent(nextProblem.slug)}`)}
+            className="inline-flex h-8 items-center rounded-full border border-border bg-background px-3 text-xs font-medium text-foreground transition hover:bg-surface-muted disabled:opacity-40"
+          >
+            Next ›
+          </button>
+        </div>
+
+        <span className="text-xs text-muted">
+          {solvedSlugs.size} solved
+        </span>
+      </div>
+
+      {/* In-Page Slide-Over DSA Problems Drawer */}
+      {drawerOpen && (
+        <div className="fixed inset-0 z-50 flex">
+          <button
+            type="button"
+            aria-label="Close DSA problems drawer"
+            onClick={() => setDrawerOpen(false)}
+            className="fixed inset-0 bg-slate-950/35"
+          />
+          <aside className="relative z-10 flex h-full w-full max-w-sm flex-col border-r border-border bg-surface shadow-2xl">
+            <div className="flex items-center justify-between border-b border-border px-4 py-3.5">
+              <div>
+                <h2 className="text-sm font-bold text-foreground">DSA Problems</h2>
+                <p className="text-[11px] text-muted">
+                  {solvedSlugs.size} solved of {allProblems.length}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDrawerOpen(false)}
+                className="rounded-lg border border-border px-2.5 py-1 text-xs font-semibold text-muted hover:text-foreground"
+              >
+                ✕
+              </button>
+            </div>
+            <div className="border-b border-border p-3">
+              <input
+                type="search"
+                value={drawerSearch}
+                onChange={(e) => setDrawerSearch(e.target.value)}
+                placeholder="Search DSA problem, topic, or tier..."
+                className="h-9 w-full rounded-xl border border-border bg-background px-3 text-xs text-foreground outline-none focus:border-accent"
+              />
+            </div>
+            <div className="flex-1 space-y-1.5 overflow-y-auto p-3">
+              {filteredDrawerProblems.map((item, idx) => {
+                const isActive = item.slug === slug;
+                const isSolved = solvedSlugs.has(item.slug);
+                const isFailed = !isSolved && failedSlugs.has(item.slug);
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => {
+                      setDrawerOpen(false);
+                      router.push(`/problems/${encodeURIComponent(item.slug)}`);
+                    }}
+                    className={`flex w-full items-center justify-between gap-2 rounded-xl border p-2.5 text-left transition ${
+                      isActive
+                        ? "border-accent bg-accent-soft/60"
+                        : "border-border bg-background/70 hover:border-accent/40 hover:bg-surface-muted"
+                    }`}
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-1.5">
+                        <span className="font-mono text-[10px] font-semibold text-muted">
+                          #{String(idx + 1).padStart(2, "0")}
+                        </span>
+                        <span className="rounded border border-border bg-surface-muted px-1.5 py-0.5 text-[9px] font-medium text-muted">
+                          {item.difficulty}
+                        </span>
+                        {isSolved && (
+                          <span className="rounded-full bg-emerald-500/20 px-1.5 text-[9px] font-bold text-emerald-700 dark:text-emerald-300">
+                            ✓
+                          </span>
+                        )}
+                        {isFailed && (
+                          <span className="rounded-full bg-amber-500/25 px-1.5 text-[9px] font-bold text-amber-800 dark:text-amber-300">
+                            !
+                          </span>
+                        )}
+                      </div>
+                      <p className="mt-1 truncate text-xs font-semibold text-foreground">
+                        {item.title}
+                      </p>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </aside>
+        </div>
+      )}
 
       <header className="rounded-2xl border border-border bg-surface p-6 sm:p-8">
         <div className="flex flex-wrap items-center gap-2">
