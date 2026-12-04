@@ -19,15 +19,26 @@ export function BrandMark({
       <defs>
         <linearGradient
           id="brand-sdc-bg"
-          x1="48"
-          y1="32"
-          x2="464"
-          y2="480"
+          x1="32"
+          y1="24"
+          x2="480"
+          y2="488"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stopColor="#3b82f6" />
-          <stop offset="55%" stopColor="#2563eb" />
-          <stop offset="100%" stopColor="#1d4ed8" />
+          <stop offset="0%" stopColor="#2563eb" />
+          <stop offset="50%" stopColor="#1d4ed8" />
+          <stop offset="100%" stopColor="#1e40af" />
+        </linearGradient>
+        <linearGradient
+          id="brand-sdc-ring"
+          x1="48"
+          y1="48"
+          x2="464"
+          y2="464"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stopColor="#93c5fd" stopOpacity="0.55" />
+          <stop offset="100%" stopColor="#ffffff" stopOpacity="0.12" />
         </linearGradient>
         <linearGradient
           id="brand-sdc-bolt"
@@ -38,31 +49,30 @@ export function BrandMark({
           gradientUnits="userSpaceOnUse"
         >
           <stop offset="0%" stopColor="#ffffff" />
-          <stop offset="100%" stopColor="#dbeafe" />
+          <stop offset="100%" stopColor="#bfdbfe" />
         </linearGradient>
       </defs>
-      <rect width="512" height="512" rx="120" fill="url(#brand-sdc-bg)" />
+      <rect width="512" height="512" rx="128" fill="url(#brand-sdc-bg)" />
       <rect
-        x="22"
-        y="22"
-        width="468"
-        height="468"
-        rx="102"
-        stroke="#ffffff"
-        strokeOpacity="0.18"
-        strokeWidth="4"
+        x="20"
+        y="20"
+        width="472"
+        height="472"
+        rx="108"
+        stroke="url(#brand-sdc-ring)"
+        strokeWidth="6"
       />
       <path
-        d="M158 176L88 256L158 336"
+        d="M158 176L92 256L158 336"
         stroke="#ffffff"
-        strokeWidth="34"
+        strokeWidth="36"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
       <path
-        d="M354 176L424 256L354 336"
+        d="M354 176L420 256L354 336"
         stroke="#ffffff"
-        strokeWidth="34"
+        strokeWidth="36"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
@@ -70,7 +80,7 @@ export function BrandMark({
         d="M278 122L206 260H264L234 390L314 244H256L278 122Z"
         fill="url(#brand-sdc-bolt)"
         stroke="#ffffff"
-        strokeWidth="10"
+        strokeWidth="8"
         strokeLinejoin="round"
       />
     </svg>
@@ -78,7 +88,7 @@ export function BrandMark({
 }
 
 export function BrandLogo({
-  size = 36,
+  size = 34,
   subtitle,
   className = "",
 }: {
@@ -88,13 +98,16 @@ export function BrandLogo({
 }) {
   return (
     <span className={`inline-flex min-w-0 items-center gap-2.5 ${className}`}>
-      <BrandMark size={size} className="shrink-0 rounded-xl shadow-xs" />
-      <span className="min-w-0">
-        <span className="block truncate text-[16px] font-bold tracking-tight text-foreground">
-          SkillDrill<span className="text-accent">Code</span>
+      <BrandMark size={size} className="shrink-0 rounded-xl shadow-sm ring-1 ring-white/15" />
+      <span className="min-w-0 leading-none">
+        <span className="block truncate text-[15px] font-extrabold tracking-tight text-foreground">
+          SkillDrill
+          <span className="bg-gradient-to-r from-accent to-sky-500 bg-clip-text text-transparent">
+            Code
+          </span>
         </span>
         {subtitle && (
-          <span className="mt-0.5 block text-[9px] font-medium uppercase tracking-[0.19em] text-muted">
+          <span className="mt-1 hidden text-[9px] font-semibold uppercase tracking-[0.15em] text-muted sm:block">
             {subtitle}
           </span>
         )}

@@ -108,11 +108,14 @@ export function AssistantWidget({
           onClick={() => setOpen((prev) => !prev)}
           aria-label="Toggle AI Assistant"
           aria-expanded={open}
-          className="flex h-10 items-center gap-2 rounded-full border border-border bg-accent px-3.5 text-xs font-semibold text-white shadow-sm transition hover:brightness-110"
+          className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-accent/20 bg-accent px-3 text-xs font-semibold text-white shadow-2xs transition hover:brightness-110"
         >
-          <Icon name="bot" className="size-4" />
-          <span className="hidden sm:inline">
+          <Icon name="bot" className="size-4 shrink-0" />
+          <span className="hidden xl:inline">
             {open ? "Close AI" : "AI Assistant"}
+          </span>
+          <span className="hidden sm:inline xl:hidden">
+            {open ? "Close" : "AI"}
           </span>
         </button>
       )}
@@ -122,7 +125,7 @@ export function AssistantWidget({
           aria-label="SkillDrillCode AI Assistant"
           className={
             isNavbar
-              ? "absolute right-0 top-12 z-50 flex h-[460px] w-[350px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-border bg-surface-solid shadow-xl"
+              ? "fixed right-4 top-[72px] z-50 flex h-[460px] w-[350px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-border bg-surface-solid shadow-xl sm:absolute sm:right-0 sm:top-11"
               : "flex h-[460px] w-[350px] max-w-[calc(100vw-2.5rem)] flex-col overflow-hidden rounded-2xl border border-border bg-surface-solid shadow-xl"
           }
         >

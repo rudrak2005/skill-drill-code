@@ -80,9 +80,9 @@ function Brand() {
     <Link
       href="/"
       aria-label="SkillDrillCode home"
-      className="flex min-w-0 items-center"
+      className="flex shrink-0 items-center"
     >
-      <BrandLogo size={38} subtitle="Drill · Code · Grow" />
+      <BrandLogo size={34} subtitle="Drill · Code · Grow" />
     </Link>
   );
 }
@@ -515,18 +515,18 @@ export function AppShell({
           </nav>
         </div>
 
-        <div className="min-w-0 flex-1">
+        <div className="min-w-[140px] flex-1">
           <form
             role="search"
             onSubmit={(event) => {
               event.preventDefault();
               handleSearch();
             }}
-            className="relative mx-auto max-w-[360px] xl:max-w-[440px]"
+            className="relative mx-auto max-w-[300px] xl:max-w-[400px]"
           >
             <Icon
               name="search"
-              size={16}
+              size={15}
               className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted"
             />
 
@@ -536,11 +536,11 @@ export function AppShell({
               onChange={(event) =>
                 setSearchQuery(event.target.value)
               }
-              placeholder="Search problems, topics, or ask AI..."
-              className="h-9 rounded-full bg-surface/80 pl-9 pr-14 text-xs shadow-2xs"
+              placeholder="Search problems, topics..."
+              className="h-9 rounded-full bg-surface/80 pl-9 pr-3 text-xs shadow-2xs sm:pr-14"
             />
 
-            <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md border border-border bg-surface-muted px-1.5 py-0.5 text-[10px] text-muted">
+            <span className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded-md border border-border bg-surface-muted px-1.5 py-0.5 text-[10px] text-muted sm:inline-block">
               Enter
             </span>
           </form>
