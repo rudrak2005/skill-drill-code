@@ -13,6 +13,11 @@ node_modules/
 # Build & generated output
 .next/
 **/.next/
+.open-next/
+**/.open-next/
+.wrangler/
+**/.wrangler/
+.agents/
 dist/
 **/dist/
 out/

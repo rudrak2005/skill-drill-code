@@ -641,3 +641,8 @@ export type PlatformAnnouncement = Prisma.PlatformAnnouncementModel
  * 
  */
 export type PlatformSetting = Prisma.PlatformSettingModel
+/**
+ * Model OopSolutionRequest
+ * 
+ */
+export type OopSolutionRequest = Prisma.OopSolutionRequestModel

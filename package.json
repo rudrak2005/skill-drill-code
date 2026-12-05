@@ -20,6 +20,17 @@
     "@playwright/test": "^1.64.1"
   },
   "pnpm": {
+    "overrides": {
+      "cross-spawn": ">=7.1.1",
+      "deepmerge-ts": ">=8.0.0",
+      "mysql2": ">=3.23.1",
+      "body-parser": ">=2.4.0",
+      "multer": ">=2.5.0",
+      "effect": "^3.22.1 <4.0.0",
+      "nodemailer": ">=10.1.4",
+      "qs": ">=6.16.1",
+      "fast-uri": ">=3.1.9"
+    },
     "onlyBuiltDependencies": [
       "@prisma/engines",
       "prisma"

@@ -111,6 +111,19 @@ const DSA_TOPIC_OPTIONS = [
   "Backtracking",
 ];
 
+function applyThemeToDocument(mode: string): void {
+  if (typeof window === "undefined") return;
+  const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+  const targetDark =
+    mode === "dark" || (mode === "system" && prefersDark);
+  document.documentElement.dataset.theme = targetDark ? "dark" : "light";
+  try {
+    localStorage.setItem("algoarena-theme", targetDark ? "dark" : "light");
+  } catch {
+    // Ignore storage error
+  }
+}
+
 export function SettingsClient() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -191,17 +204,7 @@ export function SettingsClient() {
   };
 
   const applyThemeImmediately = (mode: string) => {
-    const prefersDark =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-color-scheme: dark)").matches;
-    const targetDark =
-      mode === "dark" || (mode === "system" && prefersDark);
-    document.documentElement.dataset.theme = targetDark ? "dark" : "light";
-    try {
-      localStorage.setItem("algoarena-theme", targetDark ? "dark" : "light");
-    } catch {
-      // Ignore storage error
-    }
+    applyThemeToDocument(mode);
   };
 
   const handleDownloadData = async () => {

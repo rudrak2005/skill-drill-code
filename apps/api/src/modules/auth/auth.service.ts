@@ -5,6 +5,8 @@ import {
   Inject,
   Injectable,
   Logger,
+  OnModuleDestroy,
+  OnModuleInit,
   UnauthorizedException,
 } from "@nestjs/common";
 import * as argon2 from "argon2";
@@ -22,6 +24,8 @@ import type {
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const VERIFY_TTL_MS = 24 * 60 * 60 * 1000;
 const RESET_TTL_MS = 30 * 60 * 1000;
+const RETENTION_GRACE_MS = 30 * 24 * 60 * 60 * 1000;
+const RETENTION_SWEEP_INTERVAL_MS = 12 * 60 * 60 * 1000;
 
 const GENERIC_RECOVERY_MESSAGE =
   "If an eligible account exists, instructions will be sent to its email address.";
@@ -99,7 +103,7 @@ function isUniqueConstraintError(error: unknown): boolean {
 }
 
 @Injectable()
-export class AuthService {
+export class AuthService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(AuthService.name);
   private readonly prisma = getPrismaClient();
 
@@ -111,9 +115,60 @@ export class AuthService {
   );
 
   constructor(
-  @Inject(EmailDeliveryService)
-  private readonly emailDelivery: EmailDeliveryService,
-) {}
+    @Inject(EmailDeliveryService)
+    private readonly emailDelivery: EmailDeliveryService,
+  ) {}
+
+  private retentionTimer: ReturnType<typeof setInterval> | null = null;
+
+  onModuleInit(): void {
+    // Periodically purge expired/revoked auth artifacts per DPDP Rule 8 retention policy.
+    this.retentionTimer = setInterval(() => {
+      void this.purgeExpiredAuthArtifacts();
+    }, RETENTION_SWEEP_INTERVAL_MS);
+    this.retentionTimer.unref();
+  }
+
+  onModuleDestroy(): void {
+    if (this.retentionTimer) {
+      clearInterval(this.retentionTimer);
+      this.retentionTimer = null;
+    }
+  }
+
+  async purgeExpiredAuthArtifacts(): Promise<void> {
+    const cutoff = new Date(Date.now() - RETENTION_GRACE_MS);
+    try {
+      await Promise.all([
+        this.prisma.session.deleteMany({
+          where: {
+            OR: [
+              { expiresAt: { lt: cutoff } },
+              { revokedAt: { lt: cutoff } },
+            ],
+          },
+        }),
+        this.prisma.emailVerificationToken.deleteMany({
+          where: {
+            OR: [
+              { expiresAt: { lt: cutoff } },
+              { usedAt: { lt: cutoff } },
+            ],
+          },
+        }),
+        this.prisma.passwordResetToken.deleteMany({
+          where: {
+            OR: [
+              { expiresAt: { lt: cutoff } },
+              { usedAt: { lt: cutoff } },
+            ],
+          },
+        }),
+      ]);
+    } catch {
+      this.logger.warn("Auth artifact retention sweep skipped.");
+    }
+  }
 
   async register(dto: RegisterDto): Promise<{ message: string }> {
     const email = dto.email.trim().normalize("NFC").toLowerCase();

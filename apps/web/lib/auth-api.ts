@@ -26,6 +26,14 @@ const API_BASE_URL =
     ? "http://localhost:4000/api/v1"
     : "");
 
+const AUTH_CACHE_TTL_MS = 15_000;
+let currentUserCache: { ts: number; user: AuthUser } | null = null;
+let currentUserInFlight: Promise<AuthUser> | null = null;
+
+export function clearCurrentUserCache(): void {
+  currentUserCache = null;
+}
+
 export async function authRequest<T>(
   path: string,
   options: {
@@ -35,6 +43,10 @@ export async function authRequest<T>(
 ): Promise<T> {
   if (!API_BASE_URL) {
     throw new Error("The API base URL is not configured.");
+  }
+
+  if ((options.method ?? "POST") !== "GET") {
+    currentUserCache = null;
   }
 
   const response = await fetch(`${API_BASE_URL}${path}`, {
@@ -75,11 +87,25 @@ export async function authRequest<T>(
 }
 
 export async function getCurrentUser(): Promise<AuthUser> {
-  const result = await authRequest<{ user: AuthUser }>("/auth/me", {
-    method: "GET",
-  });
+  if (currentUserCache && Date.now() - currentUserCache.ts < AUTH_CACHE_TTL_MS) {
+    return currentUserCache.user;
+  }
+  if (currentUserInFlight) {
+    return currentUserInFlight;
+  }
 
-  return result.user;
+  currentUserInFlight = authRequest<{ user: AuthUser }>("/auth/me", {
+    method: "GET",
+  })
+    .then((result) => {
+      currentUserCache = { ts: Date.now(), user: result.user };
+      return result.user;
+    })
+    .finally(() => {
+      currentUserInFlight = null;
+    });
+
+  return currentUserInFlight;
 }
 
 export async function signOut(): Promise<void> {

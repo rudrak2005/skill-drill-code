@@ -302,16 +302,27 @@ export class SocialGamificationService {
     userId: string,
     input: { recipientName?: string; title?: string },
   ) {
+    const title = input.title?.trim() || "Full-Stack DSA & System Design Track";
+    const existing = await this.prisma.gamificationCertificate.findFirst({
+      where: { userId, title },
+    });
+    if (existing) {
+      return {
+        version: SOCIAL_GAMIFICATION_VERSION,
+        certificate: existing,
+      };
+    }
+
     const cert = await this.prisma.gamificationCertificate.create({
       data: {
         userId,
         recipientName: input.recipientName?.trim() || "SkillDrillCode Engineer",
-        title: input.title?.trim() || "Full-Stack DSA & System Design Track",
+        title,
         verificationCode: generateCertificateCode(),
       },
     });
 
-    await this.awardXp(userId, 100, true);
+    await this.awardXp(userId, 100, false);
 
     return {
       version: SOCIAL_GAMIFICATION_VERSION,

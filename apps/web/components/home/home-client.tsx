@@ -65,12 +65,128 @@ function stripMarkdownExcerpt(text?: string, maxLen = 180): string {
   return `${plain.slice(0, maxLen).trim()}...`;
 }
 
+function formatDifficulty(difficulty: string): string {
+  const lower = difficulty.toLowerCase();
+  return lower.charAt(0).toUpperCase() + lower.slice(1);
+}
+
 function difficultyBadgeClass(difficulty: string): string {
   const d = difficulty.toUpperCase();
-  if (d === "ROOKIE" || d === "EASY") return "text-success border-success/30 bg-success/10";
-  if (d === "CORE" || d === "MEDIUM") return "text-warning border-warning/30 bg-warning/10";
-  return "text-danger border-danger/30 bg-danger/10";
+  if (d === "ROOKIE" || d === "EASY") return "text-success border-border bg-surface-muted";
+  if (d === "CORE" || d === "MEDIUM") return "text-warning border-border bg-surface-muted";
+  return "text-danger border-border bg-surface-muted";
 }
+
+const PRACTICE_ARENAS: Array<{
+  title: string;
+  subtitle: string;
+  href: string;
+  icon: IconName;
+}> = [
+    {
+      title: "DSA Bank",
+      subtitle: "Tiered problems & judge",
+      href: "/problems",
+      icon: "code",
+    },
+    {
+      title: "SQL & DBMS",
+      subtitle: "Live query sandbox",
+      href: "/sql-workspace",
+      icon: "database",
+    },
+    {
+      title: "System Design",
+      subtitle: "Architecture canvas",
+      href: "/system-design",
+      icon: "network",
+    },
+    {
+      title: "Mock Interview",
+      subtitle: "Timed interview prep",
+      href: "/interview",
+      icon: "users",
+    },
+    {
+      title: "Skill Graph",
+      subtitle: "Topic mastery map",
+      href: "/skill-graph",
+      icon: "chart",
+    },
+    {
+      title: "Visualizer",
+      subtitle: "Algorithm trace",
+      href: "/visualization",
+      icon: "play",
+    },
+  ];
+
+type CommunityFeedbackItem = {
+  id: string;
+  title: string;
+  content: string;
+  topicCategory: string;
+  likesCount: number;
+  commentsCount: number;
+  authorName: string;
+};
+
+const PLATFORM_CAPABILITIES: Array<{
+  title: string;
+  description: string;
+  category: string;
+  href: string;
+  icon: IconName;
+}> = [
+  {
+    title: "100+ Curated DSA Problems",
+    description:
+      "Six progressive tiers from Rookie to Mindbend across 26 topic groups, with visual diagrams and verified sample tests.",
+    category: "DSA Bank",
+    href: "/problems",
+    icon: "code",
+  },
+  {
+    title: "Multi-Language Cloud Judge",
+    description:
+      "Run and submit in C++, Python, JavaScript, and Java with deterministic verdicts, runtime, and memory telemetry.",
+    category: "Execution",
+    href: "/problems",
+    icon: "play",
+  },
+  {
+    title: "AI Learning & Optimization Coach",
+    description:
+      "Structured pre-code planning, progressive hints, language translation, and Big-O complexity reviews.",
+    category: "AI Coach",
+    href: "/daily-challenge",
+    icon: "bot",
+  },
+  {
+    title: "SQL & DBMS Interactive Labs",
+    description:
+      "Write and verify relational queries, joins, indexing, normalization, and transaction scenarios directly in-browser.",
+    category: "Databases",
+    href: "/sql-workspace",
+    icon: "database",
+  },
+  {
+    title: "System Design Canvas",
+    description:
+      "Design distributed architectures, caches, load balancers, and queues on a distraction-free visual canvas.",
+    category: "Architecture",
+    href: "/system-design",
+    icon: "network",
+  },
+  {
+    title: "Live Contests & Streaks",
+    description:
+      "Compete in rated contests, keep your Daily Challenge streak alive, and track long-term consistency.",
+    category: "Contests",
+    href: "/contests",
+    icon: "trophy",
+  },
+];
 
 function HomeSkeleton() {
   return (
@@ -108,6 +224,8 @@ export function HomeClient() {
   );
   const [contests, setContests] = useState<ContestItem[]>([]);
   const [publicProblems, setPublicProblems] = useState<PublicProblemItem[]>([]);
+  const [communityFeedback, setCommunityFeedback] = useState<CommunityFeedbackItem[]>([]);
+  const [totalPublishedProblems, setTotalPublishedProblems] = useState<number>(101);
   const [unreadNotifications, setUnreadNotifications] = useState(0);
   const [dailyGoalMinutes, setDailyGoalMinutes] = useState<number | null>(null);
 
@@ -150,6 +268,8 @@ export function HomeClient() {
         contestsRes,
         notifRes,
         onboardingRes,
+        publicProblemsRes,
+        highlightsRes,
       ] = await Promise.allSettled([
         getCurrentUser(),
         fetchJson<ProgressPayload>("/problems/progress/me"),
@@ -163,6 +283,13 @@ export function HomeClient() {
         fetchJson<{ profile?: { dailyGoalMinutes?: number | null } }>(
           "/onboarding",
         ),
+        fetchJson<{ data?: PublicProblemItem[]; items?: PublicProblemItem[] } | PublicProblemItem[]>(
+          "/problems?limit=5",
+        ),
+        fetchJson<{
+          stats?: { totalProblems?: number };
+          communityFeedback?: CommunityFeedbackItem[];
+        }>("/contests/landing-highlights"),
       ]);
 
       const currentUser =
@@ -217,6 +344,20 @@ export function HomeClient() {
       setUnreadNotifications(nextUnread);
       setDailyGoalMinutes(nextGoalMinutes);
 
+      if (publicProblemsRes.status === "fulfilled" && publicProblemsRes.value) {
+        const val = publicProblemsRes.value;
+        const list = Array.isArray(val) ? val : val.data ?? val.items ?? [];
+        setPublicProblems(list.slice(0, 5));
+      }
+      if (highlightsRes.status === "fulfilled" && highlightsRes.value) {
+        if (typeof highlightsRes.value.stats?.totalProblems === "number") {
+          setTotalPublishedProblems(highlightsRes.value.stats.totalProblems);
+        }
+        if (Array.isArray(highlightsRes.value.communityFeedback)) {
+          setCommunityFeedback(highlightsRes.value.communityFeedback.slice(0, 3));
+        }
+      }
+
       try {
         sessionStorage.setItem(
           CACHE_KEY,
@@ -260,7 +401,10 @@ export function HomeClient() {
     year: "numeric",
   });
 
-  const submissions = progress?.recentSubmissions ?? [];
+  const submissions = useMemo(
+    () => progress?.recentSubmissions ?? [],
+    [progress?.recentSubmissions],
+  );
   const heatmap = useMemo(() => build90DayHeatmap(submissions), [submissions]);
   const weeklyPoints = useMemo(
     () => buildWeeklyPerformance(submissions),
@@ -345,60 +489,60 @@ export function HomeClient() {
     subtext: string;
     icon: IconName;
   }> = [
-    {
-      label: "Problems Solved",
-      value: String(solvedCount),
-      subtext:
-        weekDelta !== 0
-          ? `${weekDelta > 0 ? "+" : ""}${weekDelta} vs last week`
-          : `${heatmap.solvedThisWeek} this week`,
-      icon: "check",
-    },
-    {
-      label: "Current Streak",
-      value: `${currentStreak}d`,
-      subtext: daily?.completed ? "Today completed" : "Solve today's challenge",
-      icon: "sparkles",
-    },
-    {
-      label: "Accuracy",
-      value: `${Math.round(accuracy)}%`,
-      subtext: `${progress?.totals?.acceptedSubmissions ?? 0} accepted`,
-      icon: "chart",
-    },
-    {
-      label: "Contest Rating",
-      value: rating !== null ? String(rating) : "Unrated",
-      subtext:
-        latestRatingDelta !== null
-          ? `${latestRatingDelta >= 0 ? "+" : ""}${latestRatingDelta} last change`
-          : "Join a rated contest",
-      icon: "trophy",
-    },
-    {
-      label: "Total Submissions",
-      value: String(totalSubmissions),
-      subtext: "Judged attempts",
-      icon: "code",
-    },
-    {
-      label: "Weekly Goal",
-      value: weeklyTarget
-        ? `${heatmap.solvedThisWeek}/${weeklyTarget}`
-        : `${heatmap.solvedThisWeek}`,
-      subtext: weeklyTarget ? "Weekly target" : "Target not set",
-      icon: "clock",
-    },
-  ];
+      {
+        label: "Problems solved",
+        value: String(solvedCount),
+        subtext:
+          weekDelta !== 0
+            ? `${weekDelta > 0 ? "+" : ""}${weekDelta} vs last week`
+            : `${heatmap.solvedThisWeek} this week`,
+        icon: "check",
+      },
+      {
+        label: "Current streak",
+        value: `${currentStreak}d`,
+        subtext: daily?.completed ? "Today completed" : "Today pending",
+        icon: "clock",
+      },
+      {
+        label: "Accuracy",
+        value: `${Math.round(accuracy)}%`,
+        subtext: `${progress?.totals?.acceptedSubmissions ?? 0} accepted`,
+        icon: "chart",
+      },
+      {
+        label: "Contest rating",
+        value: rating !== null ? String(rating) : "Unrated",
+        subtext:
+          latestRatingDelta !== null
+            ? `${latestRatingDelta >= 0 ? "+" : ""}${latestRatingDelta} vs previous`
+            : "No rated contests yet",
+        icon: "trophy",
+      },
+      {
+        label: "Total submissions",
+        value: String(totalSubmissions),
+        subtext: "Judged attempts",
+        icon: "code",
+      },
+      {
+        label: "Weekly goal",
+        value: weeklyTarget
+          ? `${heatmap.solvedThisWeek}/${weeklyTarget}`
+          : `${heatmap.solvedThisWeek}`,
+        subtext: weeklyTarget ? "Weekly target" : "Target not set",
+        icon: "clock",
+      },
+    ];
 
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-5 px-4 py-6 pb-20 sm:px-6">
-      {/* Section 1: Welcome Header */}
+      {/* Section 1: Workspace Header */}
       <header className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-surface px-5 py-4">
         <div className="flex items-center gap-3.5">
           <div
             aria-hidden="true"
-            className="grid size-11 shrink-0 place-items-center rounded-full border border-border bg-accent-soft text-sm font-bold text-accent"
+            className="grid size-10 shrink-0 place-items-center rounded-lg border border-border bg-surface-muted text-sm font-medium text-foreground"
           >
             {getInitials(user.displayName)}
           </div>
@@ -407,33 +551,40 @@ export function HomeClient() {
               <h1 className="text-lg font-semibold tracking-tight text-foreground sm:text-xl">
                 {greeting}, {user.displayName}
               </h1>
-              <span className="text-xs text-muted">• {formattedDate}</span>
+              <span className="font-mono text-xs text-muted">· {formattedDate}</span>
             </div>
-            <p className="mt-0.5 text-xs text-muted">
+            <p className="mt-0.5 font-mono text-xs text-muted tabular-nums">
               {currentStreak > 0
-                ? `You're on a ${currentStreak}-day streak. Keep sharpening your problem-solving edge.`
-                : "Consistency compounds—solve one problem today to start your streak."}
+                ? `${currentStreak}-day active streak · ${solvedCount} problems solved`
+                : "Solve one problem today to start a streak"}
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
           <Link
+            href="/roadmap"
+            className="hidden items-center gap-1.5 rounded-lg border border-border bg-surface-muted px-3 py-2 text-xs font-medium text-foreground transition-colors hover:bg-background sm:inline-flex"
+          >
+            <Icon name="briefcase" size={14} />
+            <span>Roadmap</span>
+          </Link>
+          <Link
             href="/problems"
             aria-label="Search problems"
-            className="flex items-center gap-2 rounded-lg border border-border bg-surface-muted px-3 py-2 text-xs font-medium text-muted transition hover:border-accent hover:text-foreground"
+            className="flex items-center gap-2 rounded-lg border border-border bg-surface-muted px-3 py-2 text-xs font-medium text-muted transition-colors hover:text-foreground"
           >
             <Icon name="search" size={14} />
-            <span className="hidden sm:inline">Search Problems</span>
+            <span className="hidden sm:inline">Search</span>
           </Link>
           <Link
             href="/notifications"
             aria-label={`Notifications (${unreadNotifications} unread)`}
-            className="relative grid size-9 place-items-center rounded-lg border border-border bg-surface-muted text-foreground transition hover:border-accent"
+            className="relative grid size-9 place-items-center rounded-lg border border-border bg-surface-muted text-foreground transition-colors hover:bg-background"
           >
             <Icon name="bell" size={16} />
             {unreadNotifications > 0 && (
-              <span className="absolute -right-1 -top-1 grid min-w-[18px] place-items-center rounded-full bg-accent px-1 text-[10px] font-bold text-accent-foreground">
+              <span className="absolute -right-1 -top-1 grid min-w-5 place-items-center rounded-full bg-accent px-1 font-mono text-xs font-medium text-accent-foreground tabular-nums">
                 {unreadNotifications > 9 ? "9+" : unreadNotifications}
               </span>
             )}
@@ -447,19 +598,44 @@ export function HomeClient() {
           {kpiCards.map((card) => (
             <div
               key={card.label}
-              className="flex flex-col justify-between rounded-xl border border-border bg-surface p-3.5 transition hover:border-border-strong"
+              className="flex flex-col justify-between rounded-xl border border-border bg-surface p-4"
             >
               <div className="flex items-center justify-between text-muted">
-                <span className="text-[11px] font-medium">{card.label}</span>
+                <span className="text-xs font-medium">{card.label}</span>
                 <Icon name={card.icon} size={14} />
               </div>
-              <p className="mt-2 text-xl font-bold tracking-tight text-foreground">
+              <p className="mt-2 font-mono text-xl font-semibold tracking-tight text-foreground tabular-nums">
                 {card.value}
               </p>
-              <p className="mt-0.5 truncate text-[11px] text-muted">
+              <p className="mt-0.5 truncate text-xs text-muted tabular-nums">
                 {card.subtext}
               </p>
             </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Section 2b: Practice Arenas (Project Modules Quick Launch) */}
+      <section aria-label="Practice arenas">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          {PRACTICE_ARENAS.map((arena) => (
+            <Link
+              key={arena.href}
+              href={arena.href}
+              className="group flex items-center gap-3 rounded-xl border border-border bg-surface px-3.5 py-3 transition-colors hover:bg-surface-muted/60"
+            >
+              <span className="grid size-8 shrink-0 place-items-center rounded-lg border border-border bg-surface-muted text-muted transition-colors group-hover:text-foreground">
+                <Icon name={arena.icon} size={15} />
+              </span>
+              <div className="min-w-0">
+                <p className="truncate text-xs font-semibold text-foreground">
+                  {arena.title}
+                </p>
+                <p className="truncate text-xs text-muted">
+                  {arena.subtitle}
+                </p>
+              </div>
+            </Link>
           ))}
         </div>
       </section>
@@ -473,22 +649,22 @@ export function HomeClient() {
           <div>
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
               <div className="flex items-center gap-2">
-                <span className="text-xs font-semibold uppercase tracking-wider text-accent">
-                  Today&apos;s Challenge
+                <span className="text-xs font-medium text-foreground">
+                  Today&apos;s challenge
                 </span>
                 {daily?.completed && (
-                  <span className="rounded-full border border-success/30 bg-success/10 px-2 py-0.5 text-[11px] font-semibold text-success">
+                  <span className="rounded border border-border bg-surface-muted px-2 py-0.5 text-xs font-medium text-success">
                     Completed
                   </span>
                 )}
               </div>
               {daily?.challenge?.difficulty && (
                 <span
-                  className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold uppercase ${difficultyBadgeClass(
+                  className={`rounded border px-2 py-0.5 text-xs font-medium ${difficultyBadgeClass(
                     daily.challenge.difficulty,
                   )}`}
                 >
-                  {daily.challenge.difficulty}
+                  {formatDifficulty(daily.challenge.difficulty)}
                 </span>
               )}
             </div>
@@ -507,43 +683,43 @@ export function HomeClient() {
                     ? daily.challenge.topics
                     : daily.challenge.topicName
                       ? [
-                          {
-                            slug: daily.challenge.topicSlug || "topic",
-                            name: daily.challenge.topicName,
-                          },
-                        ]
+                        {
+                          slug: daily.challenge.topicSlug || "topic",
+                          name: daily.challenge.topicName,
+                        },
+                      ]
                       : []
                   ).map((topic) => (
                     <span
                       key={topic.slug}
-                      className="rounded-md border border-border bg-surface-muted px-2 py-0.5 text-[11px] text-muted"
+                      className="rounded border border-border bg-surface-muted px-2 py-0.5 text-xs text-muted"
                     >
                       {topic.name}
                     </span>
                   ))}
                   {typeof daily.challenge.estimatedMinutes === "number" && (
-                    <span className="text-[11px] text-muted">
-                      • Est. {daily.challenge.estimatedMinutes} min
+                    <span className="font-mono text-xs text-muted tabular-nums">
+                      · {daily.challenge.estimatedMinutes} min
                     </span>
                   )}
                   {typeof daily.challenge.acceptanceRatePercent === "number" && (
-                    <span className="text-[11px] text-muted">
-                      • {Math.round(daily.challenge.acceptanceRatePercent)}% acceptance
+                    <span className="font-mono text-xs text-muted tabular-nums">
+                      · {Math.round(daily.challenge.acceptanceRatePercent)}% acceptance
                     </span>
                   )}
                 </div>
 
-                <div className="mt-4 flex flex-wrap items-center gap-3">
+                <div className="mt-4 flex flex-wrap items-center gap-4">
                   <Link
                     href={`/problems/${daily.challenge.slug}`}
-                    className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-accent-foreground transition hover:opacity-90"
+                    className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-xs font-medium text-accent-foreground transition-colors hover:opacity-90"
                   >
                     <Icon name="play" size={14} />
-                    <span>{daily.completed ? "Review Solution" : "Solve Now"}</span>
+                    <span>{daily.completed ? "Review solution" : "Solve now"}</span>
                   </Link>
                   <Link
                     href="/problems"
-                    className="text-xs font-medium text-muted hover:text-foreground"
+                    className="text-xs font-medium text-muted transition-colors hover:text-foreground"
                   >
                     Explore all problems →
                   </Link>
@@ -561,34 +737,34 @@ export function HomeClient() {
           </div>
 
           <div className="border-t border-border pt-3.5">
-            <p className="text-xs font-semibold text-muted">
-              Recommended for You
+            <p className="text-xs font-medium text-muted">
+              Recommended for you
             </p>
             {recommendations.length === 0 ? (
               <p className="mt-2 text-xs text-muted">
-                Solve a problem to unlock personalized recommendations.
+                Solve a problem to see personalized recommendations.
               </p>
             ) : (
-              <div className="mt-2.5 grid gap-2.5 sm:grid-cols-2">
+              <div className="mt-2.5 grid gap-3 sm:grid-cols-2">
                 {recommendations.slice(0, 2).map((rec) => (
                   <Link
                     key={rec.problemId}
                     href={`/problems/${rec.problemSlug}`}
-                    className="flex flex-col justify-between rounded-lg border border-border bg-surface-muted p-3 transition hover:border-accent"
+                    className="flex flex-col justify-between rounded-lg border border-border bg-surface-muted p-3 transition-colors hover:bg-background"
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <span className="text-xs font-semibold text-foreground line-clamp-1">
+                      <span className="line-clamp-1 text-xs font-medium text-foreground">
                         {rec.problemTitle}
                       </span>
                       <span
-                        className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase ${difficultyBadgeClass(
+                        className={`shrink-0 rounded border px-2 py-0.5 text-xs font-medium ${difficultyBadgeClass(
                           rec.difficulty,
                         )}`}
                       >
-                        {rec.difficulty}
+                        {formatDifficulty(rec.difficulty)}
                       </span>
                     </div>
-                    <p className="mt-1 text-[11px] text-muted line-clamp-2">
+                    <p className="mt-1 line-clamp-2 text-xs text-muted">
                       {rec.reason}
                     </p>
                   </Link>
@@ -601,40 +777,40 @@ export function HomeClient() {
         {/* Section 4: AI Coach Insights */}
         <section
           aria-label="AI Coach Insights"
-          className="flex flex-col justify-between gap-4 rounded-xl border border-accent/35 bg-surface p-5 lg:col-span-5"
+          className="flex flex-col justify-between gap-4 rounded-xl border border-border bg-surface p-5 lg:col-span-5"
         >
           <div className="space-y-4">
             <div className="flex items-center justify-between border-b border-border pb-3">
-              <div className="flex items-center gap-2">
-                <span className="grid size-7 place-items-center rounded-lg bg-accent-soft text-accent">
-                  <Icon name="bot" size={15} />
+              <div className="flex items-center gap-2.5">
+                <span className="grid size-8 place-items-center rounded-lg border border-border bg-surface-muted text-muted">
+                  <Icon name="bot" size={16} />
                 </span>
                 <div>
                   <h2 className="text-sm font-semibold text-foreground">
-                    AI Coach Insights
+                    Coach insights
                   </h2>
-                  <p className="text-[11px] text-muted">
-                    Derived from your submission &amp; topic telemetry
+                  <p className="text-xs text-muted">
+                    Submission and topic telemetry
                   </p>
                 </div>
               </div>
               <Link
                 href="/skill-graph"
-                className="text-xs font-medium text-accent hover:underline"
+                className="text-xs font-medium text-foreground transition-colors hover:text-accent"
               >
-                Skill Graph
+                Skill graph →
               </Link>
             </div>
 
-            <div className="grid grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-2 gap-3">
               <div className="rounded-lg border border-border bg-surface-muted p-3">
-                <p className="text-[11px] text-muted">Strongest Topic</p>
-                <p className="mt-1 text-sm font-semibold text-success truncate">
+                <p className="text-xs text-muted">Strongest topic</p>
+                <p className="mt-1 truncate text-sm font-medium text-success">
                   {aiInsight.strongestTopic
                     ? aiInsight.strongestTopic.name
                     : "No attempts yet"}
                 </p>
-                <p className="mt-0.5 text-[11px] text-muted">
+                <p className="mt-0.5 font-mono text-xs text-muted tabular-nums">
                   {aiInsight.strongestTopic
                     ? `${aiInsight.strongestTopic.accuracy}% accuracy (${aiInsight.strongestTopic.solved} solved)`
                     : "Solve 1 problem to measure"}
@@ -642,13 +818,13 @@ export function HomeClient() {
               </div>
 
               <div className="rounded-lg border border-border bg-surface-muted p-3">
-                <p className="text-[11px] text-muted">Weakest Topic</p>
-                <p className="mt-1 text-sm font-semibold text-warning truncate">
+                <p className="text-xs text-muted">Weakest topic</p>
+                <p className="mt-1 truncate text-sm font-medium text-warning">
                   {aiInsight.weakestTopic
                     ? aiInsight.weakestTopic.name
                     : "Needs more data"}
                 </p>
-                <p className="mt-0.5 text-[11px] text-muted">
+                <p className="mt-0.5 font-mono text-xs text-muted tabular-nums">
                   {aiInsight.weakestTopic
                     ? `${aiInsight.weakestTopic.accuracy}% accuracy (${aiInsight.weakestTopic.solved} solved)`
                     : "Attempt 2+ topics"}
@@ -656,22 +832,22 @@ export function HomeClient() {
               </div>
             </div>
 
-            <div className="rounded-lg border border-border bg-accent-soft/50 p-3.5">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-accent">
-                Actionable Suggestion
+            <div className="rounded-lg border border-border bg-surface-muted/60 p-3.5">
+              <p className="text-xs font-medium text-foreground">
+                Next focus
               </p>
-              <p className="mt-1 text-xs leading-relaxed text-foreground">
+              <p className="mt-1 text-xs leading-relaxed text-muted">
                 {aiInsight.suggestion}
               </p>
             </div>
           </div>
 
           <div className="flex items-center justify-between border-t border-border pt-3 text-xs">
-            <span className="text-muted">
+            <span className="truncate text-muted">
               Next pick:{" "}
-              <strong className="text-foreground">
+              <span className="font-medium text-foreground">
                 {aiInsight.recommendation?.problemTitle ?? "Daily Challenge"}
-              </strong>
+              </span>
             </span>
             <Link
               href={
@@ -679,7 +855,7 @@ export function HomeClient() {
                   ? `/problems/${aiInsight.recommendation.problemSlug}`
                   : "/recommendations"
               }
-              className="font-semibold text-accent hover:underline"
+              className="shrink-0 font-medium text-foreground transition-colors hover:text-accent"
             >
               Practice →
             </Link>
@@ -823,6 +999,164 @@ export function HomeClient() {
           </div>
         </section>
       </div>
+
+      {/* Section 9: Community User Feedback & Public Practice Preview */}
+      <div className="grid gap-5 lg:grid-cols-12">
+        <section
+          aria-label="Community user feedback"
+          className="rounded-xl border border-border bg-surface p-5 shadow-[0_2px_0_#D8D1C3] lg:col-span-6"
+        >
+          <div className="flex items-center justify-between border-b border-dashed border-border pb-3">
+            <div>
+              <h2 className="font-mono text-sm font-semibold text-foreground">
+                Fig. 05 · Community User Feedback
+              </h2>
+              <p className="text-xs text-muted">
+                Real notes and approaches shared by coders
+              </p>
+            </div>
+            <Link
+              href="/community"
+              className="font-mono text-xs font-medium text-[#2563EB] hover:underline"
+            >
+              Open Community →
+            </Link>
+          </div>
+          <div className="mt-4 space-y-3">
+            {communityFeedback.length === 0 ? (
+              <div className="rounded-lg border border-border bg-surface-muted p-4 text-xs text-muted">
+                No community posts yet.{" "}
+                <Link href="/community" className="font-medium text-accent hover:underline">
+                  Share the first feedback
+                </Link>
+              </div>
+            ) : (
+              communityFeedback.map((post) => (
+                <Link
+                  key={post.id}
+                  href="/community"
+                  className="block rounded-lg border border-border bg-surface-muted/70 p-4 transition-colors hover:border-foreground/40"
+                >
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <span className="font-semibold text-foreground">
+                      {post.authorName}
+                    </span>
+                    <span className="rounded border border-border bg-surface px-2 py-0.5 font-mono text-xs text-muted">
+                      {post.topicCategory}
+                    </span>
+                  </div>
+                  <p className="mt-1.5 text-sm font-semibold text-foreground">
+                    {post.title}
+                  </p>
+                  <p className="mt-1 text-xs leading-5 text-muted">
+                    {post.content}
+                  </p>
+                  <div className="mt-2.5 flex items-center gap-4 font-mono text-xs text-muted tabular-nums">
+                    <span>{post.likesCount} likes</span>
+                    <span>{post.commentsCount} comments</span>
+                  </div>
+                </Link>
+              ))
+            )}
+          </div>
+        </section>
+
+        <section
+          aria-label="Public practice preview"
+          className="rounded-xl border border-border bg-surface p-5 shadow-[0_2px_0_#D8D1C3] lg:col-span-6"
+        >
+          <div className="flex items-center justify-between border-b border-dashed border-border pb-3">
+            <div>
+              <h2 className="font-mono text-sm font-semibold text-foreground">
+                Fig. 06 · Public Practice Preview
+              </h2>
+              <p className="text-xs text-muted tabular-nums">
+                {totalPublishedProblems} published DSA problems ready to solve
+              </p>
+            </div>
+            <Link
+              href="/problems"
+              className="font-mono text-xs font-medium text-[#2563EB] hover:underline"
+            >
+              Browse All →
+            </Link>
+          </div>
+          <div className="mt-4 space-y-2.5">
+            {publicProblems.length === 0 ? (
+              <p className="text-sm text-muted">
+                Explore curated DSA and competitive programming problems in the Problems workspace.
+              </p>
+            ) : (
+              publicProblems.map((prob) => (
+                <Link
+                  key={prob.id}
+                  href={`/problems/${prob.slug}`}
+                  className="flex items-center justify-between rounded-lg border border-border bg-surface-muted/70 px-4 py-3 transition-colors hover:border-foreground/40"
+                >
+                  <div>
+                    <p className="text-sm font-medium text-foreground">
+                      {prob.title}
+                    </p>
+                    <p className="mt-0.5 text-xs text-muted">
+                      {prob.topics?.map((t) => t.name).slice(0, 2).join(" · ") ||
+                        "Algorithms"}
+                    </p>
+                  </div>
+                  <span
+                    className={`rounded border px-2.5 py-0.5 font-mono text-xs font-medium ${difficultyBadgeClass(
+                      prob.difficulty,
+                    )}`}
+                  >
+                    {formatDifficulty(prob.difficulty)}
+                  </span>
+                </Link>
+              ))
+            )}
+          </div>
+        </section>
+      </div>
+
+      {/* Section 10: Platform Capabilities */}
+      <section aria-label="Platform capabilities" className="space-y-4 pt-2">
+        <div className="max-w-2xl">
+          <p className="font-mono text-xs font-medium text-accent">
+            Platform Capabilities
+          </p>
+          <h2 className="mt-1 text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
+            Built for disciplined technical preparation
+          </h2>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {PLATFORM_CAPABILITIES.map((feat) => (
+            <Link
+              key={feat.title}
+              href={feat.href}
+              className="group flex flex-col justify-between rounded-xl border border-border bg-surface p-5 shadow-[0_2px_0_#D8D1C3] transition-colors hover:border-foreground/40"
+            >
+              <div>
+                <div className="flex items-center justify-between">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-surface-muted text-accent">
+                    <Icon name={feat.icon} size={16} />
+                  </span>
+                  <span className="rounded border border-border bg-surface-muted px-2 py-0.5 font-mono text-xs font-medium text-muted">
+                    {feat.category}
+                  </span>
+                </div>
+                <h3 className="mt-4 text-base font-semibold text-foreground">
+                  {feat.title}
+                </h3>
+                <p className="mt-2 text-xs leading-6 text-muted sm:text-sm">
+                  {feat.description}
+                </p>
+              </div>
+              <span className="mt-4 inline-flex items-center gap-1 font-mono text-xs font-medium text-accent">
+                Explore <span aria-hidden="true">→</span>
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

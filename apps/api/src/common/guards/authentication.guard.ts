@@ -24,9 +24,19 @@ function sha256(value: string): string {
   return createHash("sha256").update(value).digest("hex");
 }
 
+type CachedSession = {
+  user: AuthenticatedUser;
+  sessionId: string;
+  expiresAtMs: number;
+  cachedAtMs: number;
+};
+
+const SESSION_CACHE_TTL_MS = 15_000;
+
 @Injectable()
 export class AuthenticationGuard implements CanActivate {
   private readonly prisma = getPrismaClient();
+  private readonly sessionCache = new Map<string, CachedSession>();
 
   constructor(
   @Inject(Reflector)
@@ -53,11 +63,24 @@ export class AuthenticationGuard implements CanActivate {
       throw new UnauthorizedException("Authentication is required.");
     }
 
+    const tokenHash = sha256(rawToken);
+    const nowMs = Date.now();
+    const cached = this.sessionCache.get(tokenHash);
+    if (
+      cached &&
+      nowMs - cached.cachedAtMs < SESSION_CACHE_TTL_MS &&
+      cached.expiresAtMs > nowMs
+    ) {
+      request.user = cached.user;
+      request.sessionId = cached.sessionId;
+      return true;
+    }
+
     const session = await this.prisma.session.findFirst({
       where: {
-        tokenHash: sha256(rawToken),
+        tokenHash,
         revokedAt: null,
-        expiresAt: { gt: new Date() },
+        expiresAt: { gt: new Date(nowMs) },
       },
       include: {
         user: {
@@ -103,6 +126,17 @@ export class AuthenticationGuard implements CanActivate {
       roles: [...new Set(roles)],
       permissions: [...new Set(permissions)],
     };
+
+    if (this.sessionCache.size >= 2_000) {
+      const oldest = this.sessionCache.keys().next().value;
+      if (oldest !== undefined) this.sessionCache.delete(oldest);
+    }
+    this.sessionCache.set(tokenHash, {
+      user,
+      sessionId: session.id,
+      expiresAtMs: session.expiresAt.getTime(),
+      cachedAtMs: nowMs,
+    });
 
     request.user = user;
     request.sessionId = session.id;

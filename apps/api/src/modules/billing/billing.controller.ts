@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Get,
@@ -14,6 +15,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { Public } from "../../common/decorators/public.decorator.js";
 import { AuthenticationGuard } from "../../common/guards/authentication.guard.js";
 import type { AuthenticatedRequest } from "../../common/types/authenticated-request.js";
+import { AdminRolesGuard } from "../admin/admin.guard.js";
 import { AuthOriginGuard } from "../auth/auth-origin.guard.js";
 import { BillingService } from "./billing.service.js";
 
@@ -42,31 +44,40 @@ export class BillingController {
     @Req() req: AuthenticatedRequest,
     @Body() body: { planKey: string; idempotencyKey?: string; orgId?: string },
   ) {
-    return this.billingService.subscribeToPlan(this.getUserId(req), body);
+    const requestedPlan = body?.planKey?.trim().toUpperCase();
+    if (requestedPlan && requestedPlan !== "FREE") {
+      throw new BadRequestException(
+        "Paid plan upgrades require a verified payment checkout and webhook confirmation.",
+      );
+    }
+    return this.billingService.subscribeToPlan(this.getUserId(req), {
+      ...body,
+      planKey: "FREE",
+    });
   }
 
   @Post("feature-flags")
-  @UseGuards(AuthenticationGuard, AuthOriginGuard)
+  @UseGuards(AuthenticationGuard, AuthOriginGuard, AdminRolesGuard)
   async updateFlags(
     @Req() req: AuthenticatedRequest,
-    @Body() body: { flags: Record<string, boolean> },
+    @Body() body: { targetUserId?: string; flags: Record<string, boolean> },
   ) {
     return this.billingService.updateFeatureFlags(
-      this.getUserId(req),
+      body?.targetUserId?.trim() || this.getUserId(req),
       body?.flags ?? {},
     );
   }
 
   @Post("invoices/:id/refund")
-  @UseGuards(AuthenticationGuard, AuthOriginGuard)
+  @UseGuards(AuthenticationGuard, AuthOriginGuard, AdminRolesGuard)
   async refund(
     @Req() req: AuthenticatedRequest,
     @Param("id") id: string,
-    @Body() body: { reason?: string },
+    @Body() body: { targetUserId?: string; reason?: string },
   ) {
     return this.billingService.refundInvoice(
       id,
-      this.getUserId(req),
+      body?.targetUserId?.trim() || this.getUserId(req),
       body?.reason,
     );
   }

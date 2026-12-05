@@ -170,7 +170,8 @@ export const ModelName = {
   CommunityReport: 'CommunityReport',
   AccountRestriction: 'AccountRestriction',
   PlatformAnnouncement: 'PlatformAnnouncement',
-  PlatformSetting: 'PlatformSetting'
+  PlatformSetting: 'PlatformSetting',
+  OopSolutionRequest: 'OopSolutionRequest'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -2118,6 +2119,21 @@ export const PlatformSettingScalarFieldEnum = {
 } as const
 
 export type PlatformSettingScalarFieldEnum = (typeof PlatformSettingScalarFieldEnum)[keyof typeof PlatformSettingScalarFieldEnum]
+
+
+export const OopSolutionRequestScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  challengeId: 'challengeId',
+  language: 'language',
+  requestedAt: 'requestedAt',
+  unlockAt: 'unlockAt',
+  aiExplanation: 'aiExplanation',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type OopSolutionRequestScalarFieldEnum = (typeof OopSolutionRequestScalarFieldEnum)[keyof typeof OopSolutionRequestScalarFieldEnum]
 
 
 export const SortOrder = {

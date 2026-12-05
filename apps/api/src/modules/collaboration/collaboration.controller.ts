@@ -58,8 +58,12 @@ export class CollaborationController {
   }
 
   @Get("sessions/:id")
-  async getSession(@Param("id") id: string) {
-    return this.collaborationService.getSession(id);
+  async getSession(
+    @Req() req: AuthenticatedRequest,
+    @Param("id") id: string,
+  ) {
+    const user = this.getUser(req);
+    return this.collaborationService.getSession(id, user.id, user.email);
   }
 
   @Post("sessions/:id/sync")

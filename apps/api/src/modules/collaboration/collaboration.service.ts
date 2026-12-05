@@ -135,13 +135,35 @@ export class CollaborationService {
     };
   }
 
-  async getSession(sessionId: string) {
+  async getSession(sessionId: string, userId: string, userEmail?: string) {
     const session = await this.prisma.collaborationSession.findUnique({
       where: { id: sessionId },
+      include: { workspace: true },
     });
     if (!session) {
       throw new NotFoundException(`Collaboration session "${sessionId}" not found.`);
     }
+
+    const participants =
+      (session.participantsJson as unknown as CollaborationParticipant[]) ?? [];
+    const isParticipant = participants.some((p) => p.userId === userId);
+    const collabs =
+      (session.workspace.collaboratorsJson as Array<{ email: string }>) ?? [];
+    const isInvited = userEmail
+      ? collabs.some((c) => c.email === userEmail.toLowerCase())
+      : false;
+
+    if (
+      session.workspace.visibility === "PRIVATE" &&
+      session.hostUserId !== userId &&
+      !isParticipant &&
+      !isInvited
+    ) {
+      throw new ForbiddenException(
+        "You do not have access to this collaboration session.",
+      );
+    }
+
     return {
       version: LIVE_COLLABORATION_VERSION,
       session,

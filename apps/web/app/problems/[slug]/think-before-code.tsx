@@ -191,7 +191,7 @@ export function ThinkBeforeCode({ problemSlug }: { problemSlug: string }) {
 
       <div className="flex flex-col gap-3 border-t border-border bg-surface-muted/30 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
         <p className="max-w-xl text-xs leading-5 text-muted">
-          These notes stay in this page's memory. They are not sent to the server or saved after a refresh, and they do not block the coding workspace.
+          These notes stay in this page&apos;s memory. They are not sent to the server or saved after a refresh, and they do not block the coding workspace.
         </p>
         <div className="flex shrink-0 flex-wrap gap-2">
           <button

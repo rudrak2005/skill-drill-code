@@ -239,17 +239,60 @@ export async function listPublicProblems(
   return result;
 }
 
+const CATALOG_STORAGE_KEY = "algoarena_problem_catalog_v1";
+
+function readSessionCache<T>(key: string, ttlMs: number): T | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.sessionStorage.getItem(key);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { ts?: number; data?: T };
+    if (typeof parsed.ts === "number" && Date.now() - parsed.ts < ttlMs && parsed.data) {
+      return parsed.data;
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return null;
+}
+
+function writeSessionCache<T>(key: string, data: T): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.sessionStorage.setItem(key, JSON.stringify({ ts: Date.now(), data }));
+  } catch {
+    // Ignore quota errors
+  }
+}
+
 export async function listAllPublishedProblems(
   signal?: AbortSignal,
 ): Promise<ProblemSummary[]> {
   if (allProblemsCache && Date.now() - allProblemsCache.ts < CACHE_TTL_MS) {
     return allProblemsCache.data;
   }
+  const sessionHit = readSessionCache<ProblemSummary[]>(CATALOG_STORAGE_KEY, CACHE_TTL_MS);
+  if (sessionHit) {
+    allProblemsCache = { ts: Date.now(), data: sessionHit };
+    return sessionHit;
+  }
   if (allProblemsInFlight) {
     return allProblemsInFlight;
   }
 
   allProblemsInFlight = (async () => {
+    try {
+      const catalogPayload = await requestJson("/problems/catalog", signal);
+      if (isRecord(catalogPayload) && Array.isArray(catalogPayload.data)) {
+        const items = catalogPayload.data as unknown as ProblemSummary[];
+        allProblemsCache = { ts: Date.now(), data: items };
+        writeSessionCache(CATALOG_STORAGE_KEY, items);
+        return items;
+      }
+    } catch {
+      // Fallback to paginated listing if catalog endpoint is unavailable
+    }
+
     const first = await listPublicProblems({ page: 1, limit: 50 }, signal);
     const collected = [...first.data];
     const totalPages = first.pagination.totalPages;
@@ -268,6 +311,7 @@ export async function listAllPublishedProblems(
     }
     const unique = Array.from(new Map(collected.map((item) => [item.slug, item])).values());
     allProblemsCache = { ts: Date.now(), data: unique };
+    writeSessionCache(CATALOG_STORAGE_KEY, unique);
     return unique;
   })().finally(() => {
     allProblemsInFlight = null;
@@ -283,6 +327,12 @@ export async function getPublicProblem(
   const cached = problemCache.get(slug);
   if (cached && Date.now() - cached.ts < CACHE_TTL_MS) {
     return cached.data;
+  }
+  const sessionKey = `algoarena_problem_${slug}`;
+  const sessionHit = readSessionCache<PublicProblem>(sessionKey, CACHE_TTL_MS);
+  if (sessionHit) {
+    problemCache.set(slug, { ts: Date.now(), data: sessionHit });
+    return sessionHit;
   }
 
   const payload = await requestJson(
@@ -300,6 +350,7 @@ export async function getPublicProblem(
 
   const result = payload as unknown as PublicProblem;
   problemCache.set(slug, { ts: Date.now(), data: result });
+  writeSessionCache(sessionKey, result);
   return result;
 }
 

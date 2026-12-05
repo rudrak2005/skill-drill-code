@@ -10,6 +10,7 @@ import {
 } from "@nestjs/throttler";
 
 import { CommonModule } from "./common/common.module.js";
+import { AuthenticationGuard } from "./common/guards/authentication.guard.js";
 import { DatabaseModule } from "./database/database.module.js";
 import { AuthModule } from "./modules/auth/auth.module.js";
 import { HealthModule } from "./modules/health/health.module.js";
@@ -98,6 +99,10 @@ import { AdminModule } from "./modules/admin/admin.module.js";
         storageService: ThrottlerStorage,
         reflector: Reflector,
       ) => new ThrottlerGuard(options, storageService, reflector),
+    },
+    {
+      provide: APP_GUARD,
+      useClass: AuthenticationGuard,
     },
   ],
 })

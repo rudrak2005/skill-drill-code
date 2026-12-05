@@ -36,6 +36,99 @@ export class PublicProblemsService {
     string,
     Promise<Awaited<ReturnType<PublicProblemsService["fetchListFromDb"]>>>
   >();
+  private catalogCache: {
+    ts: number;
+    value: Awaited<ReturnType<PublicProblemsService["fetchCatalogFromDb"]>>;
+  } | null = null;
+  private catalogInFlight: Promise<
+    Awaited<ReturnType<PublicProblemsService["fetchCatalogFromDb"]>>
+  > | null = null;
+  private readonly slugCache = new Map<
+    string,
+    {
+      ts: number;
+      value: Awaited<ReturnType<PublicProblemsService["fetchBySlugFromDb"]>>;
+    }
+  >();
+  private readonly slugInFlight = new Map<
+    string,
+    Promise<Awaited<ReturnType<PublicProblemsService["fetchBySlugFromDb"]>>>
+  >();
+
+  async listCatalog() {
+    if (this.catalogCache && Date.now() - this.catalogCache.ts < 300_000) {
+      return this.catalogCache.value;
+    }
+    if (this.catalogInFlight) {
+      return this.catalogInFlight;
+    }
+
+    this.catalogInFlight = this.fetchCatalogFromDb()
+      .then((value) => {
+        this.catalogCache = { ts: Date.now(), value };
+        return value;
+      })
+      .finally(() => {
+        this.catalogInFlight = null;
+      });
+
+    return this.catalogInFlight;
+  }
+
+  private async fetchCatalogFromDb() {
+    const prisma = getPrismaClient();
+    const records = await prisma.problem.findMany({
+      where: {
+        status: "PUBLISHED",
+        visibility: "PUBLIC",
+        publishedVersionId: { not: null },
+      },
+      orderBy: [{ publishedAt: "desc" }, { id: "asc" }],
+      select: {
+        id: true,
+        slug: true,
+        publishedAt: true,
+        publishedVersion: {
+          select: {
+            title: true,
+            difficulty: true,
+            tags: {
+              select: {
+                tag: { select: { slug: true, name: true } },
+              },
+            },
+            topics: {
+              select: {
+                topic: { select: { slug: true, name: true } },
+              },
+            },
+          },
+        },
+      },
+    });
+
+    const data = records
+      .filter((problem) => problem.publishedVersion)
+      .map((problem) => ({
+        id: problem.id,
+        slug: problem.slug,
+        title: problem.publishedVersion!.title,
+        difficulty: problem.publishedVersion!.difficulty,
+        publishedAt: problem.publishedAt,
+        tags: problem.publishedVersion!.tags.map((item) => item.tag),
+        topics: problem.publishedVersion!.topics.map((item) => item.topic),
+      }));
+
+    return {
+      data,
+      pagination: {
+        page: 1,
+        limit: data.length,
+        total: data.length,
+        totalPages: 1,
+      },
+    };
+  }
 
   async list(query: PublicProblemQuery) {
     const page = this.parseInteger(query.page, 1, "page");
@@ -263,6 +356,34 @@ export class PublicProblemsService {
       throw new NotFoundException("Problem not found.");
     }
 
+    const cached = this.slugCache.get(normalizedSlug);
+    if (cached && Date.now() - cached.ts < 300_000) {
+      return cached.value;
+    }
+
+    const existing = this.slugInFlight.get(normalizedSlug);
+    if (existing) {
+      return existing;
+    }
+
+    const promise = this.fetchBySlugFromDb(normalizedSlug)
+      .then((value) => {
+        if (this.slugCache.size >= 500) {
+          const oldest = this.slugCache.keys().next().value;
+          if (oldest !== undefined) this.slugCache.delete(oldest);
+        }
+        this.slugCache.set(normalizedSlug, { ts: Date.now(), value });
+        return value;
+      })
+      .finally(() => {
+        this.slugInFlight.delete(normalizedSlug);
+      });
+
+    this.slugInFlight.set(normalizedSlug, promise);
+    return promise;
+  }
+
+  private async fetchBySlugFromDb(normalizedSlug: string) {
     const prisma = getPrismaClient();
 
     const problem = await prisma.problem.findFirst({

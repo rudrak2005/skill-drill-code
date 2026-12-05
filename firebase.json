@@ -1,0 +1,18 @@
+{
+  "hosting": {
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "/api/v1/**",
+        "run": {
+          "serviceId": "algoarena-api",
+          "region": "us-central1"
+        }
+      }
+    ]
+  }
+}

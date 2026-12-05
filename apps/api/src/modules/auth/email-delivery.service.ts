@@ -24,18 +24,27 @@ function escapeHtml(value: string): string {
 export class EmailDeliveryService implements OnModuleInit {
   private readonly logger = new Logger(EmailDeliveryService.name);
   private transporter: Transporter | null = null;
+  private resendApiKey: string | null = null;
 
   onModuleInit(): void {
+    const resendKey = process.env.RESEND_API_KEY?.trim();
+    if (resendKey) {
+      this.resendApiKey = resendKey;
+      return;
+    }
+
     const host = process.env.SMTP_HOST;
     const production = process.env.NODE_ENV === "production";
 
     if (!host) {
       if (production) {
-        throw new Error("SMTP_HOST must be configured in production.");
+        throw new Error(
+          "RESEND_API_KEY or SMTP_HOST must be configured in production.",
+        );
       }
 
       this.logger.warn(
-        "SMTP is not configured. Auth emails will use development-only terminal links.",
+        "Email provider is not configured. Auth emails will use development-only terminal links.",
       );
       return;
     }
@@ -118,6 +127,41 @@ export class EmailDeliveryService implements OnModuleInit {
     developmentEvent: string;
     link: string;
   }): Promise<void> {
+    if (this.resendApiKey) {
+      const from =
+        process.env.RESEND_FROM?.trim() ||
+        process.env.SMTP_FROM?.trim() ||
+        "SkillDrillCode <onboarding@resend.dev>";
+
+      try {
+        const res = await fetch("https://api.resend.com/emails", {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${this.resendApiKey}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            from,
+            to: [options.to],
+            subject: options.subject,
+            text: options.text,
+            html: options.html,
+          }),
+          signal: AbortSignal.timeout(10_000),
+        });
+
+        if (!res.ok) {
+          throw new Error(`Resend HTTP ${res.status}`);
+        }
+        return;
+      } catch {
+        this.logger.error("Auth email delivery via Resend failed.");
+        throw new ServiceUnavailableException(
+          "Email delivery is temporarily unavailable.",
+        );
+      }
+    }
+
     if (!this.transporter) {
       if (process.env.NODE_ENV === "production") {
         throw new ServiceUnavailableException(

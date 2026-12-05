@@ -37,7 +37,13 @@ async function bootstrap(): Promise<void> {
   });
 
   const expressApp = app.getHttpAdapter().getInstance();
-  expressApp.set("trust proxy", 1);
+  const trustProxyHops = Number(process.env.TRUST_PROXY_HOPS ?? "1");
+  expressApp.set(
+    "trust proxy",
+    Number.isInteger(trustProxyHops) && trustProxyHops >= 0
+      ? trustProxyHops
+      : 1,
+  );
   expressApp.disable("x-powered-by");
   expressApp.use(express.json({ limit: "512kb" }));
   expressApp.use(express.urlencoded({ extended: true, limit: "512kb" }));
@@ -45,7 +51,23 @@ async function bootstrap(): Promise<void> {
   const structuredLogger = new StructuredLogger();
   app.useLogger(structuredLogger);
 
-  app.use(helmet());
+  app.use(
+    helmet({
+      contentSecurityPolicy: {
+        directives: {
+          defaultSrc: ["'none'"],
+          frameAncestors: ["'none'"],
+        },
+      },
+      hsts: {
+        maxAge: 31_536_000,
+        includeSubDomains: true,
+        preload: true,
+      },
+      crossOriginResourcePolicy: { policy: "same-site" },
+      referrerPolicy: { policy: "no-referrer" },
+    }),
+  );
   app.use(cookieParser());
 
   const nodeEnv = process.env.NODE_ENV ?? "development";

@@ -14,8 +14,10 @@ import {
   UseGuards,
 } from "@nestjs/common";
 
+import { Public } from "../../common/decorators/public.decorator.js";
 import { AuthenticationGuard } from "../../common/guards/authentication.guard.js";
 import type { AuthenticatedRequest } from "../../common/types/authenticated-request.js";
+import { AuthOriginGuard } from "../auth/auth-origin.guard.js";
 import { AiGenerateDto } from "./dto/ai-generate.dto.js";
 import { AiHintDto } from "./dto/ai-hint.dto.js";
 import { AiExplanationDto } from "./dto/ai-explanation.dto.js";
@@ -31,10 +33,12 @@ import { AiGatewayService } from "./ai-gateway.service.js";
 import { AiUserThrottlerGuard } from "./ai-user-throttler.guard.js";
 
 @Controller("ai")
+@UseGuards(AuthOriginGuard)
 export class AiGatewayController {
   constructor(@Inject(AiGatewayService) private readonly gateway: AiGatewayService) {}
 
   @Get("status")
+  @Public()
   status() {
     return this.gateway.getStatus();
   }
@@ -182,6 +186,7 @@ export class AiGatewayController {
   }
 
   @Get("published-problem-variants/:variantId")
+  @Public()
   getPublishedProblemVariant(@Param("variantId") variantId: string) {
     return this.gateway.getPublishedProblemVariant(variantId);
   }

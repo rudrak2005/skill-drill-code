@@ -516,7 +516,8 @@ export const ModelName = {
   CommunityReport: 'CommunityReport',
   AccountRestriction: 'AccountRestriction',
   PlatformAnnouncement: 'PlatformAnnouncement',
-  PlatformSetting: 'PlatformSetting'
+  PlatformSetting: 'PlatformSetting',
+  OopSolutionRequest: 'OopSolutionRequest'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -532,7 +533,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "profile" | "session" | "role" | "permission" | "userRole" | "rolePermission" | "skill" | "userSkill" | "topic" | "tag" | "organization" | "organizationMember" | "auditLog" | "notification" | "analyticsEvent" | "emailVerificationToken" | "passwordResetToken" | "problem" | "problemVersion" | "problemConstraint" | "problemExample" | "problemTestCase" | "problemReferenceSolution" | "problemHint" | "problemEditorial" | "problemVersionTopic" | "problemVersionTag" | "problemReviewEvent" | "userGamification" | "xpEvent" | "ratingEvent" | "problemSubmission" | "executionJob" | "dailyChallenge" | "dailyChallengeCompletion" | "userDailyChallengeStreak" | "problemSolveSession" | "contest" | "contestProblem" | "contestRegistration" | "contestSubmission" | "contestLeaderboardSnapshot" | "aiModelMetadata" | "aiPromptTemplate" | "aiJob" | "aiJobAttempt" | "aiCodeReview" | "aiOptimizationReview" | "researchSource" | "researchPattern" | "problemDNA" | "problemVariant" | "problemTestSuite" | "aiGeneratedProblemTestCase" | "problemTestValidationRun" | "problemTestValidationResult" | "problemSimilarityAssessment" | "problemSimilarityComparison" | "problemVariantReview" | "userTopicMastery" | "userSkillGraphSnapshot" | "userProblemRecommendation" | "userRoadmap" | "sqlChallenge" | "sqlSubmission" | "dbmsScenario" | "dbmsScenarioAttempt" | "assessment" | "assessmentQuestion" | "assessmentInvitation" | "assessmentAttempt" | "skillPassport" | "systemDesignCanvas" | "systemDesignCanvasVersion" | "systemDesignEvaluation" | "interviewSession" | "dsaProjectBlueprint" | "projectBuildSession" | "codePlaybackTrace" | "browserWorkspace" | "workspaceSnapshot" | "collaborationSession" | "studyGroup" | "forumPost" | "userBlock" | "socialFollow" | "socialActivity" | "gamificationProfile" | "gamificationCertificate" | "jobPosting" | "jobApplication" | "jobSkillGapSnapshot" | "recruiterOrg" | "recruiterMember" | "recruiterAssessment" | "recruiterCandidatePipeline" | "recruiterAuditLog" | "saasSubscription" | "billingInvoice" | "billingWebhookEvent" | "billingAuditLog" | "integrityPolicy" | "integrityAuditEvent" | "antiCheatFlag" | "proctoringSession" | "userNotification" | "notificationPreference" | "accessibilityAuditRecord" | "productionHardeningAudit" | "problemBookmark" | "bookmarkCollection" | "bookmarkCollectionItem" | "communityPost" | "communityComment" | "communityLike" | "communityReport" | "accountRestriction" | "platformAnnouncement" | "platformSetting"
+    modelProps: "user" | "profile" | "session" | "role" | "permission" | "userRole" | "rolePermission" | "skill" | "userSkill" | "topic" | "tag" | "organization" | "organizationMember" | "auditLog" | "notification" | "analyticsEvent" | "emailVerificationToken" | "passwordResetToken" | "problem" | "problemVersion" | "problemConstraint" | "problemExample" | "problemTestCase" | "problemReferenceSolution" | "problemHint" | "problemEditorial" | "problemVersionTopic" | "problemVersionTag" | "problemReviewEvent" | "userGamification" | "xpEvent" | "ratingEvent" | "problemSubmission" | "executionJob" | "dailyChallenge" | "dailyChallengeCompletion" | "userDailyChallengeStreak" | "problemSolveSession" | "contest" | "contestProblem" | "contestRegistration" | "contestSubmission" | "contestLeaderboardSnapshot" | "aiModelMetadata" | "aiPromptTemplate" | "aiJob" | "aiJobAttempt" | "aiCodeReview" | "aiOptimizationReview" | "researchSource" | "researchPattern" | "problemDNA" | "problemVariant" | "problemTestSuite" | "aiGeneratedProblemTestCase" | "problemTestValidationRun" | "problemTestValidationResult" | "problemSimilarityAssessment" | "problemSimilarityComparison" | "problemVariantReview" | "userTopicMastery" | "userSkillGraphSnapshot" | "userProblemRecommendation" | "userRoadmap" | "sqlChallenge" | "sqlSubmission" | "dbmsScenario" | "dbmsScenarioAttempt" | "assessment" | "assessmentQuestion" | "assessmentInvitation" | "assessmentAttempt" | "skillPassport" | "systemDesignCanvas" | "systemDesignCanvasVersion" | "systemDesignEvaluation" | "interviewSession" | "dsaProjectBlueprint" | "projectBuildSession" | "codePlaybackTrace" | "browserWorkspace" | "workspaceSnapshot" | "collaborationSession" | "studyGroup" | "forumPost" | "userBlock" | "socialFollow" | "socialActivity" | "gamificationProfile" | "gamificationCertificate" | "jobPosting" | "jobApplication" | "jobSkillGapSnapshot" | "recruiterOrg" | "recruiterMember" | "recruiterAssessment" | "recruiterCandidatePipeline" | "recruiterAuditLog" | "saasSubscription" | "billingInvoice" | "billingWebhookEvent" | "billingAuditLog" | "integrityPolicy" | "integrityAuditEvent" | "antiCheatFlag" | "proctoringSession" | "userNotification" | "notificationPreference" | "accessibilityAuditRecord" | "productionHardeningAudit" | "problemBookmark" | "bookmarkCollection" | "bookmarkCollectionItem" | "communityPost" | "communityComment" | "communityLike" | "communityReport" | "accountRestriction" | "platformAnnouncement" | "platformSetting" | "oopSolutionRequest"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -9416,6 +9417,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    OopSolutionRequest: {
+      payload: Prisma.$OopSolutionRequestPayload<ExtArgs>
+      fields: Prisma.OopSolutionRequestFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.OopSolutionRequestFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OopSolutionRequestPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.OopSolutionRequestFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OopSolutionRequestPayload>
+        }
+        findFirst: {
+          args: Prisma.OopSolutionRequestFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OopSolutionRequestPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.OopSolutionRequestFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OopSolutionRequestPayload>
+        }
+        findMany: {
+          args: Prisma.OopSolutionRequestFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OopSolutionRequestPayload>[]
+        }
+        create: {
+          args: Prisma.OopSolutionRequestCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OopSolutionRequestPayload>
+        }
+        createMany: {
+          args: Prisma.OopSolutionRequestCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.OopSolutionRequestCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OopSolutionRequestPayload>[]
+        }
+        delete: {
+          args: Prisma.OopSolutionRequestDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OopSolutionRequestPayload>
+        }
+        update: {
+          args: Prisma.OopSolutionRequestUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OopSolutionRequestPayload>
+        }
+        deleteMany: {
+          args: Prisma.OopSolutionRequestDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.OopSolutionRequestUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.OopSolutionRequestUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OopSolutionRequestPayload>[]
+        }
+        upsert: {
+          args: Prisma.OopSolutionRequestUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OopSolutionRequestPayload>
+        }
+        aggregate: {
+          args: Prisma.OopSolutionRequestAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateOopSolutionRequest>
+        }
+        groupBy: {
+          args: Prisma.OopSolutionRequestGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OopSolutionRequestGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.OopSolutionRequestCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OopSolutionRequestCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -11386,6 +11461,21 @@ export const PlatformSettingScalarFieldEnum = {
 export type PlatformSettingScalarFieldEnum = (typeof PlatformSettingScalarFieldEnum)[keyof typeof PlatformSettingScalarFieldEnum]
 
 
+export const OopSolutionRequestScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  challengeId: 'challengeId',
+  language: 'language',
+  requestedAt: 'requestedAt',
+  unlockAt: 'unlockAt',
+  aiExplanation: 'aiExplanation',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type OopSolutionRequestScalarFieldEnum = (typeof OopSolutionRequestScalarFieldEnum)[keyof typeof OopSolutionRequestScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -12011,6 +12101,7 @@ export type GlobalOmitConfig = {
   accountRestriction?: Prisma.AccountRestrictionOmit
   platformAnnouncement?: Prisma.PlatformAnnouncementOmit
   platformSetting?: Prisma.PlatformSettingOmit
+  oopSolutionRequest?: Prisma.OopSolutionRequestOmit
 }
 
 /* Types for Logging */

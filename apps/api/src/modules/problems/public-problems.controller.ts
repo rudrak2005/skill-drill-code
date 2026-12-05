@@ -26,6 +26,11 @@ export class PublicProblemsController {
     return this.publicProblemsService.list(query);
   }
 
+  @Get("catalog")
+  listCatalog() {
+    return this.publicProblemsService.listCatalog();
+  }
+
   @Get(":slug")
   getBySlug(@Param("slug") slug: string) {
     return this.publicProblemsService.getBySlug(slug);

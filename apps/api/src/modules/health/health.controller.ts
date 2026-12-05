@@ -5,10 +5,12 @@ import {
   ServiceUnavailableException,
 } from "@nestjs/common";
 
+import { Public } from "../../common/decorators/public.decorator.js";
 import { DatabaseService } from "../../database/database.service.js";
 import { ExecutionQueueService } from "../problems/execution-queue.service.js";
 
 @Controller("health")
+@Public()
 export class HealthController {
   constructor(
     @Inject(DatabaseService)

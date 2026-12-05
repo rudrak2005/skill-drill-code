@@ -10,10 +10,37 @@ import type { Request } from "express";
 export class AuthOriginGuard implements CanActivate {
   canActivate(context: ExecutionContext): boolean {
     const request = context.switchToHttp().getRequest<Request>();
+    const method = (request.method ?? "GET").toUpperCase();
+    const isStateChanging = !["GET", "HEAD", "OPTIONS"].includes(method);
+    const secFetchSite = request.headers["sec-fetch-site"];
+
+    if (
+      isStateChanging &&
+      typeof secFetchSite === "string" &&
+      secFetchSite !== "same-origin" &&
+      secFetchSite !== "same-site" &&
+      secFetchSite !== "none"
+    ) {
+      throw new ForbiddenException(
+        "Cross-site state-changing requests are not allowed.",
+      );
+    }
+
     const origin = request.headers.origin;
 
-    // CLI and native clients may not send Origin.
-    if (!origin) return true;
+    // CLI and native clients may not send Origin; block cookie-backed mutations in production without Origin.
+    if (!origin) {
+      if (
+        isStateChanging &&
+        process.env.NODE_ENV === "production" &&
+        request.headers.cookie
+      ) {
+        throw new ForbiddenException(
+          "Origin header is required for cookie-authenticated mutations.",
+        );
+      }
+      return true;
+    }
 
     const rawOrigins = [
       ...(process.env.WEB_ORIGIN ?? "http://localhost:3000").split(","),

@@ -11,6 +11,7 @@ import {
   UnauthorizedException,
   UseGuards,
 } from "@nestjs/common";
+import { Public } from "../../common/decorators/public.decorator.js";
 import { AuthenticationGuard } from "../../common/guards/authentication.guard.js";
 import type { AuthenticatedRequest } from "../../common/types/authenticated-request.js";
 import { AuthOriginGuard } from "../auth/auth-origin.guard.js";
@@ -186,6 +187,7 @@ export class SystemDesignController {
 }
 
 @Controller("public/system-design")
+@Public()
 export class PublicSystemDesignController {
   constructor(
     @Inject(SystemDesignService)

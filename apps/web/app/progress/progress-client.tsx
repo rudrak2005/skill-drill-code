@@ -391,7 +391,7 @@ export function ProgressClient() {
           <article className="rounded-xl border border-border p-4">
             <p className="text-xs font-medium text-muted">Retry attempts</p>
             <p className="mt-2 text-2xl font-bold tabular-nums">{analytics.retryAttempts}</p>
-            <p className="mt-1 text-xs text-muted">Attempts after each problem's first attempt</p>
+            <p className="mt-1 text-xs text-muted">Attempts after each problem&apos;s first attempt</p>
           </article>
           <article className="rounded-xl border border-border p-4">
             <p className="text-xs font-medium text-muted">Average solve time</p>
