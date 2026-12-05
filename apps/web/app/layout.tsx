@@ -3,8 +3,15 @@ import "./globals.css";
 import { AppShell } from "../components/layout/app-shell";
 import { PwaRegistrar } from "../components/pwa/pwa-registrar";
 import { ToastProvider } from "../components/ui/toast";
+import { CookieConsentBanner } from "../components/privacy/cookie-consent-banner";
+import { GoogleAnalytics } from "../components/analytics/google-analytics";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+const SITE_URL = (
+  process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"
+).replace(/\/+$/, "");
+
+const GOOGLE_VERIFICATION = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim();
+const BING_VERIFICATION = process.env.NEXT_PUBLIC_BING_VERIFICATION?.trim();
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -15,6 +22,9 @@ export const metadata: Metadata = {
   description:
     "An adaptive competitive programming, DSA learning, and AI-powered technical interview preparation workspace.",
   applicationName: "SkillDrillCode",
+  alternates: {
+    canonical: "/",
+  },
   keywords: [
     "competitive programming",
     "DSA",
@@ -25,16 +35,19 @@ export const metadata: Metadata = {
   ],
   icons: {
     icon: "/icon.svg",
+    apple: "/icon.svg",
   },
   openGraph: {
     type: "website",
+    locale: "en_US",
+    url: SITE_URL,
     siteName: "SkillDrillCode",
     title: "SkillDrillCode — Think · Code · Grow",
     description:
       "Master algorithms, competitive programming, system design, and technical interviews with AI guidance.",
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: "SkillDrillCode — Think · Code · Grow",
     description:
       "Competitive programming, DSA practice, and AI interview preparation.",
@@ -42,6 +55,10 @@ export const metadata: Metadata = {
   robots: {
     index: true,
     follow: true,
+  },
+  verification: {
+    ...(GOOGLE_VERIFICATION ? { google: GOOGLE_VERIFICATION } : {}),
+    ...(BING_VERIFICATION ? { other: { "msvalidate.01": BING_VERIFICATION } } : {}),
   },
   manifest: "/manifest.webmanifest",
   appleWebApp: {
@@ -62,12 +79,37 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        name: "SkillDrillCode",
+        url: SITE_URL,
+        logo: `${SITE_URL}/icon.svg`,
+        description:
+          "Adaptive competitive programming, DSA, SQL, DBMS, OOP, and System Design practice workspace.",
+      },
+      {
+        "@type": "WebSite",
+        name: "SkillDrillCode",
+        url: SITE_URL,
+      },
+    ],
+  };
+
   return (
     <html lang="en" suppressHydrationWarning>
       <body>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+        />
         <ToastProvider>
           <PwaRegistrar />
+          <GoogleAnalytics />
           <AppShell>{children}</AppShell>
+          <CookieConsentBanner />
         </ToastProvider>
       </body>
     </html>

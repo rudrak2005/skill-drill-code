@@ -19,6 +19,7 @@ import { Tooltip } from "../ui/tooltip";
 import { useToast } from "../ui/toast";
 import { AssistantWidget } from "../ai/assistant-widget";
 import { AdminShell } from "../admin/admin-shell";
+import { CookiePreferencesButton } from "../privacy/cookie-preferences-button";
 
 type NavItem = {
   label: string;
@@ -637,6 +638,30 @@ export function AppShell({
       <main className="min-w-0 flex-1 px-4 pb-8 pt-5 sm:px-6 sm:pt-7 xl:px-8">
         {children}
       </main>
+
+      <footer className="border-t border-border/70 bg-surface/50 px-4 py-4 text-xs text-muted sm:px-6 lg:px-7">
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3">
+          <span>© {new Date().getFullYear()} SkillDrillCode · Drill · Code · Grow</span>
+          <nav aria-label="Footer navigation" className="flex flex-wrap items-center gap-4">
+            <Link href="/privacy" className="hover:text-foreground hover:underline">
+              Privacy Policy
+            </Link>
+            <Link href="/terms" className="hover:text-foreground hover:underline">
+              Terms &amp; Conditions
+            </Link>
+            <Link href="/support" className="hover:text-foreground hover:underline">
+              Support
+            </Link>
+            <Link href="/sitemap.xml" className="hover:text-foreground hover:underline">
+              Sitemap
+            </Link>
+            <CookiePreferencesButton
+              label="Cookie Preferences"
+              className="text-xs text-muted hover:text-foreground hover:underline"
+            />
+          </nav>
+        </div>
+      </footer>
     </div>
   );
 }
