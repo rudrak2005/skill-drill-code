@@ -652,9 +652,6 @@ export function AppShell({
             <Link href="/support" className="hover:text-foreground hover:underline">
               Support
             </Link>
-            <Link href="/sitemap.xml" className="hover:text-foreground hover:underline">
-              Sitemap
-            </Link>
             <CookiePreferencesButton
               label="Cookie Preferences"
               className="text-xs text-muted hover:text-foreground hover:underline"
