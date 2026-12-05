@@ -73,13 +73,32 @@ export class ApiExceptionFilter implements ExceptionFilter {
     const request = http.getRequest<RequestWithId>();
     const response = http.getResponse();
 
-    const isHttpException = exception instanceof HttpException;
-    const status = isHttpException
-      ? exception.getStatus()
-      : HttpStatus.INTERNAL_SERVER_ERROR;
+    const hasGetStatus =
+      isRecord(exception) &&
+      typeof (exception as { getStatus?: unknown }).getStatus === "function";
+    const isHttpException = exception instanceof HttpException || hasGetStatus;
+
+    let status = HttpStatus.INTERNAL_SERVER_ERROR;
+    if (isHttpException) {
+      status = (exception as HttpException).getStatus();
+    } else if (
+      isRecord(exception) &&
+      typeof exception.statusCode === "number" &&
+      exception.statusCode >= 400 &&
+      exception.statusCode < 600
+    ) {
+      status = exception.statusCode;
+    } else if (
+      isRecord(exception) &&
+      typeof exception.status === "number" &&
+      exception.status >= 400 &&
+      exception.status < 600
+    ) {
+      status = exception.status;
+    }
 
     const rawResponse = isHttpException
-      ? exception.getResponse()
+      ? (exception as HttpException).getResponse()
       : undefined;
 
     const responseRecord = isRecord(rawResponse) ? rawResponse : undefined;
@@ -141,6 +160,10 @@ export class ApiExceptionFilter implements ExceptionFilter {
       console.error(logRecord);
     } else {
       console.warn(logRecord);
+    }
+
+    if (status === 429 && typeof (response as { setHeader?: unknown })?.setHeader === "function") {
+      (response as { setHeader: (k: string, v: string) => void }).setHeader("Retry-After", "60");
     }
 
     httpAdapter.reply(response, body, status);

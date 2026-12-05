@@ -15,14 +15,32 @@ export class AuthOriginGuard implements CanActivate {
     // CLI and native clients may not send Origin.
     if (!origin) return true;
 
-    const allowedOrigins = (
-      process.env.WEB_ORIGIN ?? "http://localhost:3000"
-    )
-      .split(",")
-      .map((value) => value.trim())
-      .filter(Boolean);
+    const rawOrigins = [
+      ...(process.env.WEB_ORIGIN ?? "http://localhost:3000").split(","),
+      ...(process.env.APP_ORIGIN ?? "").split(","),
+    ];
 
-    if (!allowedOrigins.includes(origin)) {
+    const allowedOrigins = rawOrigins
+      .map((value) => value.trim())
+      .filter(Boolean)
+      .map((value) => {
+        try {
+          return new URL(value).origin;
+        } catch {
+          return value;
+        }
+      });
+
+    let normalizedOrigin = origin;
+    try {
+      normalizedOrigin = new URL(origin).origin;
+    } catch {
+      throw new ForbiddenException(
+        "Requests from this origin are not allowed.",
+      );
+    }
+
+    if (!allowedOrigins.includes(normalizedOrigin)) {
       throw new ForbiddenException(
         "Requests from this origin are not allowed.",
       );

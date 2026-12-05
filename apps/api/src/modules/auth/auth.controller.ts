@@ -71,6 +71,7 @@ export class AuthController {
   }
 
   @Public()
+  @UseGuards(AuthOriginGuard)
   @Post("resend-verification")
   @HttpCode(HttpStatus.OK)
   @Throttle({ default: { limit: 3, ttl: 15 * 60 * 1000 } })
@@ -79,6 +80,7 @@ export class AuthController {
   }
 
   @Public()
+  @UseGuards(AuthOriginGuard)
   @Post("login")
   @HttpCode(HttpStatus.OK)
   @Throttle({ default: { limit: 5, ttl: 15 * 60 * 1000 } })
@@ -101,6 +103,7 @@ export class AuthController {
   }
 
   @Public()
+  @UseGuards(AuthOriginGuard)
   @Post("logout")
   @HttpCode(HttpStatus.OK)
   async logout(
@@ -117,6 +120,7 @@ export class AuthController {
   }
 
   @Public()
+  @UseGuards(AuthOriginGuard)
   @Post("refresh")
   @HttpCode(HttpStatus.OK)
   async refresh(
@@ -137,6 +141,7 @@ export class AuthController {
   }
 
   @Public()
+  @UseGuards(AuthOriginGuard)
   @Post("forgot-password")
   @HttpCode(HttpStatus.OK)
   @Throttle({ default: { limit: 3, ttl: 15 * 60 * 1000 } })
@@ -145,6 +150,7 @@ export class AuthController {
   }
 
   @Public()
+  @UseGuards(AuthOriginGuard)
   @Post("reset-password")
   @HttpCode(HttpStatus.OK)
   @Throttle({ default: { limit: 5, ttl: 15 * 60 * 1000 } })

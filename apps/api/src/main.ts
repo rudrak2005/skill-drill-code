@@ -1,5 +1,6 @@
 import dotenv from "dotenv";
 import { resolve } from "node:path";
+import express from "express";
 
 import { HttpAdapterHost, NestFactory } from "@nestjs/core";
 import cookieParser from "cookie-parser";
@@ -32,7 +33,14 @@ function normalizeOrigin(value: string): string | null {
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule, {
     bufferLogs: true,
+    bodyParser: false,
   });
+
+  const expressApp = app.getHttpAdapter().getInstance();
+  expressApp.set("trust proxy", 1);
+  expressApp.disable("x-powered-by");
+  expressApp.use(express.json({ limit: "512kb" }));
+  expressApp.use(express.urlencoded({ extended: true, limit: "512kb" }));
 
   const structuredLogger = new StructuredLogger();
   app.useLogger(structuredLogger);
@@ -115,7 +123,10 @@ async function bootstrap(): Promise<void> {
 
   const host = process.env.HOST ?? "0.0.0.0";
 
-  await app.listen(port, host);
+  const httpServer = await app.listen(port, host);
+  httpServer.requestTimeout = 30_000;
+  httpServer.headersTimeout = 15_000;
+  httpServer.keepAliveTimeout = 5_000;
 
   structuredLogger.log(
     `API listening on ${host}:${port}`,

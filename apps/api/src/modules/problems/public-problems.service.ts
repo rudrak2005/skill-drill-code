@@ -28,6 +28,15 @@ export interface PublicProblemQuery {
 
 @Injectable()
 export class PublicProblemsService {
+  private readonly listCache = new Map<
+    string,
+    { ts: number; value: Awaited<ReturnType<PublicProblemsService["fetchListFromDb"]>> }
+  >();
+  private readonly listInFlight = new Map<
+    string,
+    Promise<Awaited<ReturnType<PublicProblemsService["fetchListFromDb"]>>>
+  >();
+
   async list(query: PublicProblemQuery) {
     const page = this.parseInteger(query.page, 1, "page");
     const limit = this.parseInteger(query.limit, 20, "limit");
@@ -70,6 +79,42 @@ export class PublicProblemsService {
 
       difficulty = normalized as Difficulty;
     }
+
+    const cacheKey = `${page}|${limit}|${search ?? ""}|${difficulty ?? ""}|${tag ?? ""}`;
+    const cached = this.listCache.get(cacheKey);
+    if (cached && Date.now() - cached.ts < 60_000) {
+      return cached.value;
+    }
+
+    const existing = this.listInFlight.get(cacheKey);
+    if (existing) {
+      return existing;
+    }
+
+    const promise = this.fetchListFromDb(page, limit, search, difficulty, tag)
+      .then((value) => {
+        if (this.listCache.size >= 200) {
+          const oldest = this.listCache.keys().next().value;
+          if (oldest !== undefined) this.listCache.delete(oldest);
+        }
+        this.listCache.set(cacheKey, { ts: Date.now(), value });
+        return value;
+      })
+      .finally(() => {
+        this.listInFlight.delete(cacheKey);
+      });
+
+    this.listInFlight.set(cacheKey, promise);
+    return promise;
+  }
+
+  private async fetchListFromDb(
+    page: number,
+    limit: number,
+    search?: string,
+    difficulty?: Difficulty,
+    tag?: string,
+  ) {
 
     const prisma = getPrismaClient();
 
