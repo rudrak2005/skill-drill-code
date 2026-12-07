@@ -34,10 +34,10 @@ function getApiError(payload: unknown, status: number): string {
     if (error && typeof error.message === "string") return error.message;
     if (typeof payload.message === "string") return payload.message;
   }
-  if (status === 401) return "Session expire ho gaya hai. Dobara login karke try karo.";
-  if (status === 429) return "AI request limit reach ho gayi hai. Thodi der baad retry karo.";
-  if (status === 503) return "AI provider abhi available ya configured nahi hai.";
-  if (status === 504) return "AI provider response dene mein time le raha hai. Dobara try karo.";
+  if (status === 401) return "Session expired. Please sign in again and retry.";
+  if (status === 429) return "AI request limit reached. Please retry in a moment.";
+  if (status === 503) return "AI provider is currently unavailable or not configured.";
+  if (status === 504) return "AI provider is taking too long to respond. Please try again.";
   return `Explanation request failed (${status}). Please retry.`;
 }
 
@@ -100,19 +100,19 @@ export function AiExplanationPanel({
       const result: unknown = await response.json().catch(() => null);
       if (!response.ok) throw new Error(getApiError(result, response.status));
       if (!isRecord(result) || !isRecord(result.data)) {
-        throw new Error("Backend ne invalid explanation response return kiya.");
+        throw new Error("Backend returned an invalid explanation response.");
       }
       const data = result.data as unknown as ExplanationResponse;
       if (data.mode !== mode || typeof data.explanation !== "string" || !data.explanation.trim()) {
-        throw new Error("Explanation response incomplete hai.");
+        throw new Error("Explanation response is incomplete.");
       }
       setExplanations((current) => ({ ...current, [mode]: data.explanation }));
     } catch (caught) {
       const message = caught instanceof Error && caught.name === "AbortError"
-        ? "Explanation request time out ho gayi. Dobara try karo."
+        ? "Explanation request timed out. Please try again."
         : caught instanceof Error
           ? caught.message
-          : "Explanation generate nahi ho payi. Dobara try karo.";
+          : "Could not generate explanation. Please try again.";
       setError(message);
     } finally {
       clearTimeout(timeout);

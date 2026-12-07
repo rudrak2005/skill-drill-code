@@ -19,6 +19,8 @@ const ADMIN_NAV = [
   { label: "Roles", href: "/admin/roles" },
   { label: "Permissions", href: "/admin/permissions" },
   { label: "Problems", href: "/admin/problems" },
+  { label: "Engineering Lab", href: "/admin/engineering" },
+  { label: "Company Bank", href: "/admin/company-bank" },
   { label: "Submissions", href: "/admin/submissions" },
   { label: "Contests", href: "/admin/contests" },
   { label: "Community", href: "/admin/community" },

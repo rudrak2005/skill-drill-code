@@ -18,14 +18,24 @@ node_modules/
 .wrangler/
 **/.wrangler/
 .agents/
+.turbo/
+.cache/
 dist/
 **/dist/
 out/
 coverage/
 *.tsbuildinfo
+**/next-env.d.ts
+packages/database/src/generated/
 test-results/
 playwright-report/
 blob-report/
+
+# IDE, temp & local files
+.vscode/
+.idea/
+tmp/
+*.local
 
 # Logs & OS files
 *.log

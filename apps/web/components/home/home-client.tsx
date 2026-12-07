@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { getCurrentUser, type AuthUser } from "../../lib/auth-api";
 import { Icon, type IconName } from "../ui/icons";
+import { LazySection } from "../ui/lazy-section";
 import { CodingHeatmap } from "./coding-heatmap";
 import { GuestLanding } from "./guest-landing";
 import {
@@ -1001,6 +1002,7 @@ export function HomeClient() {
       </div>
 
       {/* Section 9: Community User Feedback & Public Practice Preview */}
+      <LazySection fallbackHeight="h-72">
       <div className="grid gap-5 lg:grid-cols-12">
         <section
           aria-label="Community user feedback"
@@ -1157,6 +1159,7 @@ export function HomeClient() {
           ))}
         </div>
       </section>
+      </LazySection>
     </div>
   );
 }

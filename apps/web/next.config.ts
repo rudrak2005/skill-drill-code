@@ -9,9 +9,11 @@ const nextConfig: NextConfig = {
   async headers() {
     const isProd = process.env.NODE_ENV === "production";
     let publicApiOrigin = "";
-    if (process.env.NEXT_PUBLIC_API_URL) {
+    const configuredApiUrl =
+      process.env.NEXT_PUBLIC_API_BASE_URL ?? process.env.NEXT_PUBLIC_API_URL;
+    if (configuredApiUrl) {
       try {
-        publicApiOrigin = new URL(process.env.NEXT_PUBLIC_API_URL).origin;
+        publicApiOrigin = new URL(configuredApiUrl).origin;
       } catch {
         publicApiOrigin = "";
       }
@@ -20,12 +22,13 @@ const nextConfig: NextConfig = {
     const csp = [
       "default-src 'self'",
       isProd
-        ? "script-src 'self' 'unsafe-inline'"
-        : "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
-      "style-src 'self' 'unsafe-inline'",
+        ? "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net"
+        : "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net",
+      "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net",
+      "worker-src 'self' blob:",
       "img-src 'self' data: blob: https:",
       "font-src 'self' data: https:",
-      `connect-src 'self' ${publicApiOrigin} ${isProd ? "" : "http://localhost:4000 http://127.0.0.1:4000 ws: wss:"}`.replace(/\s+/g, " ").trim(),
+      `connect-src 'self' https://cdn.jsdelivr.net ${publicApiOrigin} ${isProd ? "" : "http://localhost:4000 http://127.0.0.1:4000 ws: wss:"}`.replace(/\s+/g, " ").trim(),
       "frame-ancestors 'self'",
       "object-src 'none'",
       "base-uri 'self'",

@@ -44,6 +44,10 @@ import { SettingsModule } from "./modules/settings/settings.module.js";
 import { BookmarksModule } from "./modules/bookmarks/bookmarks.module.js";
 import { CommunityHubModule } from "./modules/community-hub/community-hub.module.js";
 import { AdminModule } from "./modules/admin/admin.module.js";
+import { EngineeringModule } from "./modules/engineering/engineering.module.js";
+import { CompanyBankModule } from "./modules/company-bank/company-bank.module.js";
+import { SimulationArenaModule } from "./modules/simulation-arena/simulation-arena.module.js";
+import { QuestionGenerationModule } from "./modules/question-generation/question-generation.module.js";
 
 @Module({
   imports: [
@@ -88,6 +92,10 @@ import { AdminModule } from "./modules/admin/admin.module.js";
     BookmarksModule,
     CommunityHubModule,
     AdminModule,
+    EngineeringModule,
+    CompanyBankModule,
+    SimulationArenaModule,
+    QuestionGenerationModule,
   ],
   providers: [
     Reflector,

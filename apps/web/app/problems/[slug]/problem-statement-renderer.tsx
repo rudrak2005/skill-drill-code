@@ -1,11 +1,13 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { formatPowersOfTen } from "../../../lib/format-math";
 import { LeetCodeDiagram } from "./leetcode-diagram";
 import { MermaidDiagram } from "./mermaid-diagram";
 
 function renderInline(text: string): ReactNode[] {
-  const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
+  const formatted = formatPowersOfTen(text);
+  const parts = formatted.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
   return parts.map((part, idx) => {
     if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
       return (
@@ -135,9 +137,23 @@ export function ProblemStatementRenderer({
 }) {
   const blocks = parseBlocks(content);
   const topicNames = topics.map((t) => t.name);
+  const hasExplicitDiagram = blocks.some(
+    (b) => b.type === "mermaid" || b.type === "diagram",
+  );
 
   return (
     <div className="min-w-0 space-y-4 break-words text-sm leading-7 text-foreground">
+      {!hasExplicitDiagram &&
+        diagramMode === "leetcode" &&
+        (topicNames.length > 0 || title.trim().length > 0) && (
+          <LeetCodeDiagram
+            chart=""
+            topicNames={topicNames}
+            title={title}
+            slug={slug}
+            examples={examples}
+          />
+        )}
       {blocks.map((block, index) => {
         if (block.type === "heading") {
           return (

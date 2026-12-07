@@ -33,10 +33,10 @@ function getApiError(payload: unknown, status: number): string {
     if (error && typeof error.message === "string") return error.message;
     if (typeof payload.message === "string") return payload.message;
   }
-  if (status === 401) return "Login session expire ho gaya hai. Dobara login karke try karo.";
-  if (status === 429) return "AI request limit reach ho gayi hai. Thodi der baad retry karo.";
-  if (status === 503) return "AI provider abhi available ya configured nahi hai.";
-  if (status === 504) return "AI provider response dene mein time le raha hai. Dobara try karo.";
+  if (status === 401) return "Your login session has expired. Please sign in again and retry.";
+  if (status === 429) return "AI request limit reached. Please retry in a moment.";
+  if (status === 503) return "AI provider is currently unavailable or not configured.";
+  if (status === 504) return "AI provider is taking too long to respond. Please try again.";
   return `Code review request failed (${status}). Please retry.`;
 }
 
@@ -87,7 +87,7 @@ export function AiCodeReviewPanel({
   async function requestReview() {
     if (loadingReview) return;
     if (!code.trim()) {
-      setError("Pehle editor mein apna solution likho, phir code review request karo.");
+      setError("Write your solution in the editor first, then request a code review.");
       return;
     }
     setLoadingReview(true);
@@ -115,15 +115,15 @@ export function AiCodeReviewPanel({
       const result: unknown = await response.json().catch(() => null);
       if (!response.ok) throw new Error(getApiError(result, response.status));
       const data = isRecord(result) && isRecord(result.data) ? result.data : null;
-      if (!isCodeReviewRecord(data)) throw new Error("Backend ne invalid code review response return kiya.");
+      if (!isCodeReviewRecord(data)) throw new Error("Backend returned an invalid code review response.");
       setReview(data);
       setHistory((current) => [data, ...current.filter((item) => item.id !== data.id)].slice(0, 20));
     } catch (caught) {
       const message = caught instanceof Error && caught.name === "AbortError"
-        ? "Code review request time out ho gayi. Dobara try karo."
+        ? "Code review request timed out. Please try again."
         : caught instanceof Error
           ? caught.message
-          : "Code review generate nahi ho paya. Dobara try karo.";
+          : "Could not generate code review. Please try again.";
       setError(message);
     } finally {
       clearTimeout(timeout);
@@ -144,11 +144,11 @@ export function AiCodeReviewPanel({
       if (!response.ok) throw new Error(getApiError(result, response.status));
       const data = isRecord(result) && isRecord(result.data) ? result.data : null;
       const records = data && Array.isArray(data.reviews) ? data.reviews.filter(isCodeReviewRecord) : null;
-      if (!records) throw new Error("Backend ne invalid review history return ki.");
+      if (!records) throw new Error("Backend returned an invalid review history response.");
       setHistory(records);
       if (records.length > 0 && !review) setReview(records[0]);
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Review history load nahi ho payi.");
+      setError(caught instanceof Error ? caught.message : "Could not load review history.");
     } finally {
       setLoadingHistory(false);
     }

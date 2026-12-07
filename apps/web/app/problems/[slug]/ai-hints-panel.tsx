@@ -47,9 +47,9 @@ function apiError(payload: unknown, status: number): string {
     if (error && typeof error.message === "string") return error.message;
     if (typeof payload.message === "string") return payload.message;
   }
-  if (status === 401) return "Login session expire ho gaya hai. Dobara login karke try karo.";
-  if (status === 429) return "Hint requests temporarily limit ho gayi hain. Ek minute baad try karo.";
-  if (status === 503) return "AI provider abhi configured ya available nahi hai.";
+  if (status === 401) return "Your login session has expired. Please sign in again and retry.";
+  if (status === 429) return "Hint requests are temporarily rate-limited. Please try again in a minute.";
+  if (status === 503) return "AI provider is currently unavailable or not configured.";
   return `Hint request failed (${status}). Please try again.`;
 }
 
@@ -127,16 +127,16 @@ export function AiHintsPanel({
       const result: unknown = await response.json().catch(() => null);
       if (!response.ok) throw new Error(apiError(result, response.status));
       if (!isRecord(result) || !isRecord(result.data)) {
-        throw new Error("Backend ne invalid AI hint response return kiya.");
+        throw new Error("Backend returned an invalid AI hint response.");
       }
 
       const data = result.data as unknown as AiHintResponse;
       if (data.stage !== nextStep.value || typeof data.hint !== "string" || !data.hint.trim()) {
-        throw new Error("Backend response mein expected hint missing hai.");
+        throw new Error("Expected hint is missing in the backend response.");
       }
       setHints((current) => ({ ...current, [nextStep.value]: data.hint }));
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Hint generate nahi ho paya. Dobara try karo.");
+      setError(caught instanceof Error ? caught.message : "Could not generate hint. Please try again.");
     } finally {
       setBusy(false);
     }
@@ -156,7 +156,7 @@ export function AiHintsPanel({
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">AI learning assistant</p>
           <h2 id="ai-hints-heading" className="mt-1 text-xl font-semibold tracking-tight">Progressive hints</h2>
           <p className="mt-1 max-w-2xl text-sm leading-6 text-muted">
-            Pehle chhota nudge lo. Zaroorat ho tabhi agla level reveal karo—full solution ek saath nahi milega.
+            Start with a small nudge. Reveal the next level only if needed—the full solution will not be shown all at once.
           </p>
         </div>
         <span className="rounded-full border border-border bg-surface-muted px-3 py-1 text-xs font-medium text-muted">

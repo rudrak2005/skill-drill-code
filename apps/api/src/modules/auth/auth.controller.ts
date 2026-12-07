@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import {
   Body,
   Controller,
@@ -6,6 +7,7 @@ import {
   HttpStatus,
   Inject,
   Post,
+  Query,
   Req,
   Res,
   UseGuards,
@@ -77,6 +79,148 @@ export class AuthController {
   @Throttle({ default: { limit: 3, ttl: 15 * 60 * 1000 } })
   resendVerification(@Body() dto: EmailDto) {
     return this.authService.resendVerification(dto);
+  }
+
+  @Public()
+  @Get("google/status")
+  googleStatus() {
+    const clientId = (process.env.GOOGLE_CLIENT_ID ?? "").trim();
+    const clientSecret = (process.env.GOOGLE_CLIENT_SECRET ?? "").trim();
+    return {
+      configured: Boolean(clientId && clientSecret),
+    };
+  }
+
+  @Public()
+  @Get("google")
+  googleLogin(
+    @Res() response: Response,
+  ) {
+    const webOrigin = (process.env.WEB_ORIGIN ?? "http://localhost:3000").replace(/\/+$/, "");
+    const clientId = (process.env.GOOGLE_CLIENT_ID ?? "").trim();
+    const clientSecret = (process.env.GOOGLE_CLIENT_SECRET ?? "").trim();
+    const callbackUrl = (
+      process.env.GOOGLE_CALLBACK_URL ??
+      "http://localhost:4000/api/v1/auth/google/callback"
+    ).trim();
+
+    if (!clientId || !clientSecret) {
+      response.redirect(`${webOrigin}/login?error=google_not_configured`);
+      return;
+    }
+
+    const state = randomBytes(24).toString("base64url");
+    response.cookie("aa_google_oauth_state", state, {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      maxAge: 10 * 60 * 1000,
+      path: "/api/v1/auth/google",
+    });
+
+    const params = new URLSearchParams({
+      client_id: clientId,
+      redirect_uri: callbackUrl,
+      response_type: "code",
+      scope: "openid email profile",
+      state,
+      prompt: "select_account",
+    });
+
+    response.redirect(`https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`);
+  }
+
+  @Public()
+  @Get("google/callback")
+  async googleCallback(
+    @Query("code") code: string | undefined,
+    @Query("state") state: string | undefined,
+    @Query("error") oauthError: string | undefined,
+    @Req() request: CookieRequest,
+    @Res() response: Response,
+  ) {
+    const webOrigin = (process.env.WEB_ORIGIN ?? "http://localhost:3000").replace(/\/+$/, "");
+    const savedState = request.cookies?.aa_google_oauth_state;
+    response.clearCookie("aa_google_oauth_state", { path: "/api/v1/auth/google" });
+
+    if (oauthError || !code || !state || !savedState || state !== savedState) {
+      response.redirect(`${webOrigin}/login?error=google_auth_failed`);
+      return;
+    }
+
+    const clientId = (process.env.GOOGLE_CLIENT_ID ?? "").trim();
+    const clientSecret = (process.env.GOOGLE_CLIENT_SECRET ?? "").trim();
+    const callbackUrl = (
+      process.env.GOOGLE_CALLBACK_URL ??
+      "http://localhost:4000/api/v1/auth/google/callback"
+    ).trim();
+
+    if (!clientId || !clientSecret) {
+      response.redirect(`${webOrigin}/login?error=google_not_configured`);
+      return;
+    }
+
+    try {
+      const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
+        method: "POST",
+        headers: { "content-type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          code,
+          client_id: clientId,
+          client_secret: clientSecret,
+          redirect_uri: callbackUrl,
+          grant_type: "authorization_code",
+        }),
+        signal: AbortSignal.timeout(15_000),
+      });
+
+      if (!tokenRes.ok) {
+        response.redirect(`${webOrigin}/login?error=google_auth_failed`);
+        return;
+      }
+
+      const tokenJson = (await tokenRes.json()) as { access_token?: string };
+      if (!tokenJson.access_token) {
+        response.redirect(`${webOrigin}/login?error=google_auth_failed`);
+        return;
+      }
+
+      const userInfoRes = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
+        headers: { authorization: `Bearer ${tokenJson.access_token}` },
+        signal: AbortSignal.timeout(15_000),
+      });
+
+      if (!userInfoRes.ok) {
+        response.redirect(`${webOrigin}/login?error=google_auth_failed`);
+        return;
+      }
+
+      const profile = (await userInfoRes.json()) as {
+        email?: string;
+        email_verified?: boolean;
+        name?: string;
+        picture?: string;
+      };
+
+      if (!profile.email || profile.email_verified === false) {
+        response.redirect(`${webOrigin}/login?error=google_auth_failed`);
+        return;
+      }
+
+      const { session, isNewUser } = await this.authService.loginWithGoogle(
+        {
+          email: profile.email,
+          displayName: profile.name || profile.email.split("@")[0] || "Coder",
+          avatarUrl: profile.picture ?? null,
+        },
+        requestMetadata(request),
+      );
+
+      setSessionCookie(response, session);
+      response.redirect(`${webOrigin}${isNewUser ? "/onboarding" : "/home"}`);
+    } catch {
+      response.redirect(`${webOrigin}/login?error=google_auth_failed`);
+    }
   }
 
   @Public()

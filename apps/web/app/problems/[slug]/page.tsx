@@ -3,6 +3,7 @@
 
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
+import { formatPowersOfTen } from "../../../lib/format-math";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 
 import {
@@ -323,7 +324,7 @@ export default function ProblemDetailPage() {
       {/* Split-Pane LeetCode-Style IDE Layout */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
         {/* Left Pane: Problem Header + Tabbed Statement / Examples / Constraints / Submissions */}
-        <section className="flex flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-sm lg:sticky lg:top-20 lg:col-span-5 lg:max-h-[calc(100vh-6.5rem)]">
+        <section className="flex flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-sm lg:sticky lg:top-20 lg:col-span-5 xl:col-span-4 lg:max-h-[calc(100vh-6.5rem)]">
           {/* Problem Header */}
           <header className="border-b border-border bg-surface p-5">
             <div className="flex flex-wrap items-center gap-2">
@@ -356,7 +357,7 @@ export default function ProblemDetailPage() {
           </header>
 
           {/* Left Pane Tabs */}
-          <div className="flex gap-1 overflow-x-auto border-b border-border bg-surface-muted/40 px-3 py-2">
+          <div className="flex shrink-0 gap-1 overflow-x-auto overflow-y-hidden border-b border-border bg-surface-muted/40 px-3 py-2">
             {(
               [
                 ["description", "Description"],
@@ -507,7 +508,7 @@ export default function ProblemDetailPage() {
                         >
                           <p className="text-xs font-semibold text-foreground">{constraint.label}</p>
                           <p className="mt-1 whitespace-pre-wrap break-words text-xs leading-5 text-muted">
-                            {constraint.description}
+                            {formatPowersOfTen(constraint.description)}
                           </p>
                         </li>
                       ))}
@@ -520,7 +521,7 @@ export default function ProblemDetailPage() {
                     Input Format
                   </h3>
                   <p className="whitespace-pre-wrap break-words rounded-xl border border-border bg-background/60 p-3 text-xs leading-6 text-foreground">
-                    {problem.inputFormat}
+                    {formatPowersOfTen(problem.inputFormat)}
                   </p>
                 </div>
 
@@ -542,7 +543,7 @@ export default function ProblemDetailPage() {
         </section>
 
         {/* Right Pane: Code Editor, Run/Submit, AI Tools & Visualizer */}
-        <div className="min-w-0 lg:col-span-7">
+        <div className="min-w-0 lg:col-span-7 xl:col-span-8">
           <ProblemWorkspace key={problem.id} problem={problem} />
         </div>
       </div>

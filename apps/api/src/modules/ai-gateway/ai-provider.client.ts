@@ -10,6 +10,13 @@ import {
   validateAiOutput,
   validateAiUserPrompt,
 } from "./ai-safety.js";
+import {
+  readAllProviderConfigs,
+  TASK_PROVIDER_ROUTING,
+  type AiProviderKey,
+  type AiTaskType,
+  type ProviderEndpointConfig,
+} from "./ai-provider-registry.js";
 
 export type AiTokenUsage = {
   promptTokens: number | null;
@@ -22,6 +29,16 @@ export type AiCompletion = {
   provider: string;
   model: string;
   usage: AiTokenUsage;
+  attemptedProviders?: string[];
+};
+
+export type ProviderOverride = {
+  providerKey: string;
+  enabled: boolean;
+  priority: number;
+  defaultModel?: string | null;
+  dailyLimit: number;
+  dailyUsed: number;
 };
 
 type RuntimeConfig = {
@@ -119,13 +136,153 @@ export class AiProviderClient {
     const config = this.readRuntimeConfig();
     const providerSupported = ["openai", "openai-compatible"].includes(config.provider);
     const configured = Boolean(config.apiKey && config.model && config.baseUrl && providerSupported);
+    const anyMultiConfigured = readAllProviderConfigs().some((item) => item.configured);
     return {
       provider: config.provider,
       model: config.model,
       baseUrl: config.baseUrl,
       maxOutputTokens: config.maxOutputTokens,
-      configured,
+      configured: configured || anyMultiConfigured,
     };
+  }
+
+  listProviderStatus() {
+    return readAllProviderConfigs().map((item) => ({
+      providerKey: item.providerKey,
+      displayName: item.displayName,
+      model: item.model || null,
+      baseUrl: item.baseUrl || null,
+      configured: item.configured,
+    }));
+  }
+
+  async completeForTask(
+    task: AiTaskType,
+    systemPrompt: string,
+    userPrompt: string,
+    maxOutputTokens?: number,
+    options?: {
+      modelOverride?: string;
+      overrides?: ProviderOverride[];
+      excludeProviders?: string[];
+    },
+  ): Promise<AiCompletion> {
+    const safeUserPrompt = validateAiUserPrompt(userPrompt);
+    const runtime = this.readRuntimeConfig();
+    const allConfigs = readAllProviderConfigs();
+    const overrideMap = new Map(
+      (options?.overrides ?? []).map((o) => [o.providerKey, o]),
+    );
+
+    const taskOrder = TASK_PROVIDER_ROUTING[task] ?? TASK_PROVIDER_ROUTING.default;
+    const ordered: ProviderEndpointConfig[] = [];
+
+    for (const key of taskOrder) {
+      if (key === "voyage") continue; // Voyage AI is embeddings-only, not chat completions.
+      const cfg = allConfigs.find((c) => c.providerKey === key);
+      if (cfg && cfg.configured) ordered.push(cfg);
+    }
+    for (const cfg of allConfigs) {
+      if (cfg.providerKey === "voyage") continue;
+      if (cfg.configured && !ordered.some((o) => o.providerKey === cfg.providerKey)) {
+        ordered.push(cfg);
+      }
+    }
+
+    // Apply DB priority / enabled / quota filters if overrides exist
+    const excluded = new Set(options?.excludeProviders ?? []);
+    const eligible = ordered
+      .filter((cfg) => {
+        if (excluded.has(cfg.providerKey)) return false;
+        const ov = overrideMap.get(cfg.providerKey);
+        if (!ov) return true;
+        if (!ov.enabled) return false;
+        if (ov.dailyLimit > 0 && ov.dailyUsed >= ov.dailyLimit) return false;
+        return true;
+      })
+      .sort((a, b) => {
+        const pa = overrideMap.get(a.providerKey)?.priority ?? 100;
+        const pb = overrideMap.get(b.providerKey)?.priority ?? 100;
+        if (pa !== pb) return pa - pb;
+        return taskOrder.indexOf(a.providerKey) - taskOrder.indexOf(b.providerKey);
+      });
+
+    if (eligible.length === 0) {
+      throw new ServiceUnavailableException(
+        "No configured AI provider is currently available or within quota.",
+      );
+    }
+
+    const attemptedProviders: string[] = [];
+    let lastError: unknown = null;
+
+    for (const cfg of eligible) {
+      const ov = overrideMap.get(cfg.providerKey);
+      const modelToUse =
+        options?.modelOverride?.trim() ||
+        ov?.defaultModel?.trim() ||
+        cfg.model;
+
+      if (!modelToUse) continue;
+      attemptedProviders.push(cfg.providerKey);
+
+      try {
+        const result = await this.executeOpenAiCompatibleCompletion({
+          provider: cfg.providerKey,
+          apiKey: cfg.apiKey,
+          model: modelToUse,
+          baseUrl: cfg.baseUrl,
+          maxOutputTokens: maxOutputTokens ?? runtime.maxOutputTokens,
+          systemPrompt,
+          safeUserPrompt,
+          extraHeaders: cfg.extraHeaders,
+        });
+        return { ...result, attemptedProviders };
+      } catch (err) {
+        lastError = err;
+        // Fall back to the next eligible provider in the chain.
+      }
+    }
+
+    if (lastError instanceof Error) {
+      throw lastError;
+    }
+    throw new BadGatewayException("All configured AI providers failed. Please retry later.");
+  }
+
+  async computeEmbedding(text: string): Promise<number[] | null> {
+    const voyage = readAllProviderConfigs().find((c) => c.providerKey === "voyage");
+    if (!voyage?.configured || !voyage.baseUrl || !voyage.apiKey) {
+      return null;
+    }
+    try {
+      const response = await fetch(`${voyage.baseUrl}/embeddings`, {
+        method: "POST",
+        headers: {
+          authorization: `Bearer ${voyage.apiKey}`,
+          "content-type": "application/json",
+          accept: "application/json",
+        },
+        body: JSON.stringify({
+          model: voyage.model || "voyage-3-lite",
+          input: text.slice(0, 4000),
+        }),
+        signal: AbortSignal.timeout(15_000),
+      });
+      if (!response.ok) return null;
+      const payload = (await response.json()) as unknown;
+      if (
+        isRecord(payload) &&
+        Array.isArray(payload.data) &&
+        isRecord(payload.data[0]) &&
+        Array.isArray(payload.data[0].embedding)
+      ) {
+        return payload.data[0].embedding.filter((n): n is number => typeof n === "number");
+      }
+      return null;
+    } catch {
+      return null;
+    }
   }
 
   async complete(
@@ -137,71 +294,110 @@ export class AiProviderClient {
     const safeUserPrompt = validateAiUserPrompt(userPrompt);
     const config = this.readRuntimeConfig();
     const requestedModel = modelOverride?.trim() || config.model;
-    const timeoutCandidate = Number(process.env.AI_PROVIDER_TIMEOUT_MS ?? "90000");
-    const timeoutMs = Number.isInteger(timeoutCandidate) && timeoutCandidate >= 5_000 && timeoutCandidate <= 180_000
-      ? timeoutCandidate
-      : 90_000;
-    const providerSupported = ["openai", "openai-compatible"].includes(config.provider);
+    const providerSupported = ["openai", "openai-compatible", "gemini", "groq", "openrouter", "mistral"].includes(config.provider);
     if (!config.apiKey || !requestedModel || !config.baseUrl || !providerSupported) {
-      throw new ServiceUnavailableException(
-        "AI provider is not configured. Set AI_PROVIDER, AI_API_KEY, AI_MODEL, and a valid AI_BASE_URL.",
-      );
+      return this.completeForTask("default", systemPrompt, userPrompt, maxOutputTokens, {
+        modelOverride,
+      });
     }
 
-    const endpoint = `${config.baseUrl}/chat/completions`;
+    try {
+      return await this.executeOpenAiCompatibleCompletion({
+        provider: config.provider,
+        apiKey: config.apiKey,
+        model: requestedModel,
+        baseUrl: config.baseUrl,
+        maxOutputTokens: maxOutputTokens ?? config.maxOutputTokens,
+        systemPrompt,
+        safeUserPrompt,
+      });
+    } catch (primaryError) {
+      // Auto-switch to OpenRouter / Mistral / Groq / Cloudflare if primary (e.g. Gemini) quota or network fails.
+      const excludeProviders = ["primary"];
+      if (config.baseUrl.includes("generativelanguage.googleapis.com")) {
+        excludeProviders.push("gemini");
+      }
+      try {
+        return await this.completeForTask("default", systemPrompt, userPrompt, maxOutputTokens, {
+          excludeProviders,
+        });
+      } catch {
+        throw primaryError;
+      }
+    }
+  }
+
+  private async executeOpenAiCompatibleCompletion(params: {
+    provider: string;
+    apiKey: string;
+    model: string;
+    baseUrl: string;
+    maxOutputTokens: number;
+    systemPrompt: string;
+    safeUserPrompt: string;
+    extraHeaders?: Record<string, string>;
+  }): Promise<AiCompletion> {
+    const timeoutCandidate = Number(process.env.AI_PROVIDER_TIMEOUT_MS ?? "90000");
+    const timeoutMs =
+      Number.isInteger(timeoutCandidate) && timeoutCandidate >= 5_000 && timeoutCandidate <= 180_000
+        ? timeoutCandidate
+        : 90_000;
+
+    const endpoint = `${params.baseUrl}/chat/completions`;
     let response: Response;
     try {
       response = await fetch(endpoint, {
         method: "POST",
         headers: {
-          authorization: `Bearer ${config.apiKey}`,
+          authorization: `Bearer ${params.apiKey}`,
           "content-type": "application/json",
           accept: "application/json",
+          ...(params.extraHeaders ?? {}),
         },
         body: JSON.stringify({
-          model: requestedModel,
-          ...(config.baseUrl.includes("generativelanguage.googleapis.com")
+          model: params.model,
+          ...(params.baseUrl.includes("generativelanguage.googleapis.com")
             ? { reasoning_effort: "low" }
             : {}),
           messages: [
-            { role: "system", content: applyAiSafetyPolicy(systemPrompt) },
-            { role: "user", content: safeUserPrompt },
+            { role: "system", content: applyAiSafetyPolicy(params.systemPrompt) },
+            { role: "user", content: params.safeUserPrompt },
           ],
-          max_tokens: maxOutputTokens ?? config.maxOutputTokens,
+          max_tokens: params.maxOutputTokens,
         }),
         signal: AbortSignal.timeout(timeoutMs),
       });
     } catch (error) {
       const errorName = error instanceof Error ? error.name : "UnknownError";
       const cause = error instanceof Error ? (error as Error & { cause?: unknown }).cause : undefined;
-      const causeCode = cause && typeof cause === "object" && "code" in cause &&
-        typeof (cause as { code?: unknown }).code === "string"
-        ? (cause as { code: string }).code.slice(0, 80)
-        : undefined;
+      const causeCode =
+        cause && typeof cause === "object" && "code" in cause && typeof (cause as { code?: unknown }).code === "string"
+          ? (cause as { code: string }).code.slice(0, 80)
+          : undefined;
       if (error instanceof Error && error.name === "TimeoutError") {
-        console.warn("[AiProvider] Provider request timed out", JSON.stringify({
-          provider: config.provider,
-          model: requestedModel,
-          timeoutMs,
-        }));
+        console.warn(
+          "[AiProvider] Provider request timed out",
+          JSON.stringify({ provider: params.provider, model: params.model, timeoutMs }),
+        );
         throw new GatewayTimeoutException("AI provider request timed out.");
       }
-      console.error("[AiProvider] Provider transport failure", JSON.stringify({
-        provider: config.provider,
-        model: requestedModel,
-        errorName,
-        ...(causeCode ? { causeCode } : {}),
-      }));
+      console.error(
+        "[AiProvider] Provider transport failure",
+        JSON.stringify({
+          provider: params.provider,
+          model: params.model,
+          errorName,
+          ...(causeCode ? { causeCode } : {}),
+        }),
+      );
       throw new BadGatewayException("AI provider could not be reached. Please retry later.");
     }
 
     if (!response.ok) {
-      // Do not read or log provider error bodies; they may contain sensitive diagnostic details.
-      console.warn("[AiProvider] Provider returned non-success HTTP status", JSON.stringify({
-        provider: config.provider,
-        model: requestedModel,
-        status: response.status,
-      }));
+      console.warn(
+        "[AiProvider] Provider returned non-success HTTP status",
+        JSON.stringify({ provider: params.provider, model: params.model, status: response.status }),
+      );
       void response.body?.cancel().catch(() => undefined);
       throw new BadGatewayException("AI provider request failed. Please retry later.");
     }
@@ -209,53 +405,50 @@ export class AiProviderClient {
     let payload: unknown = null;
     try {
       const responseText = await readLimitedResponseText(response, AI_PROVIDER_MAX_RESPONSE_BYTES);
-      payload = responseText ? JSON.parse(responseText) as unknown : null;
+      payload = responseText ? (JSON.parse(responseText) as unknown) : null;
     } catch (error) {
-      console.warn("[AiProvider] Provider response could not be safely parsed", JSON.stringify({
-        provider: config.provider,
-        model: requestedModel,
-        status: response.status,
-        reason: error instanceof Error && error.message === "RESPONSE_TOO_LARGE"
-          ? "response_too_large"
-          : "invalid_json_or_body",
-      }));
+      console.warn(
+        "[AiProvider] Provider response could not be safely parsed",
+        JSON.stringify({
+          provider: params.provider,
+          model: params.model,
+          status: response.status,
+          reason:
+            error instanceof Error && error.message === "RESPONSE_TOO_LARGE"
+              ? "response_too_large"
+              : "invalid_json_or_body",
+        }),
+      );
       throw new BadGatewayException("AI provider returned an invalid response.");
     }
 
     if (!isRecord(payload) || !Array.isArray(payload.choices)) {
-      console.warn("[AiProvider] Provider returned invalid response shape", JSON.stringify({
-        provider: config.provider,
-        model: requestedModel,
-        status: response.status,
-      }));
+      console.warn(
+        "[AiProvider] Provider returned invalid response shape",
+        JSON.stringify({ provider: params.provider, model: params.model, status: response.status }),
+      );
       throw new BadGatewayException("AI provider returned an invalid response.");
     }
 
     const firstChoice = payload.choices[0];
-    const message = isRecord(firstChoice) && isRecord(firstChoice.message)
-      ? firstChoice.message
-      : null;
-    const rawOutput = message && typeof message.content === "string"
-      ? message.content
-      : "";
+    const message = isRecord(firstChoice) && isRecord(firstChoice.message) ? firstChoice.message : null;
+    const rawOutput = message && typeof message.content === "string" ? message.content : "";
     let output: string;
     try {
       output = validateAiOutput(rawOutput);
     } catch {
-      // Never include model-generated content in logs or public error messages.
-      console.warn("[AiProvider] Provider output rejected by safety validation", JSON.stringify({
-        provider: config.provider,
-        model: requestedModel,
-        status: response.status,
-      }));
+      console.warn(
+        "[AiProvider] Provider output rejected by safety validation",
+        JSON.stringify({ provider: params.provider, model: params.model, status: response.status }),
+      );
       throw new BadGatewayException("AI response failed safety validation.");
     }
 
     const usage = isRecord(payload.usage) ? payload.usage : {};
     return {
       output,
-      provider: config.provider,
-      model: typeof payload.model === "string" ? payload.model : requestedModel,
+      provider: params.provider,
+      model: typeof payload.model === "string" ? payload.model : params.model,
       usage: {
         promptTokens: readOptionalInteger(usage.prompt_tokens),
         completionTokens: readOptionalInteger(usage.completion_tokens),

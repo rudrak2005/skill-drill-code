@@ -2369,3 +2369,766 @@ model OopSolutionRequest {
   @@unique([userId, challengeId, language])
   @@index([userId, challengeId])
 }
+
+// ============================================================================
+// Engineering Lab & Real-World Software Engineering Interview Platform
+// ============================================================================
+
+enum EngineeringCategory {
+  DEBUGGING
+  CODE_UNDERSTANDING
+  REFACTORING
+  PERFORMANCE
+  TESTING
+  SECURITY
+  ARCHITECTURE
+}
+
+enum EngineeringChallengeStatus {
+  DRAFT
+  REVIEW
+  APPROVED
+  PUBLISHED
+  ARCHIVED
+}
+
+enum EngineeringSourceType {
+  GITHUB
+  SWE_BENCH
+  BUGSINPY
+  CUSTOM
+}
+
+enum EngineeringAiPolicy {
+  DISABLED
+  ASSISTED
+  AGENT_ALLOWED
+}
+
+enum EngineeringSessionStatus {
+  CREATED
+  ACTIVE
+  SUBMITTED
+  EVALUATED
+  TERMINATED
+}
+
+enum EngineeringExecutionStatus {
+  QUEUED
+  RUNNING
+  COMPLETED
+  FAILED
+  TIMEOUT
+  DISABLED
+}
+
+enum EngineeringInterviewFormat {
+  BUG_FIX
+  FEATURE_DEV
+  CODE_REVIEW
+  PRODUCTION_INCIDENT
+  ARCHITECTURE
+  LEGACY_CODE
+  AI_PAIR
+}
+
+model EngineeringChallenge {
+  id                     String                     @id @default(uuid()) @db.Uuid
+  slug                   String                     @unique @db.VarChar(120)
+  title                  String                     @db.VarChar(200)
+  description            String                     @db.Text
+  category               EngineeringCategory
+  difficulty             ProblemDifficulty          @default(CORE)
+  language               String                     @db.VarChar(40)
+  estimatedMinutes       Int                        @default(45)
+  skillsTested           Json                       @default("[]")
+  sourceType             EngineeringSourceType      @default(CUSTOM)
+  status                 EngineeringChallengeStatus @default(DRAFT)
+  aiPolicy               EngineeringAiPolicy        @default(ASSISTED)
+  timeLimitSeconds       Int                        @default(15)
+  memoryLimitMb          Int                        @default(512)
+  setupInstructions      String                     @db.Text
+  taskInstructions       String                     @db.Text
+  evaluationCriteriaJson Json                       @default("[]")
+  rubricJson             Json                       @default("{}")
+  createdById            String?                    @db.Uuid
+  approvedById           String?                    @db.Uuid
+  publishedAt            DateTime?
+  createdAt              DateTime                   @default(now())
+  updatedAt              DateTime                   @updatedAt
+
+  repository  EngineeringRepository?
+  versions    EngineeringChallengeVersion[]
+  sessions    EngineeringSession[]
+  evaluations EngineeringEvaluation[]
+  reviews     EngineeringChallengeReview[]
+  interviews  EngineeringInterview[]
+
+  @@index([status, category, difficulty])
+  @@index([sourceType, status])
+  @@index([createdAt])
+}
+
+model EngineeringRepository {
+  id               String                @id @default(uuid()) @db.Uuid
+  challengeId      String                @unique @db.Uuid
+  sourceType       EngineeringSourceType
+  sourceUrl        String?               @db.VarChar(1024)
+  owner            String?               @db.VarChar(120)
+  repoName         String?               @db.VarChar(160)
+  licenseId        String?               @db.VarChar(80)
+  attribution      String?               @db.VarChar(500)
+  commitSha        String?               @db.VarChar(64)
+  baseCommitSha    String?               @db.VarChar(64)
+  datasetId        String?               @db.VarChar(160)
+  importerUserId   String?               @db.Uuid
+  validationStatus String                @default("PENDING") @db.VarChar(40)
+  storageRef       String?               @db.VarChar(512)
+  metadataJson     Json                  @default("{}")
+  importedAt       DateTime              @default(now())
+  updatedAt        DateTime              @updatedAt
+
+  challenge EngineeringChallenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+
+  @@index([sourceType, validationStatus])
+  @@index([commitSha])
+}
+
+model EngineeringChallengeVersion {
+  id                  String   @id @default(uuid()) @db.Uuid
+  challengeId         String   @db.Uuid
+  versionNumber       Int      @default(1)
+  baselineFilesJson   Json     @default("[]")
+  publicTestsJson     Json     @default("[]")
+  hiddenTestsJson     Json     @default("[]")
+  referencePatch      String?  @db.Text
+  baselineBuildStatus String   @default("UNVERIFIED") @db.VarChar(40)
+  createdAt           DateTime @default(now())
+
+  challenge EngineeringChallenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+
+  @@unique([challengeId, versionNumber])
+  @@index([challengeId, createdAt])
+}
+
+model EngineeringRepositoryImportJob {
+  id            String                @id @default(uuid()) @db.Uuid
+  sourceType    EngineeringSourceType
+  sourceUrl     String?               @db.VarChar(1024)
+  commitSha     String?               @db.VarChar(64)
+  status        String                @default("PENDING") @db.VarChar(32)
+  requestedById String                @db.Uuid
+  validationLog String?               @db.Text
+  errorMessage  String?               @db.Text
+  metadataJson  Json                  @default("{}")
+  createdAt     DateTime              @default(now())
+  completedAt   DateTime?
+
+  @@index([requestedById, createdAt])
+  @@index([status, createdAt])
+}
+
+model EngineeringSession {
+  id                   String                   @id @default(uuid()) @db.Uuid
+  challengeId          String                   @db.Uuid
+  userId               String                   @db.Uuid
+  status               EngineeringSessionStatus @default(ACTIVE)
+  activeFilePath       String?                  @db.VarChar(300)
+  filesJson            Json                     @default("[]")
+  gitDiffText          String?                  @db.Text
+  technicalExplanation String?                  @db.Text
+  startedAt            DateTime                 @default(now())
+  lastSavedAt          DateTime                 @default(now())
+  submittedAt          DateTime?
+  terminatedAt         DateTime?
+  createdAt            DateTime                 @default(now())
+  updatedAt            DateTime                 @updatedAt
+
+  challenge  EngineeringChallenge         @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  snapshots  EngineeringSessionSnapshot[]
+  executions EngineeringExecution[]
+  evaluation EngineeringEvaluation?
+  aiLogs     EngineeringAiLog[]
+
+  @@index([userId, status, updatedAt])
+  @@index([challengeId, userId])
+}
+
+model EngineeringSessionSnapshot {
+  id          String   @id @default(uuid()) @db.Uuid
+  sessionId   String   @db.Uuid
+  label       String   @db.VarChar(120)
+  filesJson   Json     @default("[]")
+  diffSummary String?  @db.Text
+  createdAt   DateTime @default(now())
+
+  session EngineeringSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId, createdAt])
+}
+
+model EngineeringExecution {
+  id              String                     @id @default(uuid()) @db.Uuid
+  sessionId       String                     @db.Uuid
+  userId          String                     @db.Uuid
+  kind            String                     @default("PUBLIC_TESTS") @db.VarChar(32)
+  status          EngineeringExecutionStatus @default(QUEUED)
+  sandboxProvider String                     @default("none") @db.VarChar(40)
+  exitCode        Int?
+  durationMs      Int?
+  memoryKb        Int?
+  stdoutLog       String?                    @db.Text
+  stderrLog       String?                    @db.Text
+  testResultsJson Json                       @default("[]")
+  createdAt       DateTime                   @default(now())
+  completedAt     DateTime?
+
+  session EngineeringSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId, createdAt])
+  @@index([userId, createdAt])
+}
+
+model EngineeringEvaluation {
+  id                  String   @id @default(uuid()) @db.Uuid
+  sessionId           String   @unique @db.Uuid
+  userId              String   @db.Uuid
+  challengeId         String   @db.Uuid
+  totalScore          Int      @default(0)
+  passedPublicTests   Int      @default(0)
+  totalPublicTests    Int      @default(0)
+  passedHiddenTests   Int      @default(0)
+  totalHiddenTests    Int      @default(0)
+  rubricBreakdownJson Json     @default("{}")
+  feedbackSummary     String   @db.Text
+  aiUsageSummaryJson  Json     @default("{}")
+  evaluatedAt         DateTime @default(now())
+
+  session   EngineeringSession   @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  challenge EngineeringChallenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+
+  @@index([userId, evaluatedAt])
+  @@index([challengeId, totalScore])
+}
+
+model EngineeringAiLog {
+  id               String   @id @default(uuid()) @db.Uuid
+  sessionId        String?  @db.Uuid
+  userId           String   @db.Uuid
+  challengeId      String?  @db.Uuid
+  mode             String   @db.VarChar(32)
+  model            String   @db.VarChar(120)
+  promptSummary    String   @db.Text
+  responseText     String   @db.Text
+  changedFilesJson Json     @default("[]")
+  accepted         Boolean?
+  promptTokens     Int?
+  completionTokens Int?
+  createdAt        DateTime @default(now())
+
+  session EngineeringSession? @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([sessionId, createdAt])
+}
+
+model EngineeringInterview {
+  id                String                     @id @default(uuid()) @db.Uuid
+  title             String                     @db.VarChar(200)
+  format            EngineeringInterviewFormat
+  challengeId       String                     @db.Uuid
+  candidateUserId   String                     @db.Uuid
+  interviewerUserId String?                    @db.Uuid
+  durationMinutes   Int                        @default(45)
+  aiPolicy          EngineeringAiPolicy        @default(ASSISTED)
+  checklistJson     Json                       @default("[]")
+  status            String                     @default("SCHEDULED") @db.VarChar(32)
+  startedAt         DateTime?
+  submittedAt       DateTime?
+  reportJson        Json                       @default("{}")
+  score             Int?
+  createdAt         DateTime                   @default(now())
+  updatedAt         DateTime                   @updatedAt
+
+  challenge EngineeringChallenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+
+  @@index([candidateUserId, status])
+  @@index([challengeId, createdAt])
+}
+
+model EngineeringSystemDesignLab {
+  id                    String   @id @default(uuid()) @db.Uuid
+  userId                String   @db.Uuid
+  topicSlug             String   @db.VarChar(100)
+  title                 String   @db.VarChar(200)
+  functionalReqsJson    Json     @default("[]")
+  nonFunctionalReqsJson Json     @default("[]")
+  apiContractsJson      Json     @default("[]")
+  schemaDesignJson      Json     @default("[]")
+  componentsJson        Json     @default("[]")
+  dataFlowJson          Json     @default("[]")
+  scalingStrategy       String?  @db.Text
+  failureHandling       String?  @db.Text
+  securityNotes         String?  @db.Text
+  tradeoffs             String?  @db.Text
+  diagramJson           Json     @default("{}")
+  rubricScoreJson       Json     @default("{}")
+  totalScore            Int      @default(0)
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  @@index([userId, topicSlug])
+}
+
+model EngineeringChallengeReview {
+  id          String   @id @default(uuid()) @db.Uuid
+  challengeId String   @db.Uuid
+  reviewerId  String   @db.Uuid
+  decision    String   @db.VarChar(32)
+  notes       String?  @db.Text
+  createdAt   DateTime @default(now())
+
+  challenge EngineeringChallenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+
+  @@index([challengeId, createdAt])
+}
+
+// ============================================================================
+// Company-Wise Interview Question Bank
+// ============================================================================
+
+enum CompanyQuestionCategory {
+  DSA_ALGORITHMS
+  CODING_PROBLEMS
+  DEBUGGING
+  CODE_REVIEW
+  CODE_OPTIMIZATION
+  OOP
+  OPERATING_SYSTEMS
+  DBMS
+  COMPUTER_NETWORKS
+  SYSTEM_DESIGN
+  LOW_LEVEL_DESIGN
+  HIGH_LEVEL_DESIGN
+  MACHINE_LEARNING
+  AI_ENGINEERING
+  CYBERSECURITY
+  REAL_WORLD_ENGINEERING
+  PROJECT_BASED_INTERVIEW
+  BEHAVIORAL_HR
+}
+
+enum CompanyQuestionSourceType {
+  ADMIN_CREATED
+  LEETCODE_AUTHORIZED
+  GEEKSFORGEEKS_EXPERIENCE
+  PUBLIC_CANDIDATE_REPORT
+  GITHUB_PREP_REPO
+  EXTERNAL_DATASET
+}
+
+enum CompanyVerificationStatus {
+  UNVERIFIED
+  CANDIDATE_REPORTED
+  SOURCE_VERIFIED
+  ADMIN_REVIEWED
+  OUTDATED
+  DISPUTED
+}
+
+enum CompanyInterviewType {
+  FULL_TIME
+  INTERNSHIP
+}
+
+enum CompanyCampusType {
+  ON_CAMPUS
+  OFF_CAMPUS
+}
+
+enum CompanyExperienceLevel {
+  INTERN
+  ENTRY
+  MID
+  SENIOR
+  STAFF
+}
+
+model Company {
+  id           String   @id @default(uuid()) @db.Uuid
+  slug         String   @unique @db.VarChar(80)
+  name         String   @unique @db.VarChar(120)
+  industry     String   @default("Technology") @db.VarChar(80)
+  headquarters String?  @db.VarChar(120)
+  description  String   @db.Text
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  questions   CompanyQuestion[]
+  simulations CompanyMockSimulation[]
+
+  @@index([isActive, name])
+}
+
+model CompanyQuestion {
+  id                           String                    @id @default(uuid()) @db.Uuid
+  companyId                    String                    @db.Uuid
+  linkedProblemId              String?                   @db.Uuid
+  linkedEngineeringChallengeId String?                   @db.Uuid
+  jobRole                      String                    @db.VarChar(120)
+  experienceLevel              CompanyExperienceLevel    @default(ENTRY)
+  interviewType                CompanyInterviewType      @default(FULL_TIME)
+  campusType                   CompanyCampusType         @default(OFF_CAMPUS)
+  interviewYear                Int                       @default(2025)
+  roundNumber                  Int                       @default(1)
+  roundType                    String                    @db.VarChar(80)
+  category                     CompanyQuestionCategory
+  difficulty                   ProblemDifficulty         @default(CORE)
+  title                        String                    @db.VarChar(220)
+  questionStatement            String                    @db.Text
+  constraintsText              String?                   @db.Text
+  examplesJson                 Json                      @default("[]")
+  expectedSkillsJson           Json                      @default("[]")
+  sourceUrl                    String?                   @db.VarChar(1024)
+  sourceType                   CompanyQuestionSourceType @default(ADMIN_CREATED)
+  attribution                  String?                   @db.VarChar(400)
+  verificationStatus           CompanyVerificationStatus @default(UNVERIFIED)
+  lastVerifiedAt               DateTime?
+  isPublished                  Boolean                   @default(false)
+  contentHash                  String                    @db.VarChar(64)
+  createdById                  String?                   @db.Uuid
+  createdAt                    DateTime                  @default(now())
+  updatedAt                    DateTime                  @updatedAt
+
+  company       Company                       @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  verifications CompanyQuestionVerification[]
+  bookmarks     CompanyQuestionBookmark[]
+  progress      CompanyQuestionProgress[]
+
+  @@unique([companyId, contentHash])
+  @@index([companyId, isPublished, category, difficulty])
+  @@index([verificationStatus, isPublished])
+  @@index([interviewYear, roundNumber])
+  @@index([linkedProblemId])
+  @@index([linkedEngineeringChallengeId])
+}
+
+model CompanyQuestionVerification {
+  id             String                    @id @default(uuid()) @db.Uuid
+  questionId     String                    @db.Uuid
+  reviewerId     String                    @db.Uuid
+  previousStatus CompanyVerificationStatus
+  newStatus      CompanyVerificationStatus
+  notes          String?                   @db.Text
+  createdAt      DateTime                  @default(now())
+
+  question CompanyQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@index([questionId, createdAt])
+}
+
+model CompanyQuestionBookmark {
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String   @db.Uuid
+  questionId String   @db.Uuid
+  createdAt  DateTime @default(now())
+
+  question CompanyQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, questionId])
+  @@index([userId, createdAt])
+}
+
+model CompanyQuestionProgress {
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String   @db.Uuid
+  companyId  String   @db.Uuid
+  questionId String   @db.Uuid
+  status     String   @default("TODO") @db.VarChar(24)
+  notes      String?  @db.Text
+  updatedAt  DateTime @updatedAt
+
+  question CompanyQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, questionId])
+  @@index([userId, companyId, status])
+}
+
+model CompanyMockSimulation {
+  id                String    @id @default(uuid()) @db.Uuid
+  userId            String    @db.Uuid
+  companyId         String    @db.Uuid
+  title             String    @db.VarChar(200)
+  roundSequenceJson Json      @default("[]")
+  currentRoundIndex Int       @default(0)
+  status            String    @default("ACTIVE") @db.VarChar(24)
+  score             Int?
+  startedAt         DateTime  @default(now())
+  completedAt       DateTime?
+  createdAt         DateTime  @default(now())
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@index([userId, companyId, status])
+}
+
+// ============================================================================
+// Simulation Arena (SIM-150 Competitive + Math Simulation Bank & Contests)
+// ============================================================================
+
+model SimulationProblem {
+  id              String            @id @default(uuid()) @db.Uuid
+  code            String            @unique @db.VarChar(24)
+  slug            String            @unique @db.VarChar(140)
+  title           String            @db.VarChar(200)
+  difficulty      ProblemDifficulty @default(CORE)
+  topic           String            @db.VarChar(80)
+  subtopic        String            @db.VarChar(120)
+  pattern         String            @db.VarChar(140)
+  dataStructure   String            @db.VarChar(120)
+  domain          String            @db.VarChar(120)
+  statement       String            @db.Text
+  inputFormat     String            @db.Text
+  outputFormat    String            @db.Text
+  exampleText     String            @db.Text
+  constraintsText String            @db.Text
+  optimalApproach String            @db.Text
+  complexity      String            @db.VarChar(120)
+  diagramSpecJson Json?
+  sampleTestsJson Json              @default("[]")
+  isPublished     Boolean           @default(true)
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  submissions SimulationSubmission[]
+
+  @@index([difficulty, topic, isPublished])
+  @@index([code])
+}
+
+model SimulationSubmission {
+  id          String   @id @default(uuid()) @db.Uuid
+  problemId   String   @db.Uuid
+  userId      String   @db.Uuid
+  language    String   @db.VarChar(32)
+  code        String   @db.Text
+  status      String   @db.VarChar(32)
+  passedCount Int      @default(0)
+  totalCount  Int      @default(0)
+  runtimeMs   Int?
+  submittedAt DateTime @default(now())
+
+  problem SimulationProblem @relation(fields: [problemId], references: [id], onDelete: Cascade)
+
+  @@index([userId, problemId, status])
+  @@index([problemId, submittedAt])
+}
+
+model SimulationUserStat {
+  id             String   @id @default(uuid()) @db.Uuid
+  userId         String   @unique @db.Uuid
+  displayName    String   @db.VarChar(120)
+  solvedCount    Int      @default(0)
+  totalScore     Int      @default(0)
+  rookieSolved   Int      @default(0)
+  coreSolved     Int      @default(0)
+  eliteSolved    Int      @default(0)
+  apexSolved     Int      @default(0)
+  quantumSolved  Int      @default(0)
+  mindbendSolved Int      @default(0)
+  updatedAt      DateTime @updatedAt
+
+  @@index([totalScore, solvedCount])
+}
+
+model SimulationContest {
+  id              String   @id @default(uuid()) @db.Uuid
+  slug            String   @unique @db.VarChar(120)
+  title           String   @db.VarChar(200)
+  description     String   @db.Text
+  tierFocus       String   @default("APEX_QUANTUM_MINDBEND") @db.VarChar(60)
+  startsAt        DateTime
+  endsAt          DateTime
+  durationMinutes Int      @default(120)
+  status          String   @default("LIVE") @db.VarChar(24)
+  problemCodesJson Json    @default("[]")
+  createdAt       DateTime @default(now())
+
+  entries SimulationContestEntry[]
+
+  @@index([status, startsAt])
+}
+
+model SimulationContestEntry {
+  id             String   @id @default(uuid()) @db.Uuid
+  contestId      String   @db.Uuid
+  userId         String   @db.Uuid
+  displayName    String   @db.VarChar(120)
+  score          Int      @default(0)
+  solvedCount    Int      @default(0)
+  penaltyMinutes Int      @default(0)
+  solvedCodesJson Json    @default("[]")
+  registeredAt   DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  contest SimulationContest @relation(fields: [contestId], references: [id], onDelete: Cascade)
+
+  @@unique([contestId, userId])
+  @@index([contestId, score, penaltyMinutes])
+}
+
+// ---------------------------------------------------------------------------
+// Autonomous Research, Question Generation & Publishing Engine + Multi-AI
+// ---------------------------------------------------------------------------
+
+model AiProviderConfig {
+  id           String    @id @default(uuid()) @db.Uuid
+  providerKey  String    @unique @db.VarChar(60)
+  displayName  String    @db.VarChar(120)
+  enabled      Boolean   @default(true)
+  priority     Int       @default(100)
+  defaultModel String?   @db.VarChar(160)
+  dailyLimit   Int       @default(500)
+  dailyUsed    Int       @default(0)
+  quotaResetAt DateTime?
+  lastError    String?   @db.VarChar(500)
+  lastCheckedAt DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([enabled, priority])
+}
+
+model QuestionGenerationSchedule {
+  id                       String   @id @default(uuid()) @db.Uuid
+  key                      String   @unique @default("default") @db.VarChar(60)
+  timezone                 String   @default("Asia/Kolkata") @db.VarChar(80)
+  paused                   Boolean  @default(false)
+  weekdayDsaTarget         Int      @default(2)
+  weekendSubjectTarget     Int      @default(1)
+  weekendEngineeringTarget Int      @default(1)
+  publishMode              String   @default("ADMIN_APPROVAL") @db.VarChar(40)
+  enabledSubjectsJson      Json     @default("[\"SQL\",\"OOPS\",\"DBMS\",\"SYSTEM_DESIGN\",\"OS\",\"CN\",\"CYBERSECURITY\",\"SOFTWARE_ENGINEERING\",\"AI_ML\",\"PROGRAMMING_FUNDAMENTALS\"]")
+  updatedByUserId          String?  @db.Uuid
+  createdAt                DateTime @default(now())
+  updatedAt                DateTime @updatedAt
+}
+
+model QuestionGenerationBatch {
+  id             String    @id @default(uuid()) @db.Uuid
+  batchDate      String    @db.VarChar(20)
+  dayType        String    @db.VarChar(20)
+  timezone       String    @default("Asia/Kolkata") @db.VarChar(80)
+  status         String    @default("PENDING") @db.VarChar(30)
+  idempotencyKey String    @unique @db.VarChar(160)
+  triggerType    String    @default("SCHEDULED") @db.VarChar(30)
+  targetCount    Int       @default(0)
+  generatedCount Int       @default(0)
+  validatedCount Int       @default(0)
+  publishedCount Int       @default(0)
+  failedCount    Int       @default(0)
+  errorMessage   String?   @db.Text
+  startedAt      DateTime?
+  completedAt    DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  candidates GeneratedQuestionCandidate[]
+  auditLogs  GenerationAuditLog[]
+
+  @@index([batchDate, status])
+}
+
+model GeneratedQuestionCandidate {
+  id                      String    @id @default(uuid()) @db.Uuid
+  batchId                 String?   @db.Uuid
+  researchSourceId        String?   @db.Uuid
+  companyQuestionId       String?   @db.Uuid
+  sourceUrl               String?   @db.VarChar(1000)
+  sourceEvidenceExcerpt   String?   @db.Text
+  sourceCompany           String?   @db.VarChar(120)
+  interviewDate           DateTime?
+  sourcePublishedAt       DateTime?
+  researchClassification  String    @default("TOPIC_ONLY") @db.VarChar(50)
+  primarySubject          String    @db.VarChar(60)
+  secondarySubjectsJson   Json      @default("[]")
+  topicTagsJson           Json      @default("[]")
+  relevantSkillsJson      Json      @default("[]")
+  variantType             String    @default("CONCEPT_VARIANT") @db.VarChar(50)
+  title                   String    @db.VarChar(240)
+  slug                    String    @unique @db.VarChar(240)
+  statement               String    @db.Text
+  inputFormat             String    @default("") @db.Text
+  outputFormat            String    @default("") @db.Text
+  constraintsJson         Json      @default("[]")
+  examplesJson            Json      @default("[]")
+  hintsJson               Json      @default("[]")
+  editorial               String    @default("") @db.Text
+  commonMistakesJson      Json      @default("[]")
+  expectedTimeComplexity  String    @default("") @db.VarChar(160)
+  expectedSpaceComplexity String    @default("") @db.VarChar(160)
+  testCasesJson           Json      @default("[]")
+  referenceSolutionJson   Json?
+  subjectPayloadJson      Json?
+  initialAiDifficulty     String    @default("MEDIUM") @db.VarChar(20)
+  evaluatorDifficulty     String    @default("MEDIUM") @db.VarChar(20)
+  finalDifficulty         String    @default("MEDIUM") @db.VarChar(20)
+  difficultyConfidence    Float     @default(0.75)
+  difficultyReason        String    @default("") @db.Text
+  difficultyModelVersion  String    @default("v1.0") @db.VarChar(40)
+  originalityScore        Float     @default(0)
+  similarityFlag          String    @default("CLEAR") @db.VarChar(30)
+  validationPassed        Boolean   @default(false)
+  validationReportJson    Json?
+  providerUsed            String?   @db.VarChar(60)
+  modelUsed               String?   @db.VarChar(160)
+  status                  String    @default("DISCOVERED") @db.VarChar(40)
+  publishedTargetType     String?   @db.VarChar(50)
+  publishedTargetId       String?   @db.VarChar(120)
+  approvedByUserId        String?   @db.Uuid
+  approvedAt              DateTime?
+  publishedAt             DateTime?
+  reviewNotes             String?   @db.Text
+  createdAt               DateTime  @default(now())
+  updatedAt               DateTime  @updatedAt
+
+  batch     QuestionGenerationBatch? @relation(fields: [batchId], references: [id], onDelete: SetNull)
+  metrics   GeneratedQuestionMetric?
+  auditLogs GenerationAuditLog[]
+
+  @@index([status, primarySubject])
+  @@index([batchId, status])
+  @@index([finalDifficulty, primarySubject])
+}
+
+model GenerationAuditLog {
+  id          String   @id @default(uuid()) @db.Uuid
+  batchId     String?  @db.Uuid
+  candidateId String?  @db.Uuid
+  actorUserId String?  @db.Uuid
+  action      String   @db.VarChar(80)
+  detailsJson Json?
+  createdAt   DateTime @default(now())
+
+  batch     QuestionGenerationBatch?    @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  candidate GeneratedQuestionCandidate? @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+
+  @@index([candidateId, createdAt])
+  @@index([batchId, createdAt])
+}
+
+model GeneratedQuestionMetric {
+  id               String   @id @default(uuid()) @db.Uuid
+  candidateId      String   @unique @db.Uuid
+  attempts         Int      @default(0)
+  acceptedCount    Int      @default(0)
+  failureCount     Int      @default(0)
+  avgSolveSeconds  Float    @default(0)
+  hintUsageCount   Int      @default(0)
+  ambiguityReports Int      @default(0)
+  qualityScore     Float    @default(1.0)
+  updatedAt        DateTime @updatedAt
+
+  candidate GeneratedQuestionCandidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+}

@@ -34,10 +34,10 @@ function getApiError(payload: unknown, status: number): string {
     if (error && typeof error.message === "string") return error.message;
     if (typeof payload.message === "string") return payload.message;
   }
-  if (status === 401) return "Session expire ho gaya hai. Dobara login karke try karo.";
-  if (status === 429) return "AI request limit reach ho gayi hai. Thodi der baad retry karo.";
-  if (status === 503) return "AI provider abhi available ya configured nahi hai.";
-  if (status === 504) return "Translation provider response dene mein time le raha hai. Dobara try karo.";
+  if (status === 401) return "Session expired. Please sign in again and retry.";
+  if (status === 429) return "AI request limit reached. Please retry in a moment.";
+  if (status === 503) return "AI provider is currently unavailable or not configured.";
+  if (status === 504) return "Translation provider is taking too long to respond. Please try again.";
   return `Translation request failed (${status}). Please retry.`;
 }
 
@@ -90,19 +90,19 @@ export function AiTranslationPanel({ problem }: { problem: PublicProblem }) {
       const result: unknown = await response.json().catch(() => null);
       if (!response.ok) throw new Error(getApiError(result, response.status));
       if (!isRecord(result) || !isRecord(result.data)) {
-        throw new Error("Backend ne invalid translation response return kiya.");
+        throw new Error("Backend returned an invalid translation response.");
       }
       const data = result.data as unknown as TranslationResponse;
       if (data.targetLanguage !== targetLanguage || typeof data.translation !== "string" || !data.translation.trim()) {
-        throw new Error("Translation response incomplete hai.");
+        throw new Error("Translation response is incomplete.");
       }
       setTranslations((current) => ({ ...current, [targetLanguage]: data }));
     } catch (caught) {
       const message = caught instanceof Error && caught.name === "AbortError"
-        ? "Translation request time out ho gayi. Dobara try karo."
+        ? "Translation request timed out. Please try again."
         : caught instanceof Error
           ? caught.message
-          : "Translation generate nahi ho payi. Dobara try karo.";
+          : "Could not generate translation. Please try again.";
       setError(message);
     } finally {
       clearTimeout(timeout);
@@ -117,7 +117,7 @@ export function AiTranslationPanel({ problem }: { problem: PublicProblem }) {
       <div>
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">AI language assistant</p>
         <h2 id="ai-translation-heading" className="mt-1 text-xl font-semibold tracking-tight">Translate this problem</h2>
-        <p className="mt-1 text-sm leading-6 text-muted">Problem statement, constraints, and examples ko apni comfortable language mein samjho. Code aur mathematical notation preserve karne ke liye protected markers use hote hain.</p>
+        <p className="mt-1 text-sm leading-6 text-muted">Understand the problem statement, constraints, and examples in your preferred language. Protected markers are used to preserve code and mathematical notation.</p>
       </div>
 
       <div className="grid gap-2 sm:grid-cols-3" role="group" aria-label="Translation language">

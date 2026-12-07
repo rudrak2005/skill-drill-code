@@ -1,0 +1,99 @@
+export const QUESTION_SUBJECTS = [
+  "DSA",
+  "SQL",
+  "OOPS",
+  "DBMS",
+  "SYSTEM_DESIGN",
+  "OS",
+  "CN",
+  "CYBERSECURITY",
+  "SOFTWARE_ENGINEERING",
+  "AI_ML",
+  "PROGRAMMING_FUNDAMENTALS",
+  "ENGINEERING_LAB",
+] as const;
+
+export type QuestionSubject = (typeof QUESTION_SUBJECTS)[number];
+
+export const NON_DSA_WEEKEND_SUBJECTS: readonly QuestionSubject[] = [
+  "SQL",
+  "OOPS",
+  "DBMS",
+  "SYSTEM_DESIGN",
+  "OS",
+  "CN",
+  "CYBERSECURITY",
+  "SOFTWARE_ENGINEERING",
+  "AI_ML",
+  "PROGRAMMING_FUNDAMENTALS",
+];
+
+export const QUESTION_DIFFICULTIES = ["EASY", "MEDIUM", "HARD"] as const;
+export type QuestionDifficulty = (typeof QUESTION_DIFFICULTIES)[number];
+
+export const VARIANT_TYPES = [
+  "CONCEPT_VARIANT",
+  "CONSTRAINT_VARIANT",
+  "EDGE_CASE_VARIANT",
+  "OPTIMIZATION_VARIANT",
+  "REAL_WORLD_SCENARIO_VARIANT",
+  "MULTI_CONCEPT_VARIANT",
+  "INTERVIEW_FOLLOW_UP_VARIANT",
+  "ADVANCED_VARIANT",
+  "BEGINNER_FRIENDLY_VARIANT",
+] as const;
+export type VariantType = (typeof VARIANT_TYPES)[number];
+
+export const RESEARCH_CLASSIFICATIONS = [
+  "EXACT_QUESTION_REPORTED",
+  "QUESTION_DESCRIPTION_REPORTED",
+  "TOPIC_ONLY",
+  "PREPARATION_GUIDANCE",
+  "GENERAL_INTERVIEW_INFORMATION",
+] as const;
+export type ResearchClassification = (typeof RESEARCH_CLASSIFICATIONS)[number];
+
+export const CANDIDATE_STATUSES = [
+  "DISCOVERED",
+  "RESEARCHED",
+  "ANALYZED",
+  "VARIANT_GENERATED",
+  "VALIDATING",
+  "VALIDATED",
+  "PENDING_APPROVAL",
+  "APPROVED",
+  "PUBLISHED",
+  "REJECTED",
+  "NEEDS_REVISION",
+  "DUPLICATE",
+  "VALIDATION_FAILED",
+  "ARCHIVED",
+] as const;
+export type CandidateStatus = (typeof CANDIDATE_STATUSES)[number];
+
+export const PUBLISH_MODES = [
+  "ADMIN_APPROVAL",
+  "AUTO_STRICT",
+  "MANUAL_ONLY",
+] as const;
+export type PublishMode = (typeof PUBLISH_MODES)[number];
+
+export const ENGINEERING_LAB_CATEGORIES = [
+  "DEBUGGING",
+  "FEATURE_IMPLEMENTATION",
+  "CODE_UNDERSTANDING",
+  "REFACTORING",
+  "PERFORMANCE",
+  "CODE_REVIEW",
+  "TESTING",
+  "API_DEVELOPMENT",
+  "DATABASE_ENGINEERING",
+  "SECURITY",
+  "INCIDENT_INVESTIGATION",
+  "SYSTEM_DESIGN",
+  "AI_ASSISTED_CODING",
+  "LEGACY_MAINTENANCE",
+] as const;
+
+export const DEFAULT_TIMEZONE = "Asia/Kolkata";
+export const DIFFICULTY_MODEL_VERSION = "v1.0-rubric";

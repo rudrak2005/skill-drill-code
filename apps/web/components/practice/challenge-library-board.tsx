@@ -74,6 +74,7 @@ interface ChallengeLibraryBoardProps {
   heading: string;
   subtitle: string;
   items: LibraryChallengeItem[];
+  totalCount?: number;
   onSelectChallenge: (item: LibraryChallengeItem) => void;
   actionLabel?: string;
 }
@@ -87,6 +88,7 @@ export function ChallengeLibraryBoard({
   heading,
   subtitle,
   items,
+  totalCount,
   onSelectChallenge,
   actionLabel = "Solve",
 }: ChallengeLibraryBoardProps) {
@@ -183,7 +185,7 @@ export function ChallengeLibraryBoard({
           <div className="rounded-xl border border-border bg-surface px-4 py-3">
             <p className="text-xs text-muted">Challenges</p>
             <p className="mt-1 text-2xl font-semibold tabular-nums text-foreground">
-              {items.length}
+              {totalCount ?? items.length}
             </p>
           </div>
         </div>

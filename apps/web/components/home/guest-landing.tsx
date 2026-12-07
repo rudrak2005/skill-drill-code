@@ -90,6 +90,9 @@ export function GuestLanding({
           </Link>
 
           <nav className="hidden items-center gap-7 text-xs font-medium text-muted md:flex">
+            <Link href="/engineering-lab" className="transition hover:text-accent">
+              Engineering Lab
+            </Link>
             <Link href="/problems" className="transition hover:text-accent">
               Problems
             </Link>

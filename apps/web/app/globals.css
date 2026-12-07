@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 /* stylelint-disable-next-line at-rule-no-unknown */
 @theme inline {
   --color-background: var(--background);
@@ -52,27 +54,27 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --background: #131924;
-  --foreground: #f2f5fa;
+  --background: #111215;
+  --foreground: #eceef2;
 
-  --surface: rgba(25, 32, 44, 0.96);
-  --surface-solid: #1b2230;
-  --surface-muted: #242d3e;
+  --surface: rgba(24, 26, 31, 0.96);
+  --surface-solid: #181a1f;
+  --surface-muted: #20232a;
 
-  --border: #364154;
-  --border-strong: #4d5b72;
+  --border: #2a2d35;
+  --border-strong: #3b3f4a;
 
-  --muted: #aeb9c9;
-  --accent: #8baaff;
-  --accent-foreground: #101828;
-  --accent-soft: #243452;
+  --muted: #949ba8;
+  --accent: #4f8ff7;
+  --accent-foreground: #ffffff;
+  --accent-soft: rgba(79, 143, 247, 0.16);
 
-  --success: #62d4a2;
-  --warning: #f0c16a;
-  --danger: #ff8b91;
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --danger: #f87171;
 
-  --focus-ring: rgba(139, 170, 255, 0.55);
-  --bg-glow: rgba(255, 255, 255, 0.34);
+  --focus-ring: rgba(79, 143, 247, 0.55);
+  --bg-glow: rgba(79, 143, 247, 0.08);
 }
 
 * {

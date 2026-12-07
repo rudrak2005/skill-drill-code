@@ -702,6 +702,121 @@ export class AuthService implements OnModuleInit, OnModuleDestroy {
     };
   }
 
+  async loginWithGoogle(
+    googleUser: {
+      email: string;
+      displayName: string;
+      avatarUrl?: string | null;
+    },
+    metadata: RequestMetadata,
+  ): Promise<{ session: IssuedSession; isNewUser: boolean }> {
+    const email = googleUser.email.trim().normalize("NFC").toLowerCase();
+    const displayName =
+      googleUser.displayName.trim().normalize("NFC").slice(0, 80) || "Coder";
+
+    const selectShape = {
+      id: true,
+      email: true,
+      displayName: true,
+      passwordHash: true,
+      status: true,
+      emailVerifiedAt: true,
+      profile: { select: { username: true } },
+      roles: {
+        select: {
+          role: {
+            select: {
+              code: true,
+              permissions: {
+                select: {
+                  permission: { select: { code: true } },
+                },
+              },
+            },
+          },
+        },
+      },
+    };
+
+    const existing = await this.prisma.user.findUnique({
+      where: { email },
+      select: selectShape,
+    });
+
+    if (existing) {
+      if (existing.status === "SUSPENDED" || existing.status === "DELETED") {
+        throw new UnauthorizedException("This account is not active.");
+      }
+
+      if (existing.status === "PENDING_VERIFICATION" || !existing.emailVerifiedAt) {
+        await this.prisma.user.update({
+          where: { id: existing.id },
+          data: {
+            status: "ACTIVE",
+            emailVerifiedAt: existing.emailVerifiedAt ?? new Date(),
+          },
+        });
+      }
+
+      const refreshed = await this.prisma.user.findUniqueOrThrow({
+        where: { id: existing.id },
+        select: selectShape,
+      });
+      const session = await this.issueSession(refreshed, metadata);
+      return { session, isNewUser: false };
+    }
+
+    const baseHandle =
+      displayName
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, "")
+        .slice(0, 12) || "coder";
+    const randomSuffix = randomBytes(3).toString("hex");
+    const finalUsername = `${baseHandle}_${randomSuffix}`;
+    const randomPasswordHash = await argon2.hash(
+      randomBytes(32).toString("hex"),
+      { type: argon2.argon2id },
+    );
+
+    const created = await this.prisma.$transaction(async (tx) => {
+      const userRole = await tx.role.findUnique({
+        where: { code: "USER" },
+        select: { id: true },
+      });
+      if (!userRole) {
+        throw new Error(
+          "Required USER role missing. Run the role/permission seed first.",
+        );
+      }
+      return tx.user.create({
+        data: {
+          email,
+          displayName,
+          passwordHash: randomPasswordHash,
+          status: "ACTIVE",
+          emailVerifiedAt: new Date(),
+          profile: {
+            create: {
+              username: finalUsername,
+              ...(googleUser.avatarUrl
+                ? { avatarUrl: googleUser.avatarUrl.slice(0, 500) }
+                : {}),
+            },
+          },
+          roles: {
+            create: {
+              role: { connect: { id: userRole.id } },
+            },
+          },
+        },
+        select: selectShape,
+      });
+    });
+
+    const session = await this.issueSession(created, metadata);
+    return { session, isNewUser: true };
+  }
+
   private async issueSession(
     user: AuthUserRecord,
     metadata: RequestMetadata,

@@ -38,6 +38,9 @@ const AUTH_ROUTES = [
 
 const mainItems: NavItem[] = [
   { label: "Home", icon: "home", href: "/home" },
+  { label: "Engineering Lab", icon: "layers", href: "/engineering-lab" },
+  { label: "Simulation Arena", icon: "trophy", href: "/simulation-arena" },
+  { label: "Company Bank", icon: "briefcase", href: "/company-bank" },
   { label: "Problems", icon: "code", href: "/problems" },
   { label: "Contests", icon: "trophy", href: "/contests" },
   { label: "Skill Graph", icon: "network", href: "/skill-graph" },
@@ -399,9 +402,9 @@ export function AppShell({
     ? adminEmails.includes(currentUser.email.trim().toLowerCase())
     : false;
 
-  const isPracticeRoute = ["/problems", "/daily-challenge", "/skill-graph", "/recommendations", "/roadmap", "/progress"].some((p) => pathname.startsWith(p));
-  const isLabsRoute = ["/sql-workspace", "/dbms", "/oop", "/system-design", "/projects", "/visualization", "/workspace"].some((p) => pathname.startsWith(p));
-  const isCompeteRoute = ["/contests", "/assessments", "/passport", "/interview", "/community", "/collaboration", "/study-groups", "/forums", "/social", "/gamification"].some((p) => pathname.startsWith(p));
+  const isPracticeRoute = ["/problems", "/simulation-arena", "/daily-challenge", "/skill-graph", "/recommendations", "/roadmap", "/progress"].some((p) => pathname.startsWith(p));
+  const isLabsRoute = ["/engineering-lab", "/sql-workspace", "/dbms", "/oop", "/system-design", "/projects", "/visualization", "/workspace"].some((p) => pathname.startsWith(p));
+  const isCompeteRoute = ["/company-bank", "/contests", "/assessments", "/passport", "/interview", "/community", "/collaboration", "/study-groups", "/forums", "/social", "/gamification"].some((p) => pathname.startsWith(p));
 
   const navPillClass = (isActive: boolean) =>
     `min-h-8 rounded-lg border-0 bg-transparent px-2.5 py-1.5 text-xs font-medium shadow-none transition ${
@@ -435,6 +438,7 @@ export function AppShell({
               }
               items={[
                 { label: "Problems", onSelect: () => router.push("/problems") },
+                { label: "Simulation Arena", onSelect: () => router.push("/simulation-arena") },
                 { label: "Daily Challenge", onSelect: () => router.push("/daily-challenge") },
                 { label: "Skill Graph", onSelect: () => router.push("/skill-graph") },
                 { label: "Recommendations", onSelect: () => router.push("/recommendations") },
@@ -454,6 +458,10 @@ export function AppShell({
                 </span>
               }
               items={[
+                { label: "Engineering Lab", onSelect: () => router.push("/engineering-lab") },
+                { label: "Project Interviews", onSelect: () => router.push("/engineering-lab/interviews") },
+                { label: "Engineering System Design", onSelect: () => router.push("/engineering-lab/system-design") },
+                { label: "Engineering Analytics", onSelect: () => router.push("/engineering-lab/analytics") },
                 { label: "SQL Workspace", onSelect: () => router.push("/sql-workspace") },
                 { label: "DBMS Lab", onSelect: () => router.push("/dbms") },
                 { label: "OOP Practice", onSelect: () => router.push("/oop") },
@@ -475,6 +483,7 @@ export function AppShell({
                 </span>
               }
               items={[
+                { label: "Company Interview Bank", onSelect: () => router.push("/company-bank") },
                 { label: "Contests", onSelect: () => router.push("/contests") },
                 { label: "Assessments", onSelect: () => router.push("/assessments") },
                 { label: "Skill Passport", onSelect: () => router.push("/passport") },

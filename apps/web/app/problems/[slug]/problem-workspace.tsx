@@ -1,6 +1,23 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
+import { useEffect, useRef, useState } from "react";
+
+import {
+  ANTIGRAVITY_DARK_THEME_NAME,
+  defineAntigravityMonacoTheme,
+  type MonacoInstance,
+} from "../../../lib/monaco-theme";
+import { useIsDarkTheme } from "../../../lib/use-is-dark-theme";
+
+const MonacoEditor = dynamic(() => import("@monaco-editor/react"), { ssr: false });
+
+const MONACO_LANGUAGE_MAP: Record<string, string> = {
+  CPP: "cpp",
+  PYTHON: "python",
+  JAVASCRIPT: "javascript",
+  JAVA: "java",
+};
 import type { PublicProblem } from "../../../lib/problems-api";
 import { AiHintsPanel } from "./ai-hints-panel";
 import { AiExplanationPanel } from "./ai-explanation-panel";
@@ -134,12 +151,12 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function parseApiPayload<T>(payload: unknown): T {
   if (!isRecord(payload)) {
-    throw new Error("Backend ne invalid response return kiya.");
+    throw new Error("Backend returned an invalid response.");
   }
 
   const result = "data" in payload ? payload.data : payload;
   if (!isRecord(result)) {
-    throw new Error("Backend response mein result missing hai.");
+    throw new Error("Backend response is missing the expected result.");
   }
 
   return result as T;
@@ -162,7 +179,7 @@ async function requestApi<T>(
     });
   } catch {
     throw new Error(
-      "Backend se connect nahi ho pa raha. Check karo ki API localhost:4000 par running hai.",
+      "Unable to connect to the backend. Check that the API is running on localhost:4000.",
     );
   }
 
@@ -170,7 +187,7 @@ async function requestApi<T>(
 
   if (!response.ok) {
     if (response.status === 401) {
-      throw new Error("Login session expire ho gaya hai. Dobara login karke try karo.");
+      throw new Error("Your login session has expired. Please sign in again and retry.");
     }
 
     const data = isRecord(payload) ? payload : undefined;
@@ -232,11 +249,30 @@ function errorText(error: unknown): string {
 }
 
 export function ProblemWorkspace({ problem }: WorkspaceProps) {
+  const isDarkTheme = useIsDarkTheme();
+  const monacoRef = useRef<MonacoInstance | null>(null);
   const [language, setLanguage] = useState<LanguageKey>("CPP");
   const [code, setCode] = useState<string>(STARTER_CODE.CPP);
   const [activeToolTab, setActiveToolTab] = useState<
     "workspace" | "plan" | "hints" | "explain" | "translate" | "review" | "optimize"
   >("workspace");
+  const [isEditorFullscreen, setIsEditorFullscreen] = useState(false);
+  const [monacoMounted, setMonacoMounted] = useState(false);
+  const [monacoFailed, setMonacoFailed] = useState(false);
+
+  useEffect(() => {
+    monacoRef.current?.editor.setTheme(
+      isDarkTheme ? ANTIGRAVITY_DARK_THEME_NAME : "light",
+    );
+  }, [isDarkTheme]);
+
+  useEffect(() => {
+    if (monacoMounted) return;
+    const timer = setTimeout(() => {
+      if (!monacoMounted) setMonacoFailed(true);
+    }, 6000);
+    return () => clearTimeout(timer);
+  }, [monacoMounted]);
   const [customInput, setCustomInput] = useState(problem.examples[0]?.input ?? "");
   const [selectedExample, setSelectedExample] = useState(
     problem.examples.length > 0 ? "sample-0" : "custom",
@@ -295,7 +331,7 @@ export function ProblemWorkspace({ problem }: WorkspaceProps) {
       setOutput({
         mode: "error",
         title: "Code is empty",
-        detail: "Editor mein apna solution likho aur phir try karo.",
+        detail: "Write your solution in the editor and try again.",
       });
       return false;
     }
@@ -344,7 +380,7 @@ export function ProblemWorkspace({ problem }: WorkspaceProps) {
       mode: "running",
       operation,
       title: job.status === "PROCESSING" ? "Processing your code..." : "Code queued...",
-      detail: "Execution job queue mein hai. Result aane tak status automatically refresh hoga.",
+      detail: "Execution job is queued. Status will refresh automatically until the result arrives.",
       jobId: job.jobId,
       jobStatus: job.status,
     });
@@ -353,7 +389,7 @@ export function ProblemWorkspace({ problem }: WorkspaceProps) {
     while (job.status !== "COMPLETED" && job.status !== "FAILED") {
       if (Date.now() >= deadline) {
         throw new Error(
-          `Execution abhi bhi ${job.status.toLowerCase()} hai. Job ID: ${job.jobId}. Thodi der baad dobara status check karo.`,
+          `Execution is still ${job.status.toLowerCase()}. Job ID: ${job.jobId}. Please check the status again shortly.`,
         );
       }
 
@@ -367,7 +403,7 @@ export function ProblemWorkspace({ problem }: WorkspaceProps) {
           mode: "running",
           operation,
           title: job.status === "PROCESSING" ? "Processing your code..." : "Code queued...",
-          detail: `Status: ${job.status}. Queue worker result ka wait ho raha hai.`,
+          detail: `Status: ${job.status}. Waiting for queue worker result.`,
           jobId: job.jobId,
           jobStatus: job.status,
         });
@@ -386,7 +422,7 @@ export function ProblemWorkspace({ problem }: WorkspaceProps) {
       mode: "running",
       operation,
       title: operation === "run" ? "Queueing code..." : "Queueing submission...",
-      detail: "Execution request backend ko bheji ja rahi hai.",
+      detail: "Sending execution request to the backend.",
     });
 
     try {
@@ -397,7 +433,7 @@ export function ProblemWorkspace({ problem }: WorkspaceProps) {
           mode: "error",
           operation,
           title: "Execution job failed",
-          detail: job.errorMessage || "Worker execution complete nahi kar saka.",
+          detail: job.errorMessage || "Worker could not complete execution.",
           jobId: job.jobId,
           jobStatus: job.status,
         });
@@ -410,7 +446,7 @@ export function ProblemWorkspace({ problem }: WorkspaceProps) {
           mode: "error",
           operation,
           title: "Result missing",
-          detail: "Job complete hua, lekin backend ne execution result return nahi kiya.",
+          detail: "Job completed, but the backend did not return an execution result.",
           jobId: job.jobId,
           jobStatus: job.status,
         });
@@ -569,8 +605,14 @@ export function ProblemWorkspace({ problem }: WorkspaceProps) {
 
       {activeToolTab === "workspace" && (
         <>
-          <div className="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,0.9fr)]">
-        <section className="min-w-0 overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
+          <div className="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,0.8fr)]">
+        <section
+          className={
+            isEditorFullscreen
+              ? "fixed inset-0 z-50 flex flex-col overflow-hidden bg-surface shadow-2xl"
+              : "min-w-0 overflow-hidden rounded-2xl border border-border bg-surface shadow-sm"
+          }
+        >
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-surface-muted/60 p-3">
             <div className="flex items-center gap-3">
               <label htmlFor="workspace-language" className="text-xs font-semibold text-muted">
@@ -589,10 +631,38 @@ export function ProblemWorkspace({ problem }: WorkspaceProps) {
               </select>
             </div>
             <div className="flex flex-wrap items-center gap-2">
+              {isEditorFullscreen && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => void execute("run")}
+                    disabled={busy !== null}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-3.5 py-2 text-xs font-semibold text-white transition hover:brightness-110 disabled:cursor-wait disabled:opacity-60"
+                  >
+                    <span aria-hidden="true">▶</span>
+                    {busy === "run" ? "Running..." : "Run code"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void execute("submit")}
+                    disabled={busy !== null}
+                    className="rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-wait disabled:opacity-60"
+                  >
+                    {busy === "submit" ? "Submitting..." : "Submit"}
+                  </button>
+                </>
+              )}
+              <button
+                type="button"
+                onClick={() => setIsEditorFullscreen((v) => !v)}
+                className="rounded-lg border border-border bg-surface px-3 py-2 text-xs font-semibold text-foreground transition hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                {isEditorFullscreen ? "Exit Full Page" : "Full Page"}
+              </button>
               <button
                 type="button"
                 onClick={() => void copyCode()}
-                className="rounded-lg border border-border px-3 py-2 text-xs font-medium transition hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                className="rounded-lg border border-border bg-surface px-3 py-2 text-xs font-medium text-foreground transition hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
                 Copy code
               </button>
@@ -600,37 +670,101 @@ export function ProblemWorkspace({ problem }: WorkspaceProps) {
                 type="button"
                 onClick={resetCode}
                 disabled={busy !== null}
-                className="rounded-lg border border-border px-3 py-2 text-xs font-medium transition hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                className="rounded-lg border border-border bg-surface px-3 py-2 text-xs font-medium text-foreground transition hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
                 Reset
               </button>
             </div>
           </div>
 
-          <div className="border-b border-border bg-[#111827] px-4 py-3 text-xs text-slate-300">
-            <span className="font-semibold text-slate-100">main</span>
-            <span className="ml-2 text-slate-400">{LANGUAGE_LABELS[language]}</span>
+          <div className="flex items-center border-b border-border bg-surface px-4 py-2.5 text-xs text-muted">
+            <span className="font-semibold text-foreground">main</span>
+            <span className="ml-2 text-muted">{LANGUAGE_LABELS[language]}</span>
           </div>
           <label htmlFor="workspace-code" className="sr-only">
             Write your {LANGUAGE_LABELS[language]} solution
           </label>
-          <textarea
-            id="workspace-code"
-            value={code}
-            onChange={(event) => {
-              setCode(event.target.value);
-              setCopyMessage("");
-              setOutput({ mode: "idle" });
-            }}
-            disabled={busy !== null}
-            spellCheck={false}
-            autoCapitalize="off"
-            autoCorrect="off"
-            autoComplete="off"
-            aria-describedby="workspace-editor-help"
-            className="block min-h-[420px] w-full resize-y bg-[#111827] p-4 font-mono text-[13px] leading-6 text-slate-100 outline-none selection:bg-blue-500/40 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent disabled:opacity-80"
-          />
-          <p id="workspace-editor-help" className="border-t border-border bg-surface-muted/40 px-4 py-3 text-xs leading-5 text-muted">
+          <div className={isEditorFullscreen ? "flex-1 bg-surface" : "min-h-[540px] bg-surface"}>
+            {monacoFailed ? (
+              <textarea
+                id="workspace-code"
+                value={code}
+                onChange={(event) => {
+                  setCode(event.target.value);
+                  setCopyMessage("");
+                  setOutput({ mode: "idle" });
+                }}
+                disabled={busy !== null}
+                spellCheck={false}
+                autoCapitalize="off"
+                autoCorrect="off"
+                autoComplete="off"
+                aria-describedby="workspace-editor-help"
+                className={`block w-full resize-y bg-surface p-4 font-mono text-[14px] leading-6 text-foreground outline-none selection:bg-accent/25 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent disabled:opacity-80 ${
+                  isEditorFullscreen ? "h-full min-h-[calc(100vh-140px)]" : "min-h-[540px]"
+                }`}
+              />
+            ) : (
+              <MonacoEditor
+                height={
+                  isEditorFullscreen
+                    ? output.mode !== "idle"
+                      ? "calc(100vh - 280px)"
+                      : "calc(100vh - 140px)"
+                    : "540px"
+                }
+                language={MONACO_LANGUAGE_MAP[language] ?? "cpp"}
+                value={code}
+                beforeMount={(monaco) => {
+                  defineAntigravityMonacoTheme(monaco);
+                }}
+                theme={isDarkTheme ? ANTIGRAVITY_DARK_THEME_NAME : "light"}
+                onMount={(_editor, monaco) => {
+                  monacoRef.current = monaco;
+                  monaco.editor.setTheme(
+                    isDarkTheme ? ANTIGRAVITY_DARK_THEME_NAME : "light",
+                  );
+                  setMonacoMounted(true);
+                }}
+                onChange={(value) => {
+                  setCode(value ?? "");
+                  setCopyMessage("");
+                  setOutput({ mode: "idle" });
+                }}
+                options={{
+                  readOnly: busy !== null,
+                  minimap: { enabled: false },
+                  fontSize: 14,
+                  lineHeight: 22,
+                  wordWrap: "on",
+                  scrollBeyondLastLine: false,
+                  automaticLayout: true,
+                  padding: { top: 12, bottom: 12 },
+                }}
+              />
+            )}
+          </div>
+          {isEditorFullscreen && output.mode !== "idle" && (
+            <div className="max-h-40 overflow-y-auto border-t border-border bg-surface-muted/60 px-4 py-3 text-xs">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-semibold text-foreground">
+                  {output.operation === "submit" ? "Submission result" : "Output"}
+                </span>
+                <span className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${badgeClass}`}>
+                  {badgeText}
+                </span>
+              </div>
+              {output.title && (
+                <p className="mt-1.5 font-semibold text-foreground">{output.title}</p>
+              )}
+              {output.detail && (
+                <pre className="mt-1 whitespace-pre-wrap break-words font-mono text-xs text-muted">
+                  {output.detail}
+                </pre>
+              )}
+            </div>
+          )}
+          <p id="workspace-editor-help" className="border-t border-border bg-surface-muted/60 px-4 py-3 text-xs leading-5 text-muted">
             Your edited code remains in the editor while you work on this problem.
           </p>
           {copyMessage && <p role="status" className="px-4 py-2 text-xs text-muted">{copyMessage}</p>}
