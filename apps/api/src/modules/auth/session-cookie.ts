@@ -11,20 +11,22 @@ export function setSessionCookie(
   response: Response,
   session: Pick<IssuedSession, "rawToken" | "expiresAt">,
 ): void {
+  const isProd = process.env.NODE_ENV === "production";
   response.cookie(sessionCookieName(), session.rawToken, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
+    secure: isProd,
+    sameSite: isProd ? "none" : "lax",
     path: "/",
     expires: session.expiresAt,
   });
 }
 
 export function clearSessionCookie(response: Response): void {
+  const isProd = process.env.NODE_ENV === "production";
   response.clearCookie(sessionCookieName(), {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
+    secure: isProd,
+    sameSite: isProd ? "none" : "lax",
     path: "/",
   });
 }
