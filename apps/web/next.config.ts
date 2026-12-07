@@ -1,7 +1,12 @@
 import type { NextConfig } from "next";
 
+const defaultApiOrigin =
+  process.env.NODE_ENV === "development"
+    ? "http://127.0.0.1:4000"
+    : "https://skill-drill-code.onrender.com";
+
 const apiOrigin = (
-  process.env.API_INTERNAL_URL ?? "http://127.0.0.1:4000"
+  process.env.API_INTERNAL_URL?.trim() || defaultApiOrigin
 ).replace(/\/+$/, "");
 
 const nextConfig: NextConfig = {
@@ -10,7 +15,9 @@ const nextConfig: NextConfig = {
     const isProd = process.env.NODE_ENV === "production";
     let publicApiOrigin = "";
     const configuredApiUrl =
-      process.env.NEXT_PUBLIC_API_BASE_URL ?? process.env.NEXT_PUBLIC_API_URL;
+      process.env.NEXT_PUBLIC_API_BASE_URL?.trim() ||
+      process.env.NEXT_PUBLIC_API_URL?.trim() ||
+      (isProd ? "https://skill-drill-code.onrender.com" : "");
     if (configuredApiUrl) {
       try {
         publicApiOrigin = new URL(configuredApiUrl).origin;

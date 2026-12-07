@@ -21,10 +21,10 @@ type ApiResponse<T> = {
 };
 
 export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL ??
+  process.env.NEXT_PUBLIC_API_BASE_URL?.trim() ||
   (process.env.NODE_ENV === "development"
     ? "http://localhost:4000/api/v1"
-    : "");
+    : "https://skill-drill-code.onrender.com/api/v1");
 
 const AUTH_CACHE_TTL_MS = 15_000;
 let currentUserCache: { ts: number; user: AuthUser } | null = null;
