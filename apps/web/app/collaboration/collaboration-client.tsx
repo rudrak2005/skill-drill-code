@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { VideoCallPanel } from "../../components/video/video-call-panel";
 
 const API_BASE_URL = (
   process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:4000/api/v1"
@@ -439,7 +440,12 @@ export function CollaborationClient() {
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div className="space-y-4">
+          <VideoCallPanel
+            roomId={`collab-${session.roomCode}`}
+            title={`Room ${session.roomCode} — Live Video & Audio`}
+          />
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Sidebar: Presence, Revision History & Comments */}
           <aside className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-4 lg:col-span-4">
             <div className="flex items-center justify-between border-b border-border pb-3">
@@ -640,6 +646,7 @@ export function CollaborationClient() {
               className="w-full rounded-lg border border-border bg-surface-muted p-3 font-mono text-xs leading-relaxed text-foreground outline-none focus:border-accent"
             />
           </section>
+        </div>
         </div>
       )}
     </div>

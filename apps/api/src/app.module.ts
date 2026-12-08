@@ -48,6 +48,7 @@ import { EngineeringModule } from "./modules/engineering/engineering.module.js";
 import { CompanyBankModule } from "./modules/company-bank/company-bank.module.js";
 import { SimulationArenaModule } from "./modules/simulation-arena/simulation-arena.module.js";
 import { QuestionGenerationModule } from "./modules/question-generation/question-generation.module.js";
+import { VideoModule } from "./modules/video/video.module.js";
 
 @Module({
   imports: [
@@ -96,6 +97,7 @@ import { QuestionGenerationModule } from "./modules/question-generation/question
     CompanyBankModule,
     SimulationArenaModule,
     QuestionGenerationModule,
+    VideoModule,
   ],
   providers: [
     Reflector,

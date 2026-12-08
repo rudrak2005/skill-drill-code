@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { VideoCallPanel } from "../../components/video/video-call-panel";
 
 const API_BASE_URL = (
   process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:4000/api/v1"
@@ -465,6 +466,11 @@ export function InterviewClient() {
                     </button>
                   )}
                 </div>
+
+                <VideoCallPanel
+                  roomId={`interview-${activeSession.id}`}
+                  title="Mock Interview Video & Screen Share"
+                />
 
                 {/* Transcript */}
                 <div className="flex max-h-[460px] flex-col gap-3 overflow-y-auto rounded-xl border border-border bg-surface p-4">
