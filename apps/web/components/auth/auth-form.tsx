@@ -163,6 +163,8 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
  const [username, setUsername] = useState("");
  const [usernameEdited, setUsernameEdited] = useState(false);
  const [email, setEmail] = useState("");
+ const [otpStep, setOtpStep] = useState(false);
+ const [otp, setOtp] = useState("");
  const [password, setPassword] = useState("");
  const [token, setToken] = useState("");
  const [showPassword, setShowPassword] = useState(false);
@@ -191,6 +193,10 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
  const params = new URLSearchParams(window.location.search);
  const oauthError = params.get("error");
  const handoff = params.get("google_handoff");
+ if (mode === "login" && params.get("verified") === "1") {
+   // eslint-disable-next-line react-hooks/set-state-in-effect
+   setSuccess("Email verified. You can now sign in.");
+ }
  if (handoff) {
    setBusy(true);
    authRequest<{ ok: boolean; isNewUser?: boolean }>("/auth/google/exchange", {
@@ -233,7 +239,8 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
 
  try {
  if (mode === "register") {
- const result = await authRequest<{
+ if (!otpStep) {
+ await authRequest<{
  message: string;
  }>("/auth/register", {
  body: {
@@ -244,7 +251,22 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
  },
  });
 
+ setOtpStep(true);
+ setOtp("");
+ setSuccess("If the address can be registered, a 6-digit verification OTP has been sent to your email.");
+ } else {
+ const result = await authRequest<{
+ message: string;
+ }>("/auth/verify-email-otp", {
+ body: {
+ email: email.trim(),
+ otp: otp.trim(),
+ },
+ });
+
  setSuccess(result.message);
+ router.push("/login?verified=1");
+ }
  } else if (mode === "login") {
  await authRequest<{ user?: unknown; message?: string }>(
  "/auth/login",
@@ -305,6 +327,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
  setSuccess(result.message);
  setPassword("");
  } else if (mode === "verify-email") {
+ if (token.trim().length >= 32) {
  const result = await authRequest<{
  message: string;
  }>("/auth/verify-email", {
@@ -313,6 +336,19 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
 
  setSuccess(result.message);
  setToken("");
+ } else {
+ const result = await authRequest<{
+ message: string;
+ }>("/auth/verify-email-otp", {
+ body: {
+ email: email.trim(),
+ otp: otp.trim(),
+ },
+ });
+
+ setSuccess(result.message);
+ router.push("/login?verified=1");
+ }
  }
  } catch (caught: unknown) {
  setError(
@@ -325,19 +361,50 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
  }
  }
 
+ async function handleResendOtp() {
+ if (busy || !email.trim()) {
+ return;
+ }
+
+ setError("");
+ setSuccess("");
+ setBusy(true);
+ try {
+ await authRequest<{ message: string }>("/auth/resend-verification", {
+ body: { email: email.trim() },
+ });
+ setSuccess("A new 6-digit OTP has been sent if your account is eligible.");
+ } catch (caught: unknown) {
+ setError(
+ caught instanceof Error
+ ? caught.message
+ : "Unable to resend OTP. Please try again.",
+ );
+ } finally {
+ setBusy(false);
+ }
+ }
+
+ const isRegisterOtp = mode === "register" && otpStep;
+
  const needsEmail =
- mode === "register" ||
+ (mode === "register" && !otpStep) ||
  mode === "login" ||
- mode === "forgot-password";
+ mode === "forgot-password" ||
+ (mode === "verify-email" && !token.trim());
 
  const needsPassword =
- mode === "register" ||
+ (mode === "register" && !otpStep) ||
  mode === "login" ||
  mode === "reset-password";
 
  const needsToken =
- mode === "verify-email" ||
- mode === "reset-password";
+ mode === "reset-password" ||
+ (mode === "verify-email" && Boolean(token.trim()));
+
+ const needsOtp =
+ isRegisterOtp ||
+ (mode === "verify-email" && !token.trim());
 
  return (
  <div className="space-y-5">
@@ -363,7 +430,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
 
  <Card>
  <CardHeader>
- <CardTitle>{copy[mode].button}</CardTitle>
+ <CardTitle>{isRegisterOtp ? "Verify your email" : copy[mode].button}</CardTitle>
  </CardHeader>
 
  <CardContent>
@@ -371,7 +438,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
  className="grid gap-4"
  onSubmit={handleSubmit}
  >
- {mode === "register" && (
+ {mode === "register" && !otpStep && (
  <>
  <label className="grid gap-2 text-sm font-medium">
  Display name
@@ -531,6 +598,43 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
  </label>
  )}
 
+ {needsOtp && (
+ <div className="grid gap-2">
+ {isRegisterOtp && (
+ <p className="text-xs leading-5 text-muted">
+ Sent to <strong className="text-foreground">{email.trim()}</strong>
+ </p>
+ )}
+ <label className="grid gap-2 text-sm font-medium">
+ 6-digit verification OTP
+ <Input
+ value={otp}
+ onChange={(event) =>
+ setOtp(event.target.value.replace(/\D/g, "").slice(0, 6))
+ }
+ inputMode="numeric"
+ pattern="\d{6}"
+ autoComplete="one-time-code"
+ maxLength={6}
+ required
+ placeholder="123456"
+ className="text-center font-mono text-lg tracking-[0.35em]"
+ />
+ </label>
+ <div className="flex items-center justify-between text-xs text-muted">
+ <span>Expires in 15 minutes</span>
+ <button
+ type="button"
+ disabled={busy || !email.trim()}
+ onClick={handleResendOtp}
+ className="font-medium text-accent hover:underline disabled:opacity-50"
+ >
+ Resend OTP
+ </button>
+ </div>
+ </div>
+ )}
+
  {error && (
  <div
  role="alert"
@@ -554,7 +658,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
  disabled={busy}
  className="mt-1 w-full"
  >
- {busy ? "Please wait..." : copy[mode].button}
+ {busy ? "Please wait..." : isRegisterOtp ? "Verify OTP" : copy[mode].button}
  {!busy && <Icon name="arrow-right" size={16} />}
  </Button>
 

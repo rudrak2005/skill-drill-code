@@ -10,7 +10,7 @@ import {
   UnauthorizedException,
 } from "@nestjs/common";
 import * as argon2 from "argon2";
-import { createHash, randomBytes } from "node:crypto";
+import { createHash, randomBytes, randomInt } from "node:crypto";
 import { getPrismaClient } from "@algoarenaai/database";
 import { EmailDeliveryService } from "./email-delivery.service.js";
 import type {
@@ -19,10 +19,12 @@ import type {
   RegisterDto,
   ResetPasswordDto,
   TokenDto,
+  VerifyEmailOtpDto,
 } from "./dto/auth.dto.js";
 
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const VERIFY_TTL_MS = 24 * 60 * 60 * 1000;
+const OTP_TTL_MS = 15 * 60 * 1000;
 const RESET_TTL_MS = 30 * 60 * 1000;
 const RETENTION_GRACE_MS = 30 * 24 * 60 * 60 * 1000;
 const RETENTION_SWEEP_INTERVAL_MS = 12 * 60 * 60 * 1000;
@@ -219,8 +221,8 @@ export class AuthService implements OnModuleInit, OnModuleDestroy {
       }
     }
 
-    const token = createOpaqueToken();
-    const tokenHash = sha256(token);
+    const otp = String(randomInt(100000, 1000000));
+    const tokenHash = sha256(`otp:${email}:${otp}`);
     const passwordHash = await argon2.hash(dto.password, {
       type: argon2.argon2id,
     });
@@ -253,7 +255,7 @@ export class AuthService implements OnModuleInit, OnModuleDestroy {
             emailVerificationTokens: {
               create: {
                 tokenHash,
-                expiresAt: new Date(Date.now() + VERIFY_TTL_MS),
+                expiresAt: new Date(Date.now() + OTP_TTL_MS),
               },
             },
           },
@@ -269,7 +271,7 @@ export class AuthService implements OnModuleInit, OnModuleDestroy {
         await this.emailDelivery.sendVerification(
           user.email,
           user.displayName,
-          token,
+          otp,
         );
       } catch {
         // Do not expose delivery details or verification tokens to clients.
@@ -352,6 +354,68 @@ export class AuthService implements OnModuleInit, OnModuleDestroy {
     return { message: "Email verified. You can now sign in." };
   }
 
+  async verifyEmailOtp(dto: VerifyEmailOtpDto): Promise<{ message: string }> {
+    const email = dto.email.trim().normalize("NFC").toLowerCase();
+    const tokenHash = sha256(`otp:${email}:${dto.otp.trim()}`);
+    const now = new Date();
+
+    const tokenRecord = await this.prisma.emailVerificationToken.findUnique({
+      where: { tokenHash },
+      select: {
+        id: true,
+        userId: true,
+        expiresAt: true,
+        usedAt: true,
+      },
+    });
+
+    if (
+      !tokenRecord ||
+      tokenRecord.usedAt ||
+      tokenRecord.expiresAt <= now
+    ) {
+      throw new BadRequestException(
+        "Invalid or expired verification OTP.",
+      );
+    }
+
+    await this.prisma.$transaction(async (tx) => {
+      const claimed = await tx.emailVerificationToken.updateMany({
+        where: {
+          id: tokenRecord.id,
+          usedAt: null,
+          expiresAt: { gt: now },
+        },
+        data: { usedAt: now },
+      });
+
+      if (claimed.count !== 1) {
+        throw new BadRequestException(
+          "Invalid or expired verification OTP.",
+        );
+      }
+
+      const activated = await tx.user.updateMany({
+        where: {
+          id: tokenRecord.userId,
+          status: "PENDING_VERIFICATION",
+        },
+        data: {
+          status: "ACTIVE",
+          emailVerifiedAt: now,
+        },
+      });
+
+      if (activated.count !== 1) {
+        throw new BadRequestException(
+          "This account cannot be verified with this OTP.",
+        );
+      }
+    });
+
+    return { message: "Email verified. You can now sign in." };
+  }
+
   async resendVerification(dto: EmailDto): Promise<{ message: string }> {
     const email = dto.email.trim().normalize("NFC").toLowerCase();
 
@@ -374,8 +438,8 @@ export class AuthService implements OnModuleInit, OnModuleDestroy {
       return { message: GENERIC_RECOVERY_MESSAGE };
     }
 
-    const token = createOpaqueToken();
-    const tokenHash = sha256(token);
+    const otp = String(randomInt(100000, 1000000));
+    const tokenHash = sha256(`otp:${user.email}:${otp}`);
     const now = new Date();
 
     await this.prisma.$transaction(async (tx) => {
@@ -391,7 +455,7 @@ export class AuthService implements OnModuleInit, OnModuleDestroy {
         data: {
           userId: user.id,
           tokenHash,
-          expiresAt: new Date(now.getTime() + VERIFY_TTL_MS),
+          expiresAt: new Date(now.getTime() + OTP_TTL_MS),
         },
       });
     });
@@ -400,7 +464,7 @@ export class AuthService implements OnModuleInit, OnModuleDestroy {
       await this.emailDelivery.sendVerification(
         user.email,
         user.displayName,
-        token,
+        otp,
       );
     } catch {
       this.logger.warn("Verification resend delivery failed.");

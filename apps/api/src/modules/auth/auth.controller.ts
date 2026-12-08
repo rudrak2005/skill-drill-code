@@ -32,6 +32,7 @@ import {
   RegisterDto,
   ResetPasswordDto,
   TokenDto,
+  VerifyEmailOtpDto,
 } from "./dto/auth.dto.js";
 import { AuthOriginGuard } from "./auth-origin.guard.js";
 
@@ -124,6 +125,15 @@ export class AuthController {
   @Throttle({ default: { limit: 10, ttl: 15 * 60 * 1000 } })
   verifyEmail(@Body() dto: TokenDto) {
     return this.authService.verifyEmail(dto);
+  }
+
+  @Public()
+  @UseGuards(AuthOriginGuard)
+  @Post("verify-email-otp")
+  @HttpCode(HttpStatus.OK)
+  @Throttle({ default: { limit: 10, ttl: 15 * 60 * 1000 } })
+  verifyEmailOtp(@Body() dto: VerifyEmailOtpDto) {
+    return this.authService.verifyEmailOtp(dto);
   }
 
   @Public()

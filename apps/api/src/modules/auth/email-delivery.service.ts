@@ -20,13 +20,30 @@ function escapeHtml(value: string): string {
   });
 }
 
+function parseSender(raw: string): { name?: string; email: string } {
+  const match = raw.match(/^\s*(.+?)\s*<([^>]+)>\s*$/);
+  if (match) {
+    return {
+      name: match[1].replace(/^["']|["']$/g, "").trim() || undefined,
+      email: match[2].trim(),
+    };
+  }
+  return { email: raw.trim() };
+}
+
 @Injectable()
 export class EmailDeliveryService implements OnModuleInit {
   private readonly logger = new Logger(EmailDeliveryService.name);
   private transporter: Transporter | null = null;
   private resendApiKey: string | null = null;
+  private brevoApiKey: string | null = null;
 
   onModuleInit(): void {
+    const brevoKey = process.env.BREVO_API_KEY?.trim();
+    if (brevoKey) {
+      this.brevoApiKey = brevoKey;
+    }
+
     const resendKey = process.env.RESEND_API_KEY?.trim();
     if (resendKey) {
       this.resendApiKey = resendKey;
@@ -36,10 +53,10 @@ export class EmailDeliveryService implements OnModuleInit {
     const production = process.env.NODE_ENV === "production";
 
     if (!host) {
-      if (!this.resendApiKey) {
+      if (!this.resendApiKey && !this.brevoApiKey) {
         if (production) {
           throw new Error(
-            "RESEND_API_KEY or SMTP_HOST must be configured in production.",
+            "BREVO_API_KEY, RESEND_API_KEY, or SMTP_HOST must be configured in production.",
           );
         }
 
@@ -70,23 +87,23 @@ export class EmailDeliveryService implements OnModuleInit {
   async sendVerification(
     email: string,
     displayName: string,
-    token: string,
+    otp: string,
   ): Promise<void> {
-    const link = this.buildLink("/verify-email", token);
+    const origin = process.env.APP_ORIGIN ?? "http://localhost:3000";
+    const verifyUrl = new URL("/verify-email", origin).toString();
 
     await this.send({
       to: email,
-      subject: "Verify your SkillDrillCode account",
-      text: `Hello ${displayName}, verify your account using this link: ${link}`,
+      subject: `${otp} is your SkillDrillCode verification code`,
+      text: `Hello ${displayName}, your SkillDrillCode verification OTP is: ${otp}. This code expires in 15 minutes.`,
       html: `
         <p>Hello ${escapeHtml(displayName)},</p>
-        <p>Verify your SkillDrillCode account to finish registration.</p>
-        <p><a href="${escapeHtml(link)}">Verify email address</a></p>
-        <p>This link expires in 24 hours. If you did not create this account,
-        you can ignore this message.</p>
+        <p>Use the 6-digit verification code below to finish creating your SkillDrillCode account:</p>
+        <p style="font-size:28px;font-weight:700;letter-spacing:6px;margin:16px 0;color:#111827;">${escapeHtml(otp)}</p>
+        <p>This code expires in 15 minutes. If you did not create this account, you can ignore this message.</p>
       `,
       developmentEvent: "auth.email.verification.dev",
-      link,
+      link: `${verifyUrl} (OTP: ${otp})`,
     });
   }
 
@@ -128,6 +145,51 @@ export class EmailDeliveryService implements OnModuleInit {
     developmentEvent: string;
     link: string;
   }): Promise<void> {
+    if (this.brevoApiKey) {
+      const rawFrom =
+        process.env.BREVO_FROM?.trim() ||
+        process.env.SMTP_FROM?.trim() ||
+        "";
+      if (!rawFrom) {
+        this.logger.warn("BREVO_API_KEY is set but BREVO_FROM/SMTP_FROM is missing.");
+      } else {
+        try {
+          const sender = parseSender(rawFrom);
+          const res = await fetch("https://api.brevo.com/v3/smtp/email", {
+            method: "POST",
+            headers: {
+              "api-key": this.brevoApiKey,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              sender: sender.name
+                ? { name: sender.name, email: sender.email }
+                : { email: sender.email },
+              to: [{ email: options.to }],
+              subject: options.subject,
+              textContent: options.text,
+              htmlContent: options.html,
+            }),
+            signal: AbortSignal.timeout(10_000),
+          });
+
+          if (!res.ok) {
+            const errText = await res.text().catch(() => "");
+            this.logger.warn(`Brevo HTTP ${res.status}: ${errText.slice(0, 180)}`);
+            throw new Error(`Brevo HTTP ${res.status}`);
+          }
+          return;
+        } catch {
+          this.logger.warn("Auth email delivery via Brevo failed; checking fallback.");
+          if (!this.resendApiKey && !this.transporter) {
+            throw new ServiceUnavailableException(
+              "Email delivery is temporarily unavailable.",
+            );
+          }
+        }
+      }
+    }
+
     if (this.resendApiKey) {
       const from =
         process.env.RESEND_FROM?.trim() ||
