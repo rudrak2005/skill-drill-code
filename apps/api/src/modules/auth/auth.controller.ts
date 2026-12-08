@@ -1,4 +1,4 @@
-import { randomBytes } from "node:crypto";
+import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import {
   Body,
   Controller,
@@ -44,6 +44,29 @@ function requestMetadata(request: Request) {
     userAgent: request.get("user-agent") ?? undefined,
     ipAddress: request.ip ?? undefined,
   };
+}
+
+function signOAuthState(secret: string): string {
+  const nonce = randomBytes(16).toString("base64url");
+  const ts = String(Date.now());
+  const payload = `${nonce}.${ts}`;
+  const sig = createHmac("sha256", secret).update(payload).digest("base64url");
+  return `${payload}.${sig}`;
+}
+
+function verifyOAuthState(state: string, secret: string): boolean {
+  const parts = state.split(".");
+  if (parts.length !== 3) return false;
+  const [nonce, tsStr, sig] = parts;
+  if (!nonce || !tsStr || !sig) return false;
+  const ts = Number(tsStr);
+  if (!Number.isFinite(ts) || Date.now() - ts > 10 * 60 * 1000) return false;
+  const expected = createHmac("sha256", secret)
+    .update(`${nonce}.${tsStr}`)
+    .digest("base64url");
+  const a = Buffer.from(sig);
+  const b = Buffer.from(expected);
+  return a.length === b.length && timingSafeEqual(a, b);
 }
 
 @Controller("auth")
@@ -100,8 +123,10 @@ export class AuthController {
     const clientId = (process.env.GOOGLE_CLIENT_ID ?? "").trim();
     const clientSecret = (process.env.GOOGLE_CLIENT_SECRET ?? "").trim();
     const callbackUrl = (
-      process.env.GOOGLE_CALLBACK_URL ??
-      "http://localhost:4000/api/v1/auth/google/callback"
+      process.env.GOOGLE_CALLBACK_URL?.trim() ||
+      (process.env.NODE_ENV === "production"
+        ? `${webOrigin}/api/v1/auth/google/callback`
+        : "http://localhost:4000/api/v1/auth/google/callback")
     ).trim();
 
     if (!clientId || !clientSecret) {
@@ -109,14 +134,7 @@ export class AuthController {
       return;
     }
 
-    const state = randomBytes(24).toString("base64url");
-    response.cookie("aa_google_oauth_state", state, {
-      httpOnly: true,
-      sameSite: "lax",
-      secure: process.env.NODE_ENV === "production",
-      maxAge: 10 * 60 * 1000,
-      path: "/api/v1/auth/google",
-    });
+    const state = signOAuthState(clientSecret);
 
     const params = new URLSearchParams({
       client_id: clientId,
@@ -140,23 +158,22 @@ export class AuthController {
     @Res() response: Response,
   ) {
     const webOrigin = (process.env.WEB_ORIGIN ?? "http://localhost:3000").replace(/\/+$/, "");
-    const savedState = request.cookies?.aa_google_oauth_state;
-    response.clearCookie("aa_google_oauth_state", { path: "/api/v1/auth/google" });
-
-    if (oauthError || !code || !state || !savedState || state !== savedState) {
-      response.redirect(`${webOrigin}/login?error=google_auth_failed`);
-      return;
-    }
-
     const clientId = (process.env.GOOGLE_CLIENT_ID ?? "").trim();
     const clientSecret = (process.env.GOOGLE_CLIENT_SECRET ?? "").trim();
     const callbackUrl = (
-      process.env.GOOGLE_CALLBACK_URL ??
-      "http://localhost:4000/api/v1/auth/google/callback"
+      process.env.GOOGLE_CALLBACK_URL?.trim() ||
+      (process.env.NODE_ENV === "production"
+        ? `${webOrigin}/api/v1/auth/google/callback`
+        : "http://localhost:4000/api/v1/auth/google/callback")
     ).trim();
 
     if (!clientId || !clientSecret) {
       response.redirect(`${webOrigin}/login?error=google_not_configured`);
+      return;
+    }
+
+    if (oauthError || !code || !state || !verifyOAuthState(state, clientSecret)) {
+      response.redirect(`${webOrigin}/login?error=google_auth_failed`);
       return;
     }
 

@@ -30,22 +30,23 @@ export class EmailDeliveryService implements OnModuleInit {
     const resendKey = process.env.RESEND_API_KEY?.trim();
     if (resendKey) {
       this.resendApiKey = resendKey;
-      return;
     }
 
-    const host = process.env.SMTP_HOST;
+    const host = process.env.SMTP_HOST?.trim();
     const production = process.env.NODE_ENV === "production";
 
     if (!host) {
-      if (production) {
-        throw new Error(
-          "RESEND_API_KEY or SMTP_HOST must be configured in production.",
+      if (!this.resendApiKey) {
+        if (production) {
+          throw new Error(
+            "RESEND_API_KEY or SMTP_HOST must be configured in production.",
+          );
+        }
+
+        this.logger.warn(
+          "Email provider is not configured. Auth emails will use development-only terminal links.",
         );
       }
-
-      this.logger.warn(
-        "Email provider is not configured. Auth emails will use development-only terminal links.",
-      );
       return;
     }
 
@@ -155,10 +156,13 @@ export class EmailDeliveryService implements OnModuleInit {
         }
         return;
       } catch {
-        this.logger.error("Auth email delivery via Resend failed.");
-        throw new ServiceUnavailableException(
-          "Email delivery is temporarily unavailable.",
-        );
+        this.logger.warn("Auth email delivery via Resend failed; checking SMTP fallback.");
+        if (!this.transporter) {
+          this.logger.error("Auth email delivery via Resend failed and no SMTP fallback is configured.");
+          throw new ServiceUnavailableException(
+            "Email delivery is temporarily unavailable.",
+          );
+        }
       }
     }
 
