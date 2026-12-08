@@ -152,6 +152,8 @@ export class EmailDeliveryService implements OnModuleInit {
         });
 
         if (!res.ok) {
+          const errText = await res.text().catch(() => "");
+          this.logger.warn(`Resend HTTP ${res.status}: ${errText.slice(0, 180)}`);
           throw new Error(`Resend HTTP ${res.status}`);
         }
         return;
@@ -198,9 +200,10 @@ export class EmailDeliveryService implements OnModuleInit {
         text: options.text,
         html: options.html,
       });
-    } catch {
+    } catch (err) {
       // Never log the email body, recipient, or raw token here.
-      this.logger.error("Auth email delivery failed.");
+      const msg = err instanceof Error ? err.message : "unknown";
+      this.logger.error(`Auth email delivery failed via SMTP: ${msg.slice(0, 180)}`);
       throw new ServiceUnavailableException(
         "Email delivery is temporarily unavailable.",
       );

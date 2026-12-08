@@ -191,13 +191,33 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
  useEffect(() => {
  const params = new URLSearchParams(window.location.search);
  const oauthError = params.get("error");
+ const handoff = params.get("google_handoff");
+ if (handoff) {
+   setBusy(true);
+   authRequest<{ ok: boolean; isNewUser?: boolean }>("/auth/google/exchange", {
+     body: { handoff },
+   })
+     .then((res) => {
+       if (res.ok) {
+         router.replace(res.isNewUser ? "/onboarding" : "/home");
+         router.refresh();
+       } else {
+         setError("Google Sign-In session expired. Please try again.");
+       }
+     })
+     .catch(() => {
+       setError("Google Sign-In could not be completed. Please try again.");
+     })
+     .finally(() => setBusy(false));
+   return;
+ }
  if (oauthError === "google_not_configured") {
    // eslint-disable-next-line react-hooks/set-state-in-effect
    setError("Google Sign-In needs GOOGLE_CLIENT_ID configured in .env on the API server.");
  } else if (oauthError === "google_auth_failed") {
    setError("Google Sign-In could not be completed. Please try again.");
  }
- }, []);
+ }, [router]);
 
  async function handleSubmit(
  event: FormEvent<HTMLFormElement>,
@@ -578,9 +598,23 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
  </span>
  <div className="flex-grow border-t border-border" />
  </div>
- <a
- href={`${API_BASE_URL}/auth/google`}
- className="inline-flex h-10 w-full items-center justify-center gap-2.5 rounded-xl border border-border bg-surface-muted px-4 text-sm font-semibold text-foreground transition hover:border-accent hover:bg-surface"
+ <button
+ type="button"
+ disabled={busy}
+ onClick={async () => {
+   setError("");
+   setBusy(true);
+   try {
+     const res = await authRequest<{ url: string }>("/auth/google/url", {
+       method: "GET",
+     });
+     window.location.href = res.url;
+   } catch {
+     setError("Unable to start Google Sign-In. Please try again.");
+     setBusy(false);
+   }
+ }}
+ className="inline-flex h-10 w-full items-center justify-center gap-2.5 rounded-xl border border-border bg-surface-muted px-4 text-sm font-semibold text-foreground transition hover:border-accent hover:bg-surface disabled:opacity-60"
  >
  <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
  <path
@@ -601,7 +635,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
  />
  </svg>
  {mode === "register" ? "Sign up with Google" : "Continue with Google"}
- </a>
+ </button>
  </div>
  )}
  </form>

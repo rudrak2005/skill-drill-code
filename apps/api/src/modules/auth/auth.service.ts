@@ -817,6 +817,42 @@ export class AuthService implements OnModuleInit, OnModuleDestroy {
     return { session, isNewUser: true };
   }
 
+  async issueSessionForUserId(
+    userId: string,
+    metadata: RequestMetadata,
+  ): Promise<IssuedSession> {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        id: true,
+        email: true,
+        displayName: true,
+        passwordHash: true,
+        status: true,
+        emailVerifiedAt: true,
+        profile: { select: { username: true } },
+        roles: {
+          select: {
+            role: {
+              select: {
+                code: true,
+                permissions: {
+                  select: {
+                    permission: { select: { code: true } },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    });
+    if (!user || user.status === "SUSPENDED" || user.status === "DELETED") {
+      throw new UnauthorizedException("This account is not active.");
+    }
+    return this.issueSession(user, metadata);
+  }
+
   private async issueSession(
     user: AuthUserRecord,
     metadata: RequestMetadata,

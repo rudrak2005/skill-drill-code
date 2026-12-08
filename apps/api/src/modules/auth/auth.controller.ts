@@ -69,6 +69,37 @@ function verifyOAuthState(state: string, secret: string): boolean {
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
+function signHandoffToken(
+  userId: string,
+  isNewUser: boolean,
+  secret: string,
+): string {
+  const exp = String(Date.now() + 2 * 60 * 1000);
+  const flag = isNewUser ? "1" : "0";
+  const payload = `${userId}.${flag}.${exp}`;
+  const sig = createHmac("sha256", secret).update(payload).digest("base64url");
+  return `${payload}.${sig}`;
+}
+
+function verifyHandoffToken(
+  token: string,
+  secret: string,
+): { userId: string; isNewUser: boolean } | null {
+  const parts = token.split(".");
+  if (parts.length !== 4) return null;
+  const [userId, flag, expStr, sig] = parts;
+  if (!userId || !flag || !expStr || !sig) return null;
+  const exp = Number(expStr);
+  if (!Number.isFinite(exp) || Date.now() > exp) return null;
+  const expected = createHmac("sha256", secret)
+    .update(`${userId}.${flag}.${expStr}`)
+    .digest("base64url");
+  const a = Buffer.from(sig);
+  const b = Buffer.from(expected);
+  if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
+  return { userId, isNewUser: flag === "1" };
+}
+
 @Controller("auth")
 export class AuthController {
   constructor(
@@ -111,6 +142,66 @@ export class AuthController {
     const clientSecret = (process.env.GOOGLE_CLIENT_SECRET ?? "").trim();
     return {
       configured: Boolean(clientId && clientSecret),
+    };
+  }
+
+  @Public()
+  @Get("google/url")
+  googleAuthUrl() {
+    const webOrigin = (process.env.WEB_ORIGIN ?? "http://localhost:3000").replace(/\/+$/, "");
+    const clientId = (process.env.GOOGLE_CLIENT_ID ?? "").trim();
+    const clientSecret = (process.env.GOOGLE_CLIENT_SECRET ?? "").trim();
+    const callbackUrl = (
+      process.env.GOOGLE_CALLBACK_URL?.trim() ||
+      (process.env.NODE_ENV === "production"
+        ? `${webOrigin}/api/v1/auth/google/callback`
+        : "http://localhost:4000/api/v1/auth/google/callback")
+    ).trim();
+
+    if (!clientId || !clientSecret) {
+      return { url: `${webOrigin}/login?error=google_not_configured` };
+    }
+
+    const state = signOAuthState(clientSecret);
+    const params = new URLSearchParams({
+      client_id: clientId,
+      redirect_uri: callbackUrl,
+      response_type: "code",
+      scope: "openid email profile",
+      state,
+      prompt: "select_account",
+    });
+
+    return {
+      url: `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`,
+    };
+  }
+
+  @Public()
+  @Post("google/exchange")
+  @HttpCode(HttpStatus.OK)
+  async googleExchange(
+    @Body() body: { handoff?: string },
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    const clientSecret = (process.env.GOOGLE_CLIENT_SECRET ?? "").trim();
+    const parsed =
+      body?.handoff && clientSecret
+        ? verifyHandoffToken(body.handoff, clientSecret)
+        : null;
+    if (!parsed) {
+      return { ok: false };
+    }
+    const session = await this.authService.issueSessionForUserId(
+      parsed.userId,
+      requestMetadata(request),
+    );
+    setSessionCookie(response, session);
+    return {
+      ok: true,
+      isNewUser: parsed.isNewUser,
+      user: session.user,
     };
   }
 
@@ -234,7 +325,10 @@ export class AuthController {
       );
 
       setSessionCookie(response, session);
-      response.redirect(`${webOrigin}${isNewUser ? "/onboarding" : "/home"}`);
+      const handoff = signHandoffToken(session.user.id, isNewUser, clientSecret);
+      response.redirect(
+        `${webOrigin}/login?google_handoff=${encodeURIComponent(handoff)}`,
+      );
     } catch {
       response.redirect(`${webOrigin}/login?error=google_auth_failed`);
     }
