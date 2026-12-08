@@ -110,23 +110,23 @@ export class EmailDeliveryService implements OnModuleInit {
   async sendPasswordReset(
     email: string,
     displayName: string,
-    token: string,
+    otp: string,
   ): Promise<void> {
-    const link = this.buildLink("/reset-password", token);
+    const origin = process.env.APP_ORIGIN ?? "http://localhost:3000";
+    const resetUrl = new URL("/reset-password", origin).toString();
 
     await this.send({
       to: email,
-      subject: "Reset your SkillDrillCode password",
-      text: `Hello ${displayName}, reset your password using this link: ${link}`,
+      subject: `${otp} is your SkillDrillCode password reset code`,
+      text: `Hello ${displayName}, your SkillDrillCode password reset OTP is: ${otp}. This code expires in 15 minutes.`,
       html: `
         <p>Hello ${escapeHtml(displayName)},</p>
-        <p>A password reset was requested for your SkillDrillCode account.</p>
-        <p><a href="${escapeHtml(link)}">Reset password</a></p>
-        <p>This link expires in 30 minutes. If you did not request a reset,
-        ignore this message.</p>
+        <p>Use the 6-digit verification code below to reset your SkillDrillCode password:</p>
+        <p style="font-size:28px;font-weight:700;letter-spacing:6px;margin:16px 0;color:#111827;">${escapeHtml(otp)}</p>
+        <p>This code expires in 15 minutes. If you did not request a password reset, you can ignore this message.</p>
       `,
       developmentEvent: "auth.email.password-reset.dev",
-      link,
+      link: `${resetUrl} (OTP: ${otp})`,
     });
   }
 

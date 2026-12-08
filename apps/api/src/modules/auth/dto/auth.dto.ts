@@ -107,3 +107,26 @@ export class ResetPasswordDto extends TokenDto {
   @MaxLength(128)
   newPassword!: string;
 }
+
+export class ResetPasswordOtpDto {
+  @Transform(({ value }) =>
+    typeof value === "string" ? value.trim().normalize("NFC").toLowerCase() : value,
+  )
+  @IsEmail()
+  @MaxLength(254)
+  email!: string;
+
+  @Transform(({ value }) =>
+    typeof value === "string" ? value.trim() : value,
+  )
+  @IsString()
+  @Matches(/^\d{6}$/, {
+    message: "OTP must be a 6-digit code.",
+  })
+  otp!: string;
+
+  @IsString()
+  @MinLength(12)
+  @MaxLength(128)
+  newPassword!: string;
+}

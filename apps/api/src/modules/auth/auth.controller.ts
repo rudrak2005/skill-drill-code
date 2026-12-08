@@ -31,6 +31,7 @@ import {
   LoginDto,
   RegisterDto,
   ResetPasswordDto,
+  ResetPasswordOtpDto,
   TokenDto,
   VerifyEmailOtpDto,
 } from "./dto/auth.dto.js";
@@ -421,6 +422,15 @@ export class AuthController {
   @Throttle({ default: { limit: 5, ttl: 15 * 60 * 1000 } })
   resetPassword(@Body() dto: ResetPasswordDto) {
     return this.authService.resetPassword(dto);
+  }
+
+  @Public()
+  @UseGuards(AuthOriginGuard)
+  @Post("reset-password-otp")
+  @HttpCode(HttpStatus.OK)
+  @Throttle({ default: { limit: 5, ttl: 15 * 60 * 1000 } })
+  resetPasswordOtp(@Body() dto: ResetPasswordOtpDto) {
+    return this.authService.resetPasswordOtp(dto);
   }
 
   @Get("me")

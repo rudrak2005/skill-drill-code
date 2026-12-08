@@ -18,6 +18,7 @@ import type {
   LoginDto,
   RegisterDto,
   ResetPasswordDto,
+  ResetPasswordOtpDto,
   TokenDto,
   VerifyEmailOtpDto,
 } from "./dto/auth.dto.js";
@@ -656,8 +657,8 @@ export class AuthService implements OnModuleInit, OnModuleDestroy {
       return { message: GENERIC_RECOVERY_MESSAGE };
     }
 
-    const token = createOpaqueToken();
-    const tokenHash = sha256(token);
+    const otp = String(randomInt(100000, 1000000));
+    const tokenHash = sha256(`reset-otp:${user.email}:${otp}`);
     const now = new Date();
 
     await this.prisma.$transaction(async (tx) => {
@@ -673,7 +674,7 @@ export class AuthService implements OnModuleInit, OnModuleDestroy {
         data: {
           userId: user.id,
           tokenHash,
-          expiresAt: new Date(now.getTime() + RESET_TTL_MS),
+          expiresAt: new Date(now.getTime() + OTP_TTL_MS),
         },
       });
     });
@@ -682,7 +683,7 @@ export class AuthService implements OnModuleInit, OnModuleDestroy {
       await this.emailDelivery.sendPasswordReset(
         user.email,
         user.displayName,
-        token,
+        otp,
       );
     } catch {
       // Keep the response generic to prevent account enumeration.
@@ -744,6 +745,80 @@ export class AuthService implements OnModuleInit, OnModuleDestroy {
       });
 
       // A reset password invalidates every existing browser session.
+      await tx.session.updateMany({
+        where: {
+          userId: tokenRecord.userId,
+          revokedAt: null,
+        },
+        data: { revokedAt: now },
+      });
+
+      await tx.passwordResetToken.updateMany({
+        where: {
+          userId: tokenRecord.userId,
+          usedAt: null,
+        },
+        data: { usedAt: now },
+      });
+    });
+
+    return {
+      message: "Password updated. Please sign in with your new password.",
+    };
+  }
+
+  async resetPasswordOtp(
+    dto: ResetPasswordOtpDto,
+  ): Promise<{ message: string }> {
+    const email = dto.email.trim().normalize("NFC").toLowerCase();
+    const tokenHash = sha256(`reset-otp:${email}:${dto.otp.trim()}`);
+    const now = new Date();
+
+    const tokenRecord = await this.prisma.passwordResetToken.findUnique({
+      where: { tokenHash },
+      select: {
+        id: true,
+        userId: true,
+        expiresAt: true,
+        usedAt: true,
+      },
+    });
+
+    if (
+      !tokenRecord ||
+      tokenRecord.usedAt ||
+      tokenRecord.expiresAt <= now
+    ) {
+      throw new BadRequestException(
+        "Invalid or expired password reset OTP.",
+      );
+    }
+
+    const passwordHash = await argon2.hash(dto.newPassword, {
+      type: argon2.argon2id,
+    });
+
+    await this.prisma.$transaction(async (tx) => {
+      const claimed = await tx.passwordResetToken.updateMany({
+        where: {
+          id: tokenRecord.id,
+          usedAt: null,
+          expiresAt: { gt: now },
+        },
+        data: { usedAt: now },
+      });
+
+      if (claimed.count !== 1) {
+        throw new BadRequestException(
+          "Invalid or expired password reset OTP.",
+        );
+      }
+
+      await tx.user.update({
+        where: { id: tokenRecord.userId },
+        data: { passwordHash },
+      });
+
       await tx.session.updateMany({
         where: {
           userId: tokenRecord.userId,

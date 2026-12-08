@@ -196,6 +196,8 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
  if (mode === "login" && params.get("verified") === "1") {
    // eslint-disable-next-line react-hooks/set-state-in-effect
    setSuccess("Email verified. You can now sign in.");
+ } else if (mode === "login" && params.get("reset") === "1") {
+   setSuccess("Password updated. Please sign in with your new password.");
  }
  if (handoff) {
    setBusy(true);
@@ -305,7 +307,8 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
  router.replace(destination);
  router.refresh();
  } else if (mode === "forgot-password") {
- const result = await authRequest<{
+ if (!otpStep) {
+ await authRequest<{
  message: string;
  }>("/auth/forgot-password", {
  body: {
@@ -313,8 +316,27 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
  },
  });
 
+ setOtpStep(true);
+ setOtp("");
+ setPassword("");
+ setSuccess("If an eligible account exists, a 6-digit reset OTP has been sent to your email.");
+ } else {
+ const result = await authRequest<{
+ message: string;
+ }>("/auth/reset-password-otp", {
+ body: {
+ email: email.trim(),
+ otp: otp.trim(),
+ newPassword: password,
+ },
+ });
+
  setSuccess(result.message);
+ setPassword("");
+ router.push("/login?reset=1");
+ }
  } else if (mode === "reset-password") {
+ if (token.trim().length >= 32) {
  const result = await authRequest<{
  message: string;
  }>("/auth/reset-password", {
@@ -326,6 +348,21 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
 
  setSuccess(result.message);
  setPassword("");
+ } else {
+ const result = await authRequest<{
+ message: string;
+ }>("/auth/reset-password-otp", {
+ body: {
+ email: email.trim(),
+ otp: otp.trim(),
+ newPassword: password,
+ },
+ });
+
+ setSuccess(result.message);
+ setPassword("");
+ router.push("/login?reset=1");
+ }
  } else if (mode === "verify-email") {
  if (token.trim().length >= 32) {
  const result = await authRequest<{
@@ -370,7 +407,11 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
  setSuccess("");
  setBusy(true);
  try {
- await authRequest<{ message: string }>("/auth/resend-verification", {
+ const endpoint =
+ mode === "forgot-password" || mode === "reset-password"
+ ? "/auth/forgot-password"
+ : "/auth/resend-verification";
+ await authRequest<{ message: string }>(endpoint, {
  body: { email: email.trim() },
  });
  setSuccess("A new 6-digit OTP has been sent if your account is eligible.");
@@ -386,25 +427,29 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
  }
 
  const isRegisterOtp = mode === "register" && otpStep;
+ const isForgotOtp = mode === "forgot-password" && otpStep;
 
  const needsEmail =
  (mode === "register" && !otpStep) ||
  mode === "login" ||
- mode === "forgot-password" ||
- (mode === "verify-email" && !token.trim());
+ (mode === "forgot-password" && !otpStep) ||
+ (mode === "verify-email" && !token.trim()) ||
+ (mode === "reset-password" && !token.trim());
 
  const needsPassword =
  (mode === "register" && !otpStep) ||
  mode === "login" ||
+ isForgotOtp ||
  mode === "reset-password";
 
  const needsToken =
- mode === "reset-password" ||
- (mode === "verify-email" && Boolean(token.trim()));
+ (mode === "reset-password" || mode === "verify-email") &&
+ Boolean(token.trim());
 
  const needsOtp =
  isRegisterOtp ||
- (mode === "verify-email" && !token.trim());
+ isForgotOtp ||
+ ((mode === "verify-email" || mode === "reset-password") && !token.trim());
 
  return (
  <div className="space-y-5">
@@ -430,7 +475,13 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
 
  <Card>
  <CardHeader>
- <CardTitle>{isRegisterOtp ? "Verify your email" : copy[mode].button}</CardTitle>
+ <CardTitle>
+ {isRegisterOtp
+ ? "Verify your email"
+ : isForgotOtp
+ ? "Reset password"
+ : copy[mode].button}
+ </CardTitle>
  </CardHeader>
 
  <CardContent>
@@ -550,7 +601,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
 
  {needsPassword && (
  <label className="grid gap-2 text-sm font-medium">
- {mode === "reset-password"
+ {mode === "reset-password" || isForgotOtp
  ? "New password"
  : "Password"}
 
@@ -600,7 +651,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
 
  {needsOtp && (
  <div className="grid gap-2">
- {isRegisterOtp && (
+ {(isRegisterOtp || isForgotOtp) && (
  <p className="text-xs leading-5 text-muted">
  Sent to <strong className="text-foreground">{email.trim()}</strong>
  </p>
@@ -658,7 +709,13 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
  disabled={busy}
  className="mt-1 w-full"
  >
- {busy ? "Please wait..." : isRegisterOtp ? "Verify OTP" : copy[mode].button}
+ {busy
+ ? "Please wait..."
+ : isRegisterOtp
+ ? "Verify OTP"
+ : isForgotOtp
+ ? "Update password"
+ : copy[mode].button}
  {!busy && <Icon name="arrow-right" size={16} />}
  </Button>
 
