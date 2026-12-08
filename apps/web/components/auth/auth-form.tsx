@@ -10,7 +10,7 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 
-import { API_BASE_URL, authRequest } from "../../lib/auth-api";
+import { authRequest } from "../../lib/auth-api";
 import { BrandMark } from "../ui/brand-logo";
 import { Button } from "../ui/button";
 import { Icon } from "../ui/icons";
@@ -163,7 +163,6 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
  const [username, setUsername] = useState("");
  const [usernameEdited, setUsernameEdited] = useState(false);
  const [email, setEmail] = useState("");
- const [dpdpConsent, setDpdpConsent] = useState(false);
  const [password, setPassword] = useState("");
  const [token, setToken] = useState("");
  const [showPassword, setShowPassword] = useState(false);
@@ -550,36 +549,6 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
  </div>
  )}
 
- {mode === "register" && (
- <div className="space-y-2 rounded-xl border border-border bg-surface-muted/60 p-3 text-xs leading-5 text-muted">
- <p className="font-medium text-foreground">
- Data &amp; Privacy Notice (DPDP):
- </p>
- <p>
- We collect your <strong className="text-foreground">name</strong>,{" "}
- <strong className="text-foreground">email</strong>, and{" "}
- <strong className="text-foreground">practice submissions</strong> solely
- to create your account, verify your email, and evaluate code. You can
- access, delete, or withdraw consent anytime in{" "}
- <AuthLink href="/privacy">Privacy Policy</AuthLink> or{" "}
- <AuthLink href="/support">Support</AuthLink>.
- </p>
- <label className="flex cursor-pointer items-start gap-2 pt-1 text-foreground">
- <input
- type="checkbox"
- required
- checked={dpdpConsent}
- onChange={(event) => setDpdpConsent(event.target.checked)}
- className="mt-0.5 size-4 rounded border-border accent-accent"
- />
- <span>
- I confirm I am 18+ (or have verifiable parental consent) and agree
- to this data notice.
- </span>
- </label>
- </div>
- )}
-
  <Button
  type="submit"
  disabled={busy}
@@ -677,12 +646,6 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
  )}
  </CardContent>
  </Card>
-
- <p className="text-center text-xs leading-5 text-muted">
- Your account credentials are sent to the SkillDrillCode API
- over the configured connection. Passwords are never stored
- as plain text.
- </p>
  </div>
  );
 }
