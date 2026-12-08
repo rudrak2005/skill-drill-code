@@ -323,7 +323,7 @@ export function TopicFlowBoard({
                                     href={`/problems/${encodeURIComponent(problem.slug)}`}
                                     className={`group flex w-[132px] flex-col justify-between rounded-lg border p-1.5 transition hover:-translate-y-0.5 hover:border-accent hover:shadow-xs ${
                                       isSolved
-                                        ? "border-emerald-500/70 bg-emerald-500/10"
+                                        ? "border-emerald-600/80 bg-emerald-500/25 dark:border-emerald-500/70 dark:bg-emerald-900/45"
                                         : isFailed
                                           ? "border-amber-500/70 bg-amber-500/10"
                                           : "border-border bg-surface"

@@ -76,7 +76,7 @@ interface SkillGraphResponse {
 function getTierBadgeClass(tier: string) {
   switch (tier.toLowerCase()) {
     case "grandmaster":
-      return "border-purple-500/30 bg-purple-500/10 text-purple-600 dark:text-purple-400";
+      return "border-accent/40 bg-accent-soft text-accent";
     case "master":
       return "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400";
     case "proficient":

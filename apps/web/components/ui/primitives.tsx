@@ -16,11 +16,15 @@ export type BadgeVariant =
   | "outline";
 
 const badgeStyles: Record<BadgeVariant, string> = {
-  default: "bg-surface-muted text-muted",
-  success: "bg-emerald-50 text-emerald-800",
-  warning: "bg-amber-50 text-amber-800",
-  danger: "bg-rose-50 text-rose-800",
-  info: "bg-blue-50 text-blue-800",
+  default: "bg-surface-muted text-muted border border-border/60",
+  success:
+    "border border-emerald-200/80 bg-emerald-50 text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/60 dark:text-emerald-300",
+  warning:
+    "border border-amber-200/80 bg-amber-50 text-amber-800 dark:border-amber-800/60 dark:bg-amber-950/60 dark:text-amber-300",
+  danger:
+    "border border-rose-200/80 bg-rose-50 text-rose-800 dark:border-rose-800/60 dark:bg-rose-950/60 dark:text-rose-300",
+  info:
+    "border border-blue-200/80 bg-blue-50 text-blue-800 dark:border-blue-800/60 dark:bg-blue-950/60 dark:text-blue-300",
   outline: "border border-border bg-transparent text-muted",
 };
 

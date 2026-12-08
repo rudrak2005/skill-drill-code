@@ -32,12 +32,12 @@ function getStrategyBadge(strategy: string) {
       return {
         label: "Weak Topic Reinforcement",
         classes: "border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400",
-        icon: "⚡",
+        icon: "!",
       };
     case "SPACED_REVIEW":
       return {
         label: "Spaced Repetition Review",
-        classes: "border-purple-500/30 bg-purple-500/10 text-purple-600 dark:text-purple-400",
+        classes: "border-accent/30 bg-accent-soft text-accent",
         icon: "↻",
       };
     case "DIFFICULTY_STEP_UP":

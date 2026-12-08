@@ -266,7 +266,7 @@ function writeSessionCache<T>(key: string, data: T): void {
 }
 
 export async function listAllPublishedProblems(
-  signal?: AbortSignal,
+  _signal?: AbortSignal,
 ): Promise<ProblemSummary[]> {
   if (allProblemsCache && Date.now() - allProblemsCache.ts < CACHE_TTL_MS) {
     return allProblemsCache.data;
@@ -282,9 +282,17 @@ export async function listAllPublishedProblems(
 
   allProblemsInFlight = (async () => {
     try {
-      const catalogPayload = await requestJson("/problems/catalog", signal);
-      if (isRecord(catalogPayload) && Array.isArray(catalogPayload.data)) {
-        const items = catalogPayload.data as unknown as ProblemSummary[];
+      const catalogPayload = await requestJson("/problems/catalog");
+      const rawItems =
+        isRecord(catalogPayload) && Array.isArray(catalogPayload.data)
+          ? catalogPayload.data
+          : isRecord(catalogPayload) &&
+              isRecord(catalogPayload.data) &&
+              Array.isArray(catalogPayload.data.data)
+            ? catalogPayload.data.data
+            : null;
+      if (rawItems) {
+        const items = rawItems as unknown as ProblemSummary[];
         allProblemsCache = { ts: Date.now(), data: items };
         writeSessionCache(CATALOG_STORAGE_KEY, items);
         return items;
@@ -293,7 +301,7 @@ export async function listAllPublishedProblems(
       // Fallback to paginated listing if catalog endpoint is unavailable
     }
 
-    const first = await listPublicProblems({ page: 1, limit: 50 }, signal);
+    const first = await listPublicProblems({ page: 1, limit: 50 });
     const collected = [...first.data];
     const totalPages = first.pagination.totalPages;
     if (totalPages > 1) {
@@ -302,7 +310,7 @@ export async function listAllPublishedProblems(
       for (let i = 0; i < remaining.length; i += BATCH_SIZE) {
         const batch = remaining.slice(i, i + BATCH_SIZE);
         const batchRes = await Promise.all(
-          batch.map((p) => listPublicProblems({ page: p, limit: 50 }, signal)),
+          batch.map((p) => listPublicProblems({ page: p, limit: 50 })),
         );
         for (const pageRes of batchRes) {
           collected.push(...pageRes.data);

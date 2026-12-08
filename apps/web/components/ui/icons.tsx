@@ -36,7 +36,9 @@ export type IconName =
   | "alert"
   | "layers"
   | "refresh"
-  | "external-link";
+  | "external-link"
+  | "graduation-cap"
+  | "map-pin";
 
 const glyphs: Record<IconName, ReactNode> = {
   home: (
@@ -199,6 +201,18 @@ const glyphs: Record<IconName, ReactNode> = {
     <>
       <path d="M14 4h6v6M20 4l-9 9" />
       <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+    </>
+  ),
+  "graduation-cap": (
+    <>
+      <path d="M22 10v6M2 10l10-5 10 5-10 5-10-5Z" />
+      <path d="M6 12v5c3 3 9 3 12 0v-5" />
+    </>
+  ),
+  "map-pin": (
+    <>
+      <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+      <circle cx="12" cy="10" r="3" />
     </>
   ),
 };

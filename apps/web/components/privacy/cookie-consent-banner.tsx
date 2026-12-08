@@ -59,7 +59,7 @@ export function CookieConsentBanner() {
       role="dialog"
       aria-label="Cookie consent preferences"
       aria-modal={customizeOpen}
-      className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-surface-solid/95 p-4 shadow-2xl backdrop-blur-md sm:bottom-4 sm:left-4 sm:right-auto sm:max-w-lg sm:rounded-2xl sm:border"
+      className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-surface-solid/95 p-4 shadow-lg backdrop-blur-md sm:bottom-4 sm:left-4 sm:right-auto sm:max-w-lg sm:rounded-xl sm:border"
     >
       <div className="space-y-3">
         <div className="flex items-start justify-between gap-3">

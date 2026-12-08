@@ -10,11 +10,13 @@ import {
   UnauthorizedException,
   UseGuards,
 } from "@nestjs/common";
+import { Throttle } from "@nestjs/throttler";
 import { Public } from "../../common/decorators/public.decorator.js";
 import { AuthenticationGuard } from "../../common/guards/authentication.guard.js";
 import type { AuthenticatedRequest } from "../../common/types/authenticated-request.js";
 import { AdminRolesGuard } from "../admin/admin.guard.js";
 import { AuthOriginGuard } from "../auth/auth-origin.guard.js";
+import { CodeExecutionService } from "../problems/code-execution.service.js";
 import type { SimulationDiagramSpec } from "./simulation-arena.seed.js";
 import { SimulationArenaService } from "./simulation-arena.service.js";
 
@@ -23,6 +25,7 @@ import { SimulationArenaService } from "./simulation-arena.service.js";
 export class SimulationArenaController {
   constructor(
     @Inject(SimulationArenaService) private readonly arena: SimulationArenaService,
+    @Inject(CodeExecutionService) private readonly codeExecution: CodeExecutionService,
   ) {}
 
   private getUser(req: AuthenticatedRequest): { id: string; displayName: string } {
@@ -59,6 +62,20 @@ export class SimulationArenaController {
   @Get("problems/:codeOrSlug")
   async getProblem(@Param("codeOrSlug") codeOrSlug: string) {
     return this.arena.getProblem(codeOrSlug);
+  }
+
+  @Post("problems/:codeOrSlug/run")
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  async runProblemCode(
+    @Req() req: AuthenticatedRequest,
+    @Body() body: { language: string; code: string; stdin?: string },
+  ) {
+    this.getUser(req);
+    return this.codeExecution.runStandalone({
+      language: body?.language ?? "cpp",
+      sourceCode: body?.code ?? "",
+      stdin: body?.stdin ?? "",
+    });
   }
 
   @Post("problems/:codeOrSlug/submit")

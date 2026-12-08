@@ -4,6 +4,7 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { formatPowersOfTen } from "../../../lib/format-math";
+import { splitInputLines } from "../../../lib/simulation-example-parser";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 
 import {
@@ -50,6 +51,19 @@ export default function ProblemDetailPage() {
   const [leftTab, setLeftTab] = useState<
     "description" | "examples" | "constraints" | "submissions"
   >("description");
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+
+  async function copySampleText(key: string, text: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedKey(key);
+      window.setTimeout(() => {
+        setCopiedKey((prev) => (prev === key ? null : prev));
+      }, 1600);
+    } catch {
+      // Ignore clipboard failures in restricted contexts.
+    }
+  }
 
   useEffect(() => {
     const controller = new AbortController();
@@ -285,9 +299,13 @@ export default function ProblemDetailPage() {
                       router.push(`/problems/${encodeURIComponent(item.slug)}`);
                     }}
                     className={`flex w-full items-center justify-between gap-2 rounded-xl border p-2.5 text-left transition ${
-                      isActive
-                        ? "border-accent bg-accent-soft/60"
-                        : "border-border bg-background/70 hover:border-accent/40 hover:bg-surface-muted"
+                      isSolved
+                        ? isActive
+                          ? "border-emerald-600 bg-emerald-500/25 ring-1 ring-emerald-500/40 dark:border-emerald-400 dark:bg-emerald-900/50"
+                          : "border-emerald-500/80 bg-emerald-500/20 hover:bg-emerald-500/25 dark:border-emerald-500/60 dark:bg-emerald-900/40 dark:hover:bg-emerald-900/50"
+                        : isActive
+                          ? "border-accent bg-accent-soft/60"
+                          : "border-border bg-background/70 hover:border-accent/40 hover:bg-surface-muted"
                     }`}
                   >
                     <div className="min-w-0 flex-1">
@@ -422,27 +440,103 @@ export default function ProblemDetailPage() {
                   );
                 })()}
 
-                {problem.examples.length > 0 && (
-                  <div className="space-y-3 border-t border-border pt-4">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-muted">
-                      Sample Example
-                    </p>
-                    <div className="rounded-xl border border-border bg-background/60 p-3.5">
-                      <div className="grid gap-3 sm:grid-cols-2">
-                        <div className="min-w-0">
-                          <p className="mb-1 text-[11px] font-semibold text-muted">Input</p>
-                          <pre className="max-w-full overflow-x-auto whitespace-pre-wrap break-words rounded-lg bg-surface-muted p-2.5 font-mono text-xs">
-                            {problem.examples[0].input}
-                          </pre>
+                {(() => {
+                  const nonComplexityConstraints = problem.constraints.filter(
+                    (c) => !/complexity/i.test(c.label),
+                  );
+                  const inputLines = splitInputLines(
+                    formatPowersOfTen(problem.inputFormat),
+                  );
+                  return (
+                    <div className="space-y-4 border-t border-border pt-4 text-xs">
+                      {inputLines.length > 0 && (
+                        <div className="space-y-1">
+                          <h3 className="text-sm font-bold text-foreground">Input</h3>
+                          <div className="space-y-1 leading-relaxed text-muted">
+                            {inputLines.map((line, idx) => (
+                              <p key={idx}>{line}</p>
+                            ))}
+                          </div>
                         </div>
-                        <div className="min-w-0">
-                          <p className="mb-1 text-[11px] font-semibold text-muted">Output</p>
-                          <pre className="overflow-x-auto whitespace-pre-wrap break-words rounded-lg bg-surface-muted p-2.5 font-mono text-xs">
-                            {problem.examples[0].output}
-                          </pre>
+                      )}
+
+                      {problem.outputFormat && (
+                        <div className="space-y-1">
+                          <h3 className="text-sm font-bold text-foreground">Output</h3>
+                          <p className="leading-relaxed text-muted">
+                            {formatPowersOfTen(problem.outputFormat)}
+                          </p>
                         </div>
-                      </div>
+                      )}
+
+                      {nonComplexityConstraints.length > 0 && (
+                        <div className="space-y-1.5">
+                          <h3 className="text-sm font-bold text-foreground">Constraints</h3>
+                          <ul className="space-y-1 text-muted">
+                            {nonComplexityConstraints.map((c, idx) => (
+                              <li key={`${c.label}-${idx}`} className="leading-relaxed">
+                                <strong className="text-foreground">{c.label}: </strong>
+                                <span className="font-mono text-[11px]">
+                                  {formatPowersOfTen(c.description)}
+                                </span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
                     </div>
+                  );
+                })()}
+
+                {problem.examples.length > 0 && (
+                  <div className="space-y-2.5 border-t border-border pt-4">
+                    <h3 className="text-sm font-bold text-foreground">Example</h3>
+                    <div className="overflow-hidden rounded-xl border border-border bg-background/70">
+                      <div className="flex items-center justify-between border-b border-border bg-surface-muted/60 px-3 py-1.5">
+                        <span className="font-mono text-[11px] font-bold text-foreground">
+                          input
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            void copySampleText("desc-in", problem.examples[0].input)
+                          }
+                          className="rounded border border-border bg-surface px-2 py-0.5 text-[11px] font-medium text-foreground transition hover:border-accent"
+                        >
+                          {copiedKey === "desc-in" ? "Copied" : "Copy"}
+                        </button>
+                      </div>
+                      <pre className="max-w-full select-all overflow-x-auto whitespace-pre-wrap break-words p-3 font-mono text-xs text-foreground">
+                        {problem.examples[0].input}
+                      </pre>
+
+                      <div className="flex items-center justify-between border-y border-border bg-surface-muted/60 px-3 py-1.5">
+                        <span className="font-mono text-[11px] font-bold text-foreground">
+                          output
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            void copySampleText("desc-out", problem.examples[0].output)
+                          }
+                          className="rounded border border-border bg-surface px-2 py-0.5 text-[11px] font-medium text-foreground transition hover:border-accent"
+                        >
+                          {copiedKey === "desc-out" ? "Copied" : "Copy"}
+                        </button>
+                      </div>
+                      <pre className="max-w-full select-all overflow-x-auto whitespace-pre-wrap break-words p-3 font-mono text-xs text-foreground">
+                        {problem.examples[0].output}
+                      </pre>
+                    </div>
+
+                    {problem.examples[0].explanation && (
+                      <div className="space-y-1 pt-1 text-xs">
+                        <h4 className="font-bold text-foreground">Note</h4>
+                        <p className="whitespace-pre-wrap break-words leading-relaxed text-muted">
+                          {problem.examples[0].explanation}
+                        </p>
+                      </div>
+                    )}
                   </div>
                 )}
               </>

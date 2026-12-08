@@ -26,6 +26,7 @@ import { AiCodeReviewPanel } from "./ai-code-review-panel";
 import { AiOptimizationReviewPanel } from "./ai-optimization-review-panel";
 import { ThinkBeforeCode } from "./think-before-code";
 import { ProblemVisualizerPanel } from "./problem-visualizer-panel";
+import { CodeWorkflowVisualizer } from "../../../components/visualization/code-workflow-visualizer";
 
 const API_BASE_URL = (
   process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:4000/api/v1"
@@ -142,7 +143,7 @@ const LANGUAGE_LABELS: Record<LanguageKey, string> = {
   JAVA: "Java",
 };
 
-const POLL_INTERVAL_MS = 3_500;
+const POLL_INTERVAL_MS = 600;
 const MAX_POLL_DURATION_MS = 120_000;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -254,7 +255,7 @@ export function ProblemWorkspace({ problem }: WorkspaceProps) {
   const [language, setLanguage] = useState<LanguageKey>("CPP");
   const [code, setCode] = useState<string>(STARTER_CODE.CPP);
   const [activeToolTab, setActiveToolTab] = useState<
-    "workspace" | "plan" | "hints" | "explain" | "translate" | "review" | "optimize"
+    "workspace" | "plan" | "hints" | "explain" | "translate" | "review" | "optimize" | "visualizer"
   >("workspace");
   const [isEditorFullscreen, setIsEditorFullscreen] = useState(false);
   const [monacoMounted, setMonacoMounted] = useState(false);
@@ -379,8 +380,8 @@ export function ProblemWorkspace({ problem }: WorkspaceProps) {
     setOutput({
       mode: "running",
       operation,
-      title: job.status === "PROCESSING" ? "Processing your code..." : "Code queued...",
-      detail: "Execution job is queued. Status will refresh automatically until the result arrives.",
+      title: "Processing...",
+      detail: "Please wait while your code runs.",
       jobId: job.jobId,
       jobStatus: job.status,
     });
@@ -389,7 +390,7 @@ export function ProblemWorkspace({ problem }: WorkspaceProps) {
     while (job.status !== "COMPLETED" && job.status !== "FAILED") {
       if (Date.now() >= deadline) {
         throw new Error(
-          `Execution is still ${job.status.toLowerCase()}. Job ID: ${job.jobId}. Please check the status again shortly.`,
+          "Code execution is taking longer than expected. Please try again.",
         );
       }
 
@@ -402,8 +403,8 @@ export function ProblemWorkspace({ problem }: WorkspaceProps) {
         setOutput({
           mode: "running",
           operation,
-          title: job.status === "PROCESSING" ? "Processing your code..." : "Code queued...",
-          detail: `Status: ${job.status}. Waiting for queue worker result.`,
+          title: "Processing...",
+          detail: "Please wait while your code runs.",
           jobId: job.jobId,
           jobStatus: job.status,
         });
@@ -421,8 +422,8 @@ export function ProblemWorkspace({ problem }: WorkspaceProps) {
     setOutput({
       mode: "running",
       operation,
-      title: operation === "run" ? "Queueing code..." : "Queueing submission...",
-      detail: "Sending execution request to the backend.",
+      title: "Processing...",
+      detail: "Please wait while your code runs.",
     });
 
     try {
@@ -432,7 +433,7 @@ export function ProblemWorkspace({ problem }: WorkspaceProps) {
         setOutput({
           mode: "error",
           operation,
-          title: "Execution job failed",
+          title: "Execution failed",
           detail: job.errorMessage || "Worker could not complete execution.",
           jobId: job.jobId,
           jobStatus: job.status,
@@ -557,13 +558,6 @@ export function ProblemWorkspace({ problem }: WorkspaceProps) {
             Write your solution
           </h2>
         </div>
-        <span className="inline-flex w-fit items-center gap-2 rounded-full border border-border bg-surface px-3 py-1.5 text-xs font-medium text-muted">
-          <span
-            className={`size-2 rounded-full ${busy ? "animate-pulse bg-blue-500" : "bg-emerald-500"}`}
-            aria-hidden="true"
-          />
-          Queue execution
-        </span>
       </div>
 
       <nav
@@ -579,6 +573,7 @@ export function ProblemWorkspace({ problem }: WorkspaceProps) {
             ["translate", "AI Translate"],
             ["review", "AI Code Review"],
             ["optimize", "AI Optimize"],
+            ["visualizer", "Visualizer"],
           ] as const
         ).map(([tabId, label]) => (
           <button
@@ -602,6 +597,13 @@ export function ProblemWorkspace({ problem }: WorkspaceProps) {
       {activeToolTab === "translate" && <AiTranslationPanel problem={problem} />}
       {activeToolTab === "review" && <AiCodeReviewPanel problem={problem} language={language} code={code} />}
       {activeToolTab === "optimize" && <AiOptimizationReviewPanel problem={problem} language={language} code={code} />}
+      {activeToolTab === "visualizer" && (
+        <CodeWorkflowVisualizer
+          initialCode={code}
+          initialInput={customInput}
+          onSyncFromEditor={() => ({ code, input: customInput })}
+        />
+      )}
 
       {activeToolTab === "workspace" && (
         <>
@@ -855,13 +857,9 @@ export function ProblemWorkspace({ problem }: WorkspaceProps) {
                     </p>
                   )}
                   {output.detail && <p className="whitespace-pre-wrap break-words text-xs leading-5 text-muted">{output.detail}</p>}
-                  {output.jobId && (
-                    <p className="break-all text-xs text-muted">Execution Job ID: {output.jobId}</p>
-                  )}
                   {output.operation === "submit" && output.passedTestCases !== undefined && output.totalTestCases !== undefined && (
                     <p className="text-sm">Test cases passed: <strong>{output.passedTestCases} / {output.totalTestCases}</strong></p>
                   )}
-                  {output.submissionId && <p className="break-all text-xs text-muted">Submission ID: {output.submissionId}</p>}
                   {output.operation === "run" && output.stdout !== undefined && (
                     <div className="space-y-1">
                       <p className="text-xs font-semibold text-muted">Program output</p>

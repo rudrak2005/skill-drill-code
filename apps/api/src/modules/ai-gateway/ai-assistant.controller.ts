@@ -11,6 +11,7 @@ import {
 } from "@nestjs/common";
 import { AuthenticationGuard } from "../../common/guards/authentication.guard.js";
 import type { AuthenticatedRequest } from "../../common/types/authenticated-request.js";
+import { AuthOriginGuard } from "../auth/auth-origin.guard.js";
 import {
   AiAssistantService,
   type AssistantChatRequest,
@@ -18,7 +19,7 @@ import {
 import { AiUserThrottlerGuard } from "./ai-user-throttler.guard.js";
 
 @Controller("ai/assistant")
-@UseGuards(AuthenticationGuard, AiUserThrottlerGuard)
+@UseGuards(AuthenticationGuard, AuthOriginGuard, AiUserThrottlerGuard)
 export class AiAssistantController {
   constructor(
     @Inject(AiAssistantService)

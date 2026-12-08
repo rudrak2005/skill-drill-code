@@ -265,10 +265,6 @@ export function ProblemSubmissionHistory({
                   </div>
                 </div>
 
-                <p className="mt-3 break-all text-[11px] text-muted">
-                  Submission ID: {submission.submissionId}
-                </p>
-
                 <details className="mt-3 overflow-hidden rounded-xl border border-border">
                   <summary className="cursor-pointer bg-surface-muted/50 px-3 py-2 text-xs font-semibold">
                     View submitted code snapshot

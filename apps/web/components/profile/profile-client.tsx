@@ -371,8 +371,18 @@ export function ProfileClient({ username }: { username?: string }) {
               )}
 
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
-                {header.college && <span>🎓 {header.college}</span>}
-                {header.location && <span>📍 {header.location}</span>}
+                {header.college && (
+                  <span className="inline-flex items-center gap-1.5">
+                    <Icon name="graduation-cap" size={14} />
+                    <span>{header.college}</span>
+                  </span>
+                )}
+                {header.location && (
+                  <span className="inline-flex items-center gap-1.5">
+                    <Icon name="map-pin" size={14} />
+                    <span>{header.location}</span>
+                  </span>
+                )}
                 <span>
                   Joined{" "}
                   {new Date(header.joinedAt).toLocaleDateString("en-US", {

@@ -143,6 +143,55 @@ export class CodeExecutionService {
     };
   }
 
+  async runStandalone(body: {
+    language: string;
+    sourceCode: string;
+    stdin?: string;
+  }) {
+    const rawLang =
+      typeof body.language === "string" ? body.language.trim().toUpperCase() : "";
+    if (!SUPPORTED_CODE_LANGUAGES.includes(rawLang as SupportedCodeLanguage)) {
+      throw new BadRequestException("Unsupported programming language.");
+    }
+    const language = rawLang as SupportedCodeLanguage;
+    const sourceCode = typeof body.sourceCode === "string" ? body.sourceCode : "";
+    if (!sourceCode.trim() || sourceCode.length > MAX_SOURCE_LENGTH) {
+      throw new BadRequestException(
+        `Source code must be between 1 and ${MAX_SOURCE_LENGTH} characters.`,
+      );
+    }
+    const stdin = typeof body.stdin === "string" ? body.stdin : "";
+    if (stdin.length > MAX_STDIN_LENGTH) {
+      throw new BadRequestException(
+        `Custom input must be at most ${MAX_STDIN_LENGTH} characters.`,
+      );
+    }
+
+    const result = await this.execute(
+      language,
+      sourceCode,
+      stdin,
+      3000,
+      256,
+      Date.now() + RUN_TIMEOUT_MS,
+    );
+
+    const verdict = this.mapStatus(result.status?.id);
+
+    return {
+      language,
+      verdict,
+      status: result.status?.description ?? "Unknown",
+      output: this.limitOutput(result.stdout ?? ""),
+      stderr: this.limitOutput(result.stderr ?? ""),
+      compileOutput: this.limitOutput(result.compile_output ?? ""),
+      message: this.limitOutput(result.message ?? ""),
+      executionTimeMs: this.toMilliseconds(result.time),
+      memoryKb: result.memory ?? null,
+      executed: true,
+    };
+  }
+
   async submit(
     slug: string,
     userId: string,

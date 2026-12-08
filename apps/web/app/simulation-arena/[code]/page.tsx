@@ -7,6 +7,11 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { SimulationDiagram } from "../../../components/simulation-arena/simulation-diagram";
 import { formatPowersOfTen } from "../../../lib/format-math";
 import {
+  parseSimulationExample,
+  splitInputLines,
+  splitReadableParagraphs,
+} from "../../../lib/simulation-example-parser";
+import {
   ANTIGRAVITY_DARK_THEME_NAME,
   defineAntigravityMonacoTheme,
   type MonacoInstance,
@@ -14,13 +19,22 @@ import {
 import {
   getSimulationProblem,
   listSimulationProblems,
+  runSimulationCode,
   submitSimulationSolution,
   type SimulationProblemDetail,
   type SimulationProblemSummary,
+  type SimulationRunResult,
 } from "../../../lib/simulation-arena-api";
 import { useIsDarkTheme } from "../../../lib/use-is-dark-theme";
 
 const MonacoEditor = dynamic(() => import("@monaco-editor/react"), { ssr: false });
+
+const SIMULATION_TEMPLATES: Record<string, string> = {
+  cpp: "// Write your deterministic simulation / math solution here\n#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    return 0;\n}\n",
+  python: "# Write your deterministic simulation / math solution here\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n\nif __name__ == \"__main__\":\n    solve()\n",
+  javascript: "// Write your deterministic simulation / math solution here\nconst fs = require(\"fs\");\n\nfunction solve() {\n  const input = fs.readFileSync(0, \"utf8\").trim();\n  if (!input) return;\n}\n\nsolve();\n",
+  java: "// Write your deterministic simulation / math solution here\nimport java.io.*;\nimport java.util.*;\n\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        // Read input and print output\n    }\n}\n",
+};
 
 export default function SimulationProblemDetailPage() {
   const params = useParams<{ code: string }>();
@@ -32,11 +46,27 @@ export default function SimulationProblemDetailPage() {
   const [totalCount, setTotalCount] = useState(0);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [language, setLanguage] = useState("cpp");
-  const [code, setCode] = useState(
-    "// Write your deterministic simulation / math solution here\n#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    return 0;\n}\n",
-  );
+  const codeByLangRef = useRef<Record<string, string>>({
+    ...SIMULATION_TEMPLATES,
+  });
+  const [code, setCode] = useState(SIMULATION_TEMPLATES.cpp);
+
+  function handleLanguageChange(nextLanguage: string) {
+    codeByLangRef.current[language] = code;
+    setLanguage(nextLanguage);
+    setCode(
+      codeByLangRef.current[nextLanguage] ??
+        SIMULATION_TEMPLATES[nextLanguage] ??
+        "",
+    );
+  }
   const [showApproach, setShowApproach] = useState(false);
   const [isEditorFullscreen, setIsEditorFullscreen] = useState(false);
+  const [stdin, setStdin] = useState("");
+  const [copiedInput, setCopiedInput] = useState(false);
+  const [copiedOutput, setCopiedOutput] = useState(false);
+  const [running, setRunning] = useState(false);
+  const [runResult, setRunResult] = useState<SimulationRunResult | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [verdictMsg, setVerdictMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -75,6 +105,60 @@ export default function SimulationProblemDetailPage() {
       solvedCount: catalog.filter((p) => p.solved).length,
     };
   }, [catalog, params?.code]);
+
+  const parsedExample = useMemo(
+    () =>
+      problem
+        ? parseSimulationExample(problem.exampleText, problem.inputFormat)
+        : { sampleInput: "", sampleOutput: "", explanation: null },
+    [problem],
+  );
+
+  const statementParagraphs = useMemo(
+    () =>
+      problem ? splitReadableParagraphs(formatPowersOfTen(problem.statement)) : [],
+    [problem],
+  );
+
+  const inputFormatLines = useMemo(
+    () => (problem ? splitInputLines(formatPowersOfTen(problem.inputFormat)) : []),
+    [problem],
+  );
+
+  async function handleCopySampleInput() {
+    if (!parsedExample.sampleInput) return;
+    try {
+      await navigator.clipboard.writeText(parsedExample.sampleInput);
+      setCopiedInput(true);
+      window.setTimeout(() => setCopiedInput(false), 1800);
+    } catch {
+      // Fallback: load directly into custom input if clipboard is blocked.
+      setStdin(parsedExample.sampleInput);
+    }
+  }
+
+  async function handleRun() {
+    if (!problem || running || submitting) return;
+    setRunning(true);
+    setError(null);
+    setRunResult(null);
+    try {
+      const res = await runSimulationCode(problem.code, {
+        language,
+        code,
+        stdin,
+      });
+      setRunResult(res);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unable to run code. Please sign in and try again.",
+      );
+    } finally {
+      setRunning(false);
+    }
+  }
 
   async function handleSubmit() {
     if (!problem) return;
@@ -211,9 +295,11 @@ export default function SimulationProblemDetailPage() {
               <span className="ml-auto text-muted">{problem.acceptedCount} accepted</span>
             </div>
             <h1 className="mt-2 text-xl font-bold text-foreground">{problem.title}</h1>
-            <p className="mt-2 text-xs leading-relaxed text-foreground">
-              {formatPowersOfTen(problem.statement)}
-            </p>
+            <div className="mt-2 space-y-2 text-[13px] leading-relaxed text-foreground">
+              {statementParagraphs.map((para, idx) => (
+                <p key={idx}>{para}</p>
+              ))}
+            </div>
           </div>
 
           {problem.diagramSpecJson && (
@@ -222,20 +308,94 @@ export default function SimulationProblemDetailPage() {
 
           <div className="grid gap-3 rounded-xl border border-border bg-background p-4 text-xs">
             <div>
-              <span className="font-bold text-foreground">Input: </span>
-              <span className="text-muted">{formatPowersOfTen(problem.inputFormat)}</span>
+              <span className="font-bold text-foreground">Input Format</span>
+              <div className="mt-1 space-y-0.5 text-muted">
+                {inputFormatLines.map((line, idx) => (
+                  <p key={idx}>{line}</p>
+                ))}
+              </div>
             </div>
             <div>
-              <span className="font-bold text-foreground">Output: </span>
-              <span className="text-muted">{formatPowersOfTen(problem.outputFormat)}</span>
+              <span className="font-bold text-foreground">Output Format</span>
+              <p className="mt-1 text-muted">{formatPowersOfTen(problem.outputFormat)}</p>
             </div>
-            <div>
-              <span className="font-bold text-foreground">Example: </span>
-              <code className="text-accent">{formatPowersOfTen(problem.exampleText)}</code>
+
+            <div className="space-y-2 border-t border-border pt-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-bold text-foreground">Sample Input</span>
+                {parsedExample.sampleInput && (
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => void handleCopySampleInput()}
+                      className="rounded-lg border border-border bg-surface-muted px-2.5 py-1 text-[11px] font-semibold text-foreground transition hover:border-accent"
+                    >
+                      {copiedInput ? "Copied!" : "Copy Input"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setStdin(parsedExample.sampleInput)}
+                      className="rounded-lg border border-accent/40 bg-accent-soft px-2.5 py-1 text-[11px] font-semibold text-accent transition hover:bg-accent hover:text-white"
+                    >
+                      Use in Custom Input
+                    </button>
+                  </div>
+                )}
+              </div>
+              <pre className="select-all overflow-x-auto whitespace-pre-wrap rounded-lg border border-border bg-surface-muted p-2.5 font-mono text-xs text-foreground">
+                {parsedExample.sampleInput || formatPowersOfTen(problem.exampleText)}
+              </pre>
+
+              {parsedExample.sampleOutput && (
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold text-foreground">Expected Output</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        void navigator.clipboard
+                          ?.writeText(parsedExample.sampleOutput)
+                          .then(() => {
+                            setCopiedOutput(true);
+                            window.setTimeout(() => setCopiedOutput(false), 1800);
+                          })
+                          .catch(() => {});
+                      }}
+                      className="rounded-lg border border-border bg-surface-muted px-2.5 py-1 text-[11px] font-semibold text-foreground transition hover:border-accent"
+                    >
+                      {copiedOutput ? "Copied!" : "Copy Output"}
+                    </button>
+                  </div>
+                  <pre className="mt-1 select-all overflow-x-auto whitespace-pre-wrap rounded-lg border border-border bg-surface-muted p-2.5 font-mono text-xs text-accent">
+                    {parsedExample.sampleOutput}
+                  </pre>
+                </div>
+              )}
+
+              {parsedExample.explanation && (
+                <p className="text-[11px] leading-relaxed text-muted">
+                  <strong className="text-foreground">Explanation: </strong>
+                  {parsedExample.explanation}
+                </p>
+              )}
             </div>
-            <div>
-              <span className="font-bold text-foreground">Constraints: </span>
-              <span className="text-muted">{formatPowersOfTen(problem.constraintsText)}</span>
+
+            <div className="border-t border-border pt-3">
+              <span className="font-bold text-foreground">Constraints</span>
+              <div className="mt-1.5 flex flex-wrap gap-1.5">
+                {formatPowersOfTen(problem.constraintsText)
+                  .split(";")
+                  .map((c) => c.trim())
+                  .filter(Boolean)
+                  .map((constraint, idx) => (
+                    <code
+                      key={idx}
+                      className="rounded-md border border-border bg-surface-muted px-2 py-0.5 font-mono text-[11px] text-muted"
+                    >
+                      {constraint}
+                    </code>
+                  ))}
+              </div>
             </div>
           </div>
 
@@ -260,15 +420,15 @@ export default function SimulationProblemDetailPage() {
         <section
           className={
             isEditorFullscreen
-              ? "fixed inset-0 z-50 flex flex-col bg-surface p-5 shadow-2xl"
-              : "flex flex-col rounded-2xl border border-border bg-surface p-5 lg:col-span-7"
+              ? "fixed inset-0 z-50 flex min-w-0 flex-col bg-surface p-5 shadow-lg"
+              : "flex min-w-0 flex-col rounded-2xl border border-border bg-surface p-5 lg:col-span-7"
           }
         >
           <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
             <select
               aria-label="Programming language"
               value={language}
-              onChange={(e) => setLanguage(e.target.value)}
+              onChange={(e) => handleLanguageChange(e.target.value)}
               className="rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-semibold text-foreground"
             >
               <option value="cpp">C++20</option>
@@ -277,7 +437,7 @@ export default function SimulationProblemDetailPage() {
               <option value="java">Java 21</option>
             </select>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => setIsEditorFullscreen((v) => !v)}
@@ -287,7 +447,15 @@ export default function SimulationProblemDetailPage() {
               </button>
               <button
                 type="button"
-                disabled={submitting}
+                disabled={running || submitting}
+                onClick={() => void handleRun()}
+                className="rounded-xl border border-border-strong bg-surface-muted px-4 py-2 text-xs font-semibold text-foreground transition hover:bg-border disabled:opacity-50"
+              >
+                {running ? "Running..." : "Run Code"}
+              </button>
+              <button
+                type="button"
+                disabled={submitting || running}
                 onClick={() => void handleSubmit()}
                 className="rounded-xl bg-accent px-5 py-2 text-xs font-semibold text-accent-foreground disabled:opacity-50"
               >
@@ -310,8 +478,8 @@ export default function SimulationProblemDetailPage() {
           <div
             className={
               isEditorFullscreen
-                ? "flex-1 overflow-hidden rounded-xl border border-border bg-background"
-                : "min-h-[540px] flex-1 overflow-hidden rounded-xl border border-border bg-background"
+                ? "min-w-0 flex-1 overflow-hidden rounded-xl border border-border bg-background"
+                : "min-h-[540px] min-w-0 flex-1 overflow-hidden rounded-xl border border-border bg-background"
             }
           >
             <MonacoEditor
@@ -333,10 +501,74 @@ export default function SimulationProblemDetailPage() {
                 minimap: { enabled: false },
                 fontSize: 14,
                 lineHeight: 22,
+                wordWrap: "on",
+                wrappingIndent: "indent",
+                scrollBeyondLastLine: false,
+                overviewRulerBorder: false,
                 automaticLayout: true,
                 padding: { top: 12, bottom: 12 },
               }}
             />
+          </div>
+
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <div className="flex flex-col gap-1.5">
+              <label
+                htmlFor="simulation-stdin"
+                className="text-xs font-semibold text-foreground"
+              >
+                Custom Input (stdin)
+              </label>
+              <textarea
+                id="simulation-stdin"
+                rows={4}
+                value={stdin}
+                onChange={(e) => setStdin(e.target.value)}
+                spellCheck={false}
+                placeholder="Paste sample input here..."
+                className="w-full rounded-xl border border-border bg-background p-2.5 font-mono text-xs text-foreground outline-none focus:border-accent"
+              />
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-semibold text-foreground">Output</span>
+                {runResult && (
+                  <span className="text-[11px] font-medium text-muted">
+                    {runResult.status} · {runResult.executionTimeMs} ms
+                  </span>
+                )}
+              </div>
+              <div className="min-h-[92px] flex-1 overflow-auto rounded-xl border border-border bg-background p-2.5 font-mono text-xs text-foreground">
+                {running ? (
+                  <span className="text-muted">Running code...</span>
+                ) : !runResult ? (
+                  <span className="text-muted">
+                    Click &quot;Run Code&quot; to test your solution against custom input.
+                  </span>
+                ) : (
+                  <div className="space-y-2 whitespace-pre-wrap break-words">
+                    {runResult.compileOutput && (
+                      <div className="text-danger">
+                        <div className="font-semibold">Compilation Error:</div>
+                        <pre className="mt-0.5 whitespace-pre-wrap">{runResult.compileOutput}</pre>
+                      </div>
+                    )}
+                    {runResult.stderr && (
+                      <div className="text-danger">
+                        <div className="font-semibold">Stderr:</div>
+                        <pre className="mt-0.5 whitespace-pre-wrap">{runResult.stderr}</pre>
+                      </div>
+                    )}
+                    {!runResult.compileOutput && !runResult.stderr && (
+                      <pre className="whitespace-pre-wrap">
+                        {runResult.output || "(No output produced.)"}
+                      </pre>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
         </section>
       </div>

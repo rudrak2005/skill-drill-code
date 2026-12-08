@@ -27,6 +27,15 @@ type NavItem = {
   href?: string;
 };
 
+const ADMIN_ONLY_ROUTES = [
+  "/integrity",
+  "/proctoring",
+  "/hardening",
+  "/release",
+];
+
+const RECRUITER_ROUTES = ["/recruiter"];
+
 const AUTH_ROUTES = [
   "/login",
   "/register",
@@ -257,8 +266,11 @@ export function AppShell({
 
   const [darkMode, setDarkMode] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [currentUser, setCurrentUser] =
     useState<AuthUser | null>(null);
+  const [userLoaded, setUserLoaded] = useState(false);
+  const userLoading = !userLoaded;
 
   const isAuthRoute = AUTH_ROUTES.includes(pathname);
   const isLandingRoute = pathname === "/" || pathname === "/landing";
@@ -279,11 +291,13 @@ export function AppShell({
       .then((user) => {
         if (!cancelled) {
           setCurrentUser(user);
+          setUserLoaded(true);
         }
       })
       .catch(() => {
         if (!cancelled) {
           setCurrentUser(null);
+          setUserLoaded(true);
         }
       });
 
@@ -398,13 +412,90 @@ export function AppShell({
     .map((value) => value.trim().toLowerCase())
     .filter(Boolean);
 
-  const isAdmin = currentUser?.email
-    ? adminEmails.includes(currentUser.email.trim().toLowerCase())
-    : false;
+  const isAdmin =
+    Boolean(currentUser?.roles?.includes("ADMIN")) ||
+    (currentUser?.email
+      ? adminEmails.includes(currentUser.email.trim().toLowerCase())
+      : false);
+  const isRecruiter =
+    isAdmin || Boolean(currentUser?.roles?.includes("RECRUITER"));
+
+  const isAdminOnlyPath = ADMIN_ONLY_ROUTES.some((p) => pathname.startsWith(p));
+  const isRecruiterPath = RECRUITER_ROUTES.some((p) => pathname.startsWith(p));
+  const isRestrictedRoute =
+    (isAdminOnlyPath && !isAdmin) || (isRecruiterPath && !isRecruiter);
 
   const isPracticeRoute = ["/problems", "/simulation-arena", "/daily-challenge", "/skill-graph", "/recommendations", "/roadmap", "/progress"].some((p) => pathname.startsWith(p));
   const isLabsRoute = ["/engineering-lab", "/sql-workspace", "/dbms", "/oop", "/system-design", "/projects", "/visualization", "/workspace"].some((p) => pathname.startsWith(p));
   const isCompeteRoute = ["/company-bank", "/contests", "/assessments", "/passport", "/interview", "/community", "/collaboration", "/study-groups", "/forums", "/social", "/gamification"].some((p) => pathname.startsWith(p));
+
+  const navSections = [
+    {
+      title: "Practice",
+      items: [
+        { label: "Problems", href: "/problems" },
+        { label: "Simulation Arena", href: "/simulation-arena" },
+        { label: "Daily Challenge", href: "/daily-challenge" },
+        { label: "Skill Graph", href: "/skill-graph" },
+        { label: "Recommendations", href: "/recommendations" },
+        { label: "Roadmap", href: "/roadmap" },
+        { label: "Progress", href: "/progress" },
+      ],
+    },
+    {
+      title: "Labs",
+      items: [
+        { label: "Engineering Lab", href: "/engineering-lab" },
+        { label: "Project Interviews", href: "/engineering-lab/interviews" },
+        { label: "Engineering System Design", href: "/engineering-lab/system-design" },
+        { label: "Engineering Analytics", href: "/engineering-lab/analytics" },
+        { label: "SQL Workspace", href: "/sql-workspace" },
+        { label: "DBMS Lab", href: "/dbms" },
+        { label: "OOP Practice", href: "/oop" },
+        { label: "System Design", href: "/system-design" },
+        { label: "DSA Projects", href: "/projects" },
+        { label: "Visualizer", href: "/visualization" },
+        { label: "Workspace IDE", href: "/workspace" },
+      ],
+    },
+    {
+      title: "Compete",
+      items: [
+        { label: "Company Interview Bank", href: "/company-bank" },
+        { label: "Contests", href: "/contests" },
+        { label: "Assessments", href: "/assessments" },
+        { label: "Skill Passport", href: "/passport" },
+        { label: "Interview", href: "/interview" },
+        { label: "Community", href: "/community" },
+        { label: "Collaborate", href: "/collaboration" },
+        { label: "Study Groups", href: "/study-groups" },
+        { label: "Forums", href: "/forums" },
+        { label: "Social", href: "/social" },
+        { label: "Gamification", href: "/gamification" },
+      ],
+    },
+    {
+      title: "More",
+      items: [
+        { label: "Jobs", href: "/jobs" },
+        ...(isRecruiter ? [{ label: "Recruiter", href: "/recruiter" }] : []),
+        { label: "Plans & Billing", href: "/billing" },
+        { label: "Bookmarks", href: "/bookmarks" },
+        { label: "Settings", href: "/settings" },
+        { label: "Notifications", href: "/notifications" },
+        { label: "Accessibility", href: "/accessibility" },
+        { label: "Mobile & PWA", href: "/mobile" },
+        ...(isAdmin
+          ? [
+              { label: "Integrity & Anti-Cheat", href: "/integrity" },
+              { label: "Proctoring", href: "/proctoring" },
+              { label: "Hardening", href: "/hardening" },
+              { label: "Release v1.0", href: "/release" },
+            ]
+          : []),
+      ],
+    },
+  ];
 
   const navPillClass = (isActive: boolean) =>
     `min-h-8 rounded-lg border-0 bg-transparent px-2.5 py-1.5 text-xs font-medium shadow-none transition ${
@@ -416,7 +507,17 @@ export function AppShell({
   return (
     <div className="flex min-h-screen flex-col">
       <header className="surface-glass sticky top-0 z-40 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-border/80 px-4 sm:px-6 lg:px-7">
-        <div className="flex shrink-0 items-center gap-3">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-9 w-9 rounded-xl lg:hidden"
+            aria-label="Open navigation menu"
+            aria-expanded={mobileNavOpen}
+            onClick={() => setMobileNavOpen(true)}
+          >
+            <Icon name="menu" size={18} />
+          </Button>
           <Brand />
           <nav aria-label="Primary navigation" className="hidden items-center gap-0.5 rounded-xl border border-border/70 bg-surface/60 p-1 lg:flex">
             <Link
@@ -509,17 +610,23 @@ export function AppShell({
               }
               items={[
                 { label: "Jobs", onSelect: () => router.push("/jobs") },
-                { label: "Recruiter", onSelect: () => router.push("/recruiter") },
+                ...(isRecruiter
+                  ? [{ label: "Recruiter", onSelect: () => router.push("/recruiter") }]
+                  : []),
                 { label: "Plans & Billing", onSelect: () => router.push("/billing") },
                 { label: "Bookmarks", onSelect: () => router.push("/bookmarks") },
                 { label: "Settings", onSelect: () => router.push("/settings") },
-                { label: "Integrity & Anti-Cheat", onSelect: () => router.push("/integrity") },
-                { label: "Proctoring", onSelect: () => router.push("/proctoring") },
                 { label: "Notifications", onSelect: () => router.push("/notifications") },
                 { label: "Accessibility", onSelect: () => router.push("/accessibility") },
                 { label: "Mobile & PWA", onSelect: () => router.push("/mobile") },
-                { label: "Hardening", onSelect: () => router.push("/hardening") },
-                { label: "Release v1.0", onSelect: () => router.push("/release") },
+                ...(isAdmin
+                  ? [
+                      { label: "Integrity & Anti-Cheat", onSelect: () => router.push("/integrity") },
+                      { label: "Proctoring", onSelect: () => router.push("/proctoring") },
+                      { label: "Hardening", onSelect: () => router.push("/hardening") },
+                      { label: "Release v1.0", onSelect: () => router.push("/release") },
+                    ]
+                  : []),
               ]}
             />
           </nav>
@@ -644,8 +751,128 @@ export function AppShell({
         </div>
       </header>
 
+      {mobileNavOpen && (
+        <div className="fixed inset-0 z-50 flex lg:hidden">
+          <div
+            className="fixed inset-0 bg-slate-950/40 backdrop-blur-xs"
+            onClick={() => setMobileNavOpen(false)}
+          />
+          <aside
+            aria-label="Mobile navigation"
+            className="relative z-10 flex h-full w-full max-w-xs flex-col border-r border-border bg-surface-solid shadow-lg"
+          >
+            <div className="flex h-16 items-center justify-between border-b border-border px-4">
+              <Brand />
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-9 w-9 rounded-xl"
+                aria-label="Close navigation menu"
+                onClick={() => setMobileNavOpen(false)}
+              >
+                <Icon name="x" size={18} />
+              </Button>
+            </div>
+
+            <div className="flex-1 space-y-4 overflow-y-auto p-4">
+              <Link
+                href="/home"
+                onClick={() => setMobileNavOpen(false)}
+                className={`flex min-h-10 items-center gap-2.5 rounded-xl px-3 text-sm font-medium transition ${
+                  activeNavigation === "Home"
+                    ? "bg-accent-soft font-semibold text-accent"
+                    : "text-foreground hover:bg-surface-muted"
+                }`}
+              >
+                <Icon name="home" size={16} />
+                <span>Home</span>
+              </Link>
+
+              {navSections.map((section) => (
+                <details
+                  key={section.title}
+                  open={
+                    (section.title === "Practice" && isPracticeRoute) ||
+                    (section.title === "Labs" && isLabsRoute) ||
+                    (section.title === "Compete" && isCompeteRoute)
+                  }
+                  className="rounded-xl border border-border bg-background/60"
+                >
+                  <summary className="flex cursor-pointer items-center justify-between px-3 py-2.5 text-xs font-semibold uppercase tracking-wider text-muted">
+                    <span>{section.title}</span>
+                    <Icon name="chevron-down" size={14} />
+                  </summary>
+                  <div className="grid gap-0.5 border-t border-border/70 p-1.5">
+                    {section.items.map((item) => {
+                      const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+                      return (
+                        <Link
+                          key={item.href}
+                          href={item.href}
+                          onClick={() => setMobileNavOpen(false)}
+                          className={`rounded-lg px-2.5 py-2 text-xs font-medium transition ${
+                            active
+                              ? "bg-accent-soft font-semibold text-accent"
+                              : "text-foreground hover:bg-surface-muted"
+                          }`}
+                        >
+                          {item.label}
+                        </Link>
+                      );
+                    })}
+                  </div>
+                </details>
+              ))}
+            </div>
+
+            <div className="border-t border-border p-3 sm:hidden">
+              <div className="flex items-center justify-between gap-2">
+                <Link
+                  href="/profile"
+                  onClick={() => setMobileNavOpen(false)}
+                  className="rounded-lg border border-border bg-surface-muted px-3 py-1.5 text-xs font-medium text-foreground"
+                >
+                  My Profile
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileNavOpen(false);
+                    void handleAccountAction();
+                  }}
+                  className="rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-accent-foreground"
+                >
+                  {currentUser ? "Sign out" : "Sign in"}
+                </button>
+              </div>
+            </div>
+          </aside>
+        </div>
+      )}
+
       <main className="min-w-0 flex-1 px-4 pb-8 pt-5 sm:px-6 sm:pt-7 xl:px-8">
-        {children}
+        {isRestrictedRoute ? (
+          <div className="mx-auto max-w-lg rounded-2xl border border-border bg-surface-solid p-8 text-center">
+            <h1 className="text-lg font-semibold text-foreground">
+              {userLoading ? "Checking permissions..." : "Access restricted"}
+            </h1>
+            <p className="mt-2 text-sm text-muted">
+              {userLoading
+                ? "Verifying your account role."
+                : "This section is only available to authorized administrators."}
+            </p>
+            {!userLoading && (
+              <Link
+                href="/home"
+                className="mt-5 inline-flex rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground"
+              >
+                Back to Home
+              </Link>
+            )}
+          </div>
+        ) : (
+          children
+        )}
       </main>
 
       <footer className="border-t border-border/70 bg-surface/50 px-4 py-4 text-xs text-muted sm:px-6 lg:px-7">

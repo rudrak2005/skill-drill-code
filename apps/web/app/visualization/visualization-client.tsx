@@ -9,6 +9,7 @@ import {
   type PublicProblem,
 } from "../../lib/problems-api";
 import { buildProblemVisualization } from "../../lib/dsa-visualizer";
+import { CodeWorkflowVisualizer } from "../../components/visualization/code-workflow-visualizer";
 
 const API_BASE_URL = (
   process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:4000/api/v1"
@@ -1468,6 +1469,7 @@ export function VisualizationClient() {
           </div>
         </section>
       </div>
+      <CodeWorkflowVisualizer title="Custom Code Visualizer & Workflow Tracer" />
     </div>
   );
 }

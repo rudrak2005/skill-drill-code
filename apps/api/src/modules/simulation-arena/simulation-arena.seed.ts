@@ -39,7 +39,7 @@ export const INITIAL_SIMULATION_PROBLEMS: SeedSimulationProblem[] = [
     dataStructure: "Array (1-D integer)",
     domain: "Warehouse freight operations",
     statement:
-      "A warehouse has one freight elevator that starts every trip at the loading dock. Delivery groups queue up in a fixed order and must be shipped in that order. Each group has an integer weight in kilograms. On a single trip the elevator can carry at most C kilograms in total. Report how many trips the dispatcher must schedule.",
+      "A warehouse has one freight elevator that starts every trip at the loading dock. Delivery groups queue up in a fixed order and must be shipped in that order. Each group has an integer weight in kilograms. On a single trip, the elevator can carry at most C kilograms in total. Report how many trips the dispatcher must schedule.",
     inputFormat: "Line 1: N and C. Line 2: N integers, the group weights in queue order.",
     outputFormat: "One integer: the number of elevator trips.",
     exampleText: "N=5, C=10, weights = 4 3 5 2 6 -> 3 (trip1: 4+3, trip2: 5+2, trip3: 6)",

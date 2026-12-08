@@ -42,15 +42,24 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: SITE_URL,
     siteName: "SkillDrillCode",
-    title: "SkillDrillCode — Think · Code · Grow",
+    title: "SkillDrillCode — Drill · Code · Grow",
     description:
       "Master algorithms, competitive programming, system design, and technical interviews with AI guidance.",
+    images: [
+      {
+        url: "/og-image.jpg",
+        width: 1024,
+        height: 416,
+        alt: "SkillDrillCode — Drill · Code · Grow",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "SkillDrillCode — Think · Code · Grow",
+    title: "SkillDrillCode — Drill · Code · Grow",
     description:
       "Competitive programming, DSA practice, and AI interview preparation.",
+    images: ["/og-image.jpg"],
   },
   robots: {
     index: true,

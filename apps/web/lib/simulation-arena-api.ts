@@ -114,6 +114,29 @@ export async function getSimulationProblem(codeOrSlug: string) {
   );
 }
 
+export type SimulationRunResult = {
+  language: string;
+  verdict: string;
+  status: string;
+  output: string;
+  stderr: string;
+  compileOutput: string;
+  message: string;
+  executionTimeMs: number;
+  memoryKb: number | null;
+  executed: boolean;
+};
+
+export async function runSimulationCode(
+  codeOrSlug: string,
+  payload: { language: string; code: string; stdin?: string },
+) {
+  return authRequest<SimulationRunResult>(
+    `/simulation-arena/problems/${encodeURIComponent(codeOrSlug)}/run`,
+    { method: "POST", body: payload },
+  );
+}
+
 export async function submitSimulationSolution(
   codeOrSlug: string,
   payload: { language: string; code: string },
