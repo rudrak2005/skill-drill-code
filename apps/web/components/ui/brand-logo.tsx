@@ -69,7 +69,7 @@ export function BrandLogo({
       <span className="min-w-0 leading-none">
         <span className="block truncate text-[15.5px] font-bold tracking-[-0.025em] text-foreground">
           Skill<span className="font-bold text-accent">Drill</span>
-          <span className="font-extrabold text-cyan-500 dark:text-cyan-400">
+          <span className="font-extrabold text-[#08738a] dark:text-cyan-400">
             Code
           </span>
         </span>

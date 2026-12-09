@@ -412,6 +412,7 @@ export default function ProblemDetailPage() {
                 />
 
                 {(() => {
+                  if (/complexity\s*:/i.test(problem.statement)) return null;
                   const complexityItems = problem.constraints.filter((c) =>
                     /complexity/i.test(c.label),
                   );
@@ -419,7 +420,7 @@ export default function ProblemDetailPage() {
                   return (
                     <div className="space-y-2 border-t border-border pt-4">
                       <p className="text-xs font-semibold uppercase tracking-wider text-muted">
-                        Accepted Complexity
+                        Time &amp; Space Complexity
                       </p>
                       <div className="grid gap-2.5 sm:grid-cols-2">
                         {complexityItems.map((item, idx) => (

@@ -240,7 +240,7 @@ export function DailyChallengeClient() {
             />
           </div>
           {today.challenge.topics.length > 0 && (
-            <div className="mt-4 flex flex-wrap gap-2" aria-label="Problem topics">
+            <div className="mt-4 flex flex-wrap gap-2" role="region" aria-label="Problem topics">
               {today.challenge.topics.map((topic) => (
                 <span key={topic.slug} className="rounded-lg border border-border px-2.5 py-1 text-xs text-muted">
                   {topic.name}

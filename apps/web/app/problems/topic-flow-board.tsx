@@ -167,7 +167,7 @@ export function TopicFlowBoard({
             <span
               className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold tabular-nums ${
                 selectedTopic === "ALL"
-                  ? "bg-white/20 text-accent-foreground"
+                  ? "bg-white text-accent"
                   : "bg-surface-muted text-muted"
               }`}
             >
@@ -195,7 +195,7 @@ export function TopicFlowBoard({
                 <span
                   className={`rounded-full px-1.5 py-0.5 text-[10px] font-medium tabular-nums ${
                     isActive
-                      ? "bg-white/20 text-accent-foreground"
+                      ? "bg-white text-accent"
                       : "bg-surface-muted text-muted"
                   }`}
                 >
@@ -321,7 +321,7 @@ export function TopicFlowBoard({
                                 >
                                   <Link
                                     href={`/problems/${encodeURIComponent(problem.slug)}`}
-                                    className={`group flex w-[132px] flex-col justify-between rounded-lg border p-1.5 transition hover:-translate-y-0.5 hover:border-accent hover:shadow-xs ${
+                                    className={`group flex min-w-[205px] max-w-[250px] flex-col justify-between rounded-lg border p-2 transition hover:-translate-y-0.5 hover:border-accent hover:shadow-xs ${
                                       isSolved
                                         ? "border-emerald-600/80 bg-emerald-500/25 dark:border-emerald-500/70 dark:bg-emerald-900/45"
                                         : isFailed
@@ -358,13 +358,12 @@ export function TopicFlowBoard({
 
                                     <p
                                       title={problem.title}
-                                      className="mt-1 truncate text-[10px] font-semibold text-foreground group-hover:text-accent"
+                                      className="mt-1.5 text-[11px] leading-snug font-semibold text-foreground group-hover:text-accent"
                                     >
                                       {problem.title}
                                     </p>
 
-                                    <div className="mt-0.5 flex items-center justify-between text-[8px] text-muted">
-                                      <span>Step {globalIdx + 1}</span>
+                                    <div className="mt-1 flex items-center justify-end text-[9px] text-muted">
                                       <span className="font-semibold text-accent">
                                         Solve →
                                       </span>

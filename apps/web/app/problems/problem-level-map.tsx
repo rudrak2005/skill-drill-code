@@ -24,7 +24,7 @@ const TIER_NODES: Array<{
     label: "Core",
     subtitle: "Easy",
     count: 20,
-    offsetClass: "lg:translate-y-7",
+    offsetClass: "lg:translate-y-0",
   },
   {
     id: "ELITE",
@@ -40,7 +40,7 @@ const TIER_NODES: Array<{
     label: "Apex",
     subtitle: "Hard",
     count: 16,
-    offsetClass: "lg:translate-y-7",
+    offsetClass: "lg:translate-y-0",
   },
   {
     id: "QUANTUM",
@@ -54,9 +54,9 @@ const TIER_NODES: Array<{
     id: "MINDBEND",
     step: "06",
     label: "Mindbend",
-    subtitle: "Unique",
+    subtitle: "Master",
     count: 10,
-    offsetClass: "lg:translate-y-7",
+    offsetClass: "lg:translate-y-0",
   },
 ];
 
@@ -105,9 +105,9 @@ export function ProblemLevelMap({
         </button>
       </div>
 
-      {/* Zig-Zag Circuit Path */}
-      <div className="relative z-10 mt-6 lg:pb-8">
-        {/* Dashed zig-zag SVG connector (desktop) */}
+      {/* Horizontal Circuit Path */}
+      <div className="relative z-10 mt-6">
+        {/* Dashed horizontal SVG connector (desktop) */}
         <svg
           aria-hidden="true"
           viewBox="0 0 1000 110"
@@ -116,7 +116,7 @@ export function ProblemLevelMap({
           fill="none"
         >
           <polyline
-            points="40,25 225,75 410,25 595,75 780,25 960,75"
+            points="40,45 960,45"
             stroke="currentColor"
             strokeWidth="2"
             strokeDasharray="6 6"
@@ -144,7 +144,7 @@ export function ProblemLevelMap({
                   <span
                     className={`rounded-md px-1.5 py-0.5 font-mono text-[10px] font-bold ${
                       isSelected
-                        ? "bg-white/20 text-accent-foreground"
+                        ? "bg-white text-accent"
                         : "bg-accent-soft text-accent"
                     }`}
                   >

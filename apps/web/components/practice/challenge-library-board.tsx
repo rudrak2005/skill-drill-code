@@ -29,11 +29,11 @@ const DIFFICULTY_META: Array<{
   offsetClass: string;
 }> = [
   { id: "ROOKIE", step: "01", label: "Rookie", subtitle: "Basic", offsetClass: "lg:translate-y-0" },
-  { id: "CORE", step: "02", label: "Core", subtitle: "Easy", offsetClass: "lg:translate-y-7" },
+  { id: "CORE", step: "02", label: "Core", subtitle: "Easy", offsetClass: "lg:translate-y-0" },
   { id: "ELITE", step: "03", label: "Elite", subtitle: "Medium", offsetClass: "lg:translate-y-0" },
-  { id: "APEX", step: "04", label: "Apex", subtitle: "Hard", offsetClass: "lg:translate-y-7" },
+  { id: "APEX", step: "04", label: "Apex", subtitle: "Hard", offsetClass: "lg:translate-y-0" },
   { id: "QUANTUM", step: "05", label: "Quantum", subtitle: "Complex", offsetClass: "lg:translate-y-0" },
-  { id: "MINDBEND", step: "06", label: "Mindbend", subtitle: "Unique", offsetClass: "lg:translate-y-7" },
+  { id: "MINDBEND", step: "06", label: "Mindbend", subtitle: "Unique", offsetClass: "lg:translate-y-0" },
 ];
 
 const DIFFICULTY_ORDER: Record<string, number> = {
@@ -96,9 +96,9 @@ export function ChallengeLibraryBoard({
   const [selectedDifficulty, setSelectedDifficulty] = useState<string>("");
   const [selectedTopic, setSelectedTopic] = useState<string>("ALL");
   const [topicsExpanded, setTopicsExpanded] = useState(false);
-  const [topicPage, setTopicPage] = useState(1);
+  const [showAllTopicRows, setShowAllTopicRows] = useState(false);
 
-  const TOPICS_PER_PAGE = 3;
+  const INITIAL_VISIBLE_TOPICS = 3;
 
   const tierCounts = useMemo(() => {
     const counts: Record<string, number> = {};
@@ -146,12 +146,9 @@ export function ChallengeLibraryBoard({
       ? topicGroups
       : topicGroups.filter((g) => g.topic === selectedTopic);
 
-  const totalTopicPages = Math.max(1, Math.ceil(filteredGroups.length / TOPICS_PER_PAGE));
-  const safePage = Math.min(topicPage, totalTopicPages);
-  const visibleGroups = filteredGroups.slice(
-    (safePage - 1) * TOPICS_PER_PAGE,
-    safePage * TOPICS_PER_PAGE,
-  );
+  const visibleGroups = showAllTopicRows
+    ? filteredGroups
+    : filteredGroups.slice(0, INITIAL_VISIBLE_TOPICS);
 
   const collapsedLimit = 14;
   const visibleTopicChips = topicsExpanded
@@ -216,7 +213,6 @@ export function ChallengeLibraryBoard({
             type="button"
             onClick={() => {
               setSelectedDifficulty("");
-              setTopicPage(1);
             }}
             className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${
               selectedDifficulty === ""
@@ -228,8 +224,8 @@ export function ChallengeLibraryBoard({
           </button>
         </div>
 
-        <div className="relative z-10 mt-6 lg:pb-8">
-          {/* Dashed zig-zag SVG connector (desktop) */}
+        <div className="relative z-10 mt-6">
+          {/* Dashed horizontal SVG connector (desktop) */}
           <svg
             aria-hidden="true"
             viewBox="0 0 1000 110"
@@ -238,7 +234,7 @@ export function ChallengeLibraryBoard({
             fill="none"
           >
             <polyline
-              points="40,25 225,75 410,25 595,75 780,25 960,75"
+              points="40,45 960,45"
               stroke="currentColor"
               strokeWidth="2"
               strokeDasharray="6 6"
@@ -256,7 +252,6 @@ export function ChallengeLibraryBoard({
                   type="button"
                   onClick={() => {
                     setSelectedDifficulty(isSelected ? "" : node.id);
-                    setTopicPage(1);
                   }}
                   className={`group relative flex flex-col items-start rounded-2xl border p-3.5 text-left transition duration-200 ${node.offsetClass} ${
                     isSelected
@@ -267,7 +262,7 @@ export function ChallengeLibraryBoard({
                   <div className="flex w-full items-center justify-between">
                     <span
                       className={`rounded-md px-1.5 py-0.5 font-mono text-[10px] font-bold ${
-                        isSelected ? "bg-white/20 text-accent-foreground" : "bg-accent-soft text-accent"
+                        isSelected ? "bg-white text-accent" : "bg-accent-soft text-accent"
                       }`}
                     >
                       L{node.step}
@@ -298,7 +293,6 @@ export function ChallengeLibraryBoard({
           value={search}
           onChange={(e) => {
             setSearch(e.target.value);
-            setTopicPage(1);
           }}
           placeholder="Search challenges by title, topic, or keyword..."
           className="h-10 flex-1 rounded-xl border border-border bg-background px-3.5 text-sm text-foreground outline-none focus:border-accent"
@@ -310,7 +304,6 @@ export function ChallengeLibraryBoard({
               setSearch("");
               setSelectedDifficulty("");
               setSelectedTopic("ALL");
-              setTopicPage(1);
             }}
             className="h-10 rounded-xl border border-border px-4 text-xs font-medium text-muted hover:bg-surface-muted hover:text-foreground"
           >
@@ -326,7 +319,6 @@ export function ChallengeLibraryBoard({
             type="button"
             onClick={() => {
               setSelectedTopic("ALL");
-              setTopicPage(1);
             }}
             className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition ${
               selectedTopic === "ALL"
@@ -338,7 +330,7 @@ export function ChallengeLibraryBoard({
             <span
               className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold tabular-nums ${
                 selectedTopic === "ALL"
-                  ? "bg-white/20 text-accent-foreground"
+                  ? "bg-white text-accent"
                   : "bg-surface-muted text-muted"
               }`}
             >
@@ -354,7 +346,6 @@ export function ChallengeLibraryBoard({
                 type="button"
                 onClick={() => {
                   setSelectedTopic(isActive ? "ALL" : g.topic);
-                  setTopicPage(1);
                 }}
                 className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs transition ${
                   isActive
@@ -366,7 +357,7 @@ export function ChallengeLibraryBoard({
                 <span
                   className={`rounded-full px-1.5 py-0.5 text-[10px] font-medium tabular-nums ${
                     isActive
-                      ? "bg-white/20 text-accent-foreground"
+                      ? "bg-white text-accent"
                       : "bg-surface-muted text-muted"
                   }`}
                 >
@@ -410,7 +401,7 @@ export function ChallengeLibraryBoard({
                     <div className="w-full rounded-xl border-2 border-accent/60 bg-surface p-2.5 shadow-2xs">
                       <div className="flex items-center justify-between gap-1.5">
                         <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-accent font-mono text-[9px] font-bold text-accent-foreground">
-                          {String((safePage - 1) * TOPICS_PER_PAGE + groupIdx + 1).padStart(2, "0")}
+                          {String(groupIdx + 1).padStart(2, "0")}
                         </span>
                         <span className="font-mono text-[10px] font-semibold text-muted">
                           {solvedCount}/{group.items.length}
@@ -468,7 +459,7 @@ export function ChallengeLibraryBoard({
                                     <button
                                       type="button"
                                       onClick={() => onSelectChallenge(item)}
-                                      className={`group flex w-[132px] flex-col justify-between rounded-lg border p-1.5 text-left transition hover:-translate-y-0.5 hover:border-accent hover:shadow-xs ${
+                                      className={`group flex min-w-[190px] max-w-[230px] cursor-pointer flex-col justify-between rounded-xl border p-2.5 text-left shadow-2xs transition duration-200 hover:-translate-y-1 hover:border-accent hover:shadow-md ${
                                         isSolved
                                           ? "border-emerald-500/70 bg-emerald-500/10"
                                           : isFailed
@@ -505,14 +496,14 @@ export function ChallengeLibraryBoard({
 
                                       <p
                                         title={item.title}
-                                        className="mt-1 truncate text-[10px] font-semibold text-foreground group-hover:text-accent"
+                                        className="mt-1.5 text-xs leading-snug font-semibold text-foreground group-hover:text-accent"
                                       >
                                         {item.title}
                                       </p>
 
-                                      <div className="mt-0.5 flex items-center justify-between text-[8px] text-muted">
+                                      <div className="mt-1.5 flex items-center justify-between text-[11px] text-muted">
                                         <span>Step {globalIdx + 1}</span>
-                                        <span className="font-semibold text-accent">
+                                        <span className="font-semibold text-accent group-hover:underline">
                                           {actionLabel} →
                                         </span>
                                       </div>
@@ -608,44 +599,21 @@ export function ChallengeLibraryBoard({
           </div>
         )}
 
-        {/* Vertical Topic Pagination (Max 3 topics per view) */}
-        {totalTopicPages > 1 && (
+        {/* Topic Rows Summary & Expand Toggle (single outer pager handles challenge pages) */}
+        {filteredGroups.length > INITIAL_VISIBLE_TOPICS && (
           <div className="relative z-10 mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3.5 text-xs text-muted">
             <span>
-              Showing {visibleGroups.length} of {filteredGroups.length} topics (max 3 rows)
+              Showing {visibleGroups.length} of {filteredGroups.length} topics
             </span>
-            <div className="flex flex-wrap items-center gap-1.5">
-              <button
-                type="button"
-                disabled={safePage <= 1}
-                onClick={() => setTopicPage((p) => Math.max(1, p - 1))}
-                className="rounded-lg border border-border bg-background px-3 py-1 font-medium text-foreground transition hover:bg-surface-muted disabled:opacity-40"
-              >
-                ← Prev Topics
-              </button>
-              {Array.from({ length: totalTopicPages }, (_, i) => i + 1).map((pageNum) => (
-                <button
-                  key={pageNum}
-                  type="button"
-                  onClick={() => setTopicPage(pageNum)}
-                  className={`min-w-[28px] rounded-lg border px-2 py-1 font-mono text-[11px] font-semibold transition ${
-                    pageNum === safePage
-                      ? "border-accent bg-accent text-accent-foreground"
-                      : "border-border bg-background text-foreground hover:bg-surface-muted"
-                  }`}
-                >
-                  {pageNum}
-                </button>
-              ))}
-              <button
-                type="button"
-                disabled={safePage >= totalTopicPages}
-                onClick={() => setTopicPage((p) => Math.min(totalTopicPages, p + 1))}
-                className="rounded-lg border border-border bg-background px-3 py-1 font-medium text-foreground transition hover:bg-surface-muted disabled:opacity-40"
-              >
-                Next Topics →
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => setShowAllTopicRows((prev) => !prev)}
+              className="rounded-lg border border-border bg-background px-3 py-1.5 font-medium text-foreground transition hover:bg-surface-muted"
+            >
+              {showAllTopicRows
+                ? `Show top ${INITIAL_VISIBLE_TOPICS} topics`
+                : `Show all ${filteredGroups.length} topics`}
+            </button>
           </div>
         )}
       </div>

@@ -193,9 +193,9 @@ export default function SimulationArenaPage() {
             </div>
           ) : (
             <ChallengeLibraryBoard
-              trackLabel="Simulation Arena"
+              trackLabel="Problem Tracks"
               heading="Competitive & Math Simulation Problems"
-              subtitle="From Rookie queue traces to Mindbend 10¹⁸ cycle-folding, sandpiles, and number-theory invariants."
+              subtitle="Practice algorithmic simulations from foundational queue traces to advanced mathematical modeling."
               items={libraryItems}
               totalCount={total}
               actionLabel="Solve Problem"

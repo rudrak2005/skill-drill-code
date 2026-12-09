@@ -331,7 +331,7 @@ function OnboardingContent() {
 
   if (loading) {
     return (
-      <div className="grid gap-5" aria-label="Loading onboarding">
+      <div className="grid gap-5" role="status" aria-label="Loading onboarding">
         <Skeleton className="h-10 w-52" />
         <Skeleton className="h-3 w-full" />
         <Skeleton className="h-64 w-full" />

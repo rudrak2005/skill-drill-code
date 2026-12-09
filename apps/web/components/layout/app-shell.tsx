@@ -715,8 +715,11 @@ export function AppShell({
               triggerClassName="min-h-9 rounded-full px-2.5 py-1"
               trigger={
                 <>
-                  <span className="grid size-6 place-items-center rounded-full bg-accent-soft text-[11px] font-bold text-accent">
-                    {accountInitial}
+                  <span
+                    aria-hidden="true"
+                    className="grid size-6 place-items-center rounded-full bg-accent-soft text-[11px] font-bold text-accent"
+                  >
+                    {currentUser ? accountInitial : <Icon name="users" size={13} />}
                   </span>
 
                   <span className="hidden text-left md:block">

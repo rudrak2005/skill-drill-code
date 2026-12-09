@@ -55,7 +55,7 @@ export function ProtectedRoute({
 
   if (loading) {
     return (
-      <div className="mx-auto grid max-w-3xl gap-4 py-10" aria-label="Restoring session">
+      <div className="mx-auto grid max-w-3xl gap-4 py-10" role="status" aria-label="Restoring session">
         <Skeleton className="h-8 w-48" />
         <Skeleton className="h-32 w-full" />
         <Skeleton className="h-24 w-full" />

@@ -257,6 +257,7 @@ export function ProblemWorkspace({ problem }: WorkspaceProps) {
   const [activeToolTab, setActiveToolTab] = useState<
     "workspace" | "plan" | "hints" | "explain" | "translate" | "review" | "optimize" | "visualizer"
   >("workspace");
+  const [aiMenuOpen, setAiMenuOpen] = useState(false);
   const [isEditorFullscreen, setIsEditorFullscreen] = useState(false);
   const [monacoMounted, setMonacoMounted] = useState(false);
   const [monacoFailed, setMonacoFailed] = useState(false);
@@ -562,24 +563,22 @@ export function ProblemWorkspace({ problem }: WorkspaceProps) {
 
       <nav
         aria-label="Workspace tools and AI assistants"
-        className="flex gap-1.5 overflow-x-auto rounded-xl border border-border bg-surface p-1.5"
+        className="relative flex flex-wrap items-center gap-1.5 rounded-xl border border-border bg-surface p-1.5"
       >
         {(
           [
             ["workspace", "Code & Run"],
             ["plan", "Plan Before Code"],
-            ["hints", "AI Hints"],
-            ["explain", "AI Explain"],
-            ["translate", "AI Translate"],
-            ["review", "AI Code Review"],
-            ["optimize", "AI Optimize"],
             ["visualizer", "Visualizer"],
           ] as const
         ).map(([tabId, label]) => (
           <button
             key={tabId}
             type="button"
-            onClick={() => setActiveToolTab(tabId)}
+            onClick={() => {
+              setActiveToolTab(tabId);
+              setAiMenuOpen(false);
+            }}
             className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
               activeToolTab === tabId
                 ? "bg-accent text-accent-foreground"
@@ -589,6 +588,65 @@ export function ProblemWorkspace({ problem }: WorkspaceProps) {
             {label}
           </button>
         ))}
+
+        <div className="relative">
+          {(() => {
+            const aiTools = [
+              ["hints", "AI Hints"],
+              ["explain", "AI Explain"],
+              ["translate", "AI Translate"],
+              ["review", "AI Code Review"],
+              ["optimize", "AI Optimize"],
+            ] as const;
+            const activeAi = aiTools.find(([id]) => id === activeToolTab);
+            return (
+              <>
+                <button
+                  type="button"
+                  aria-haspopup="menu"
+                  aria-expanded={aiMenuOpen}
+                  onClick={() => setAiMenuOpen((prev) => !prev)}
+                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                    activeAi
+                      ? "bg-accent text-accent-foreground"
+                      : "text-muted hover:bg-surface-muted hover:text-foreground"
+                  }`}
+                >
+                  <span>{activeAi ? `AI Tools: ${activeAi[1]}` : "AI Tools"}</span>
+                  <span aria-hidden="true" className="text-[10px]">
+                    {aiMenuOpen ? "▲" : "▼"}
+                  </span>
+                </button>
+                {aiMenuOpen && (
+                  <div
+                    role="menu"
+                    aria-label="AI Tools"
+                    className="absolute left-0 top-full z-30 mt-1.5 w-48 rounded-xl border border-border bg-surface p-1 shadow-lg"
+                  >
+                    {aiTools.map(([tabId, label]) => (
+                      <button
+                        key={tabId}
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          setActiveToolTab(tabId);
+                          setAiMenuOpen(false);
+                        }}
+                        className={`flex w-full items-center rounded-lg px-3 py-2 text-left text-xs font-medium transition ${
+                          activeToolTab === tabId
+                            ? "bg-accent/10 font-semibold text-accent"
+                            : "text-foreground hover:bg-surface-muted"
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </>
+            );
+          })()}
+        </div>
       </nav>
 
       {activeToolTab === "plan" && <ThinkBeforeCode problemSlug={problem.slug} />}

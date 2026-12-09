@@ -453,7 +453,7 @@ export function ProblemsClient({
 
           <label className="block min-w-0">
             <span className="mb-2 block text-xs font-semibold text-muted">
-              Tag slug
+              Tag
             </span>
             <input
               value={tagInput}
@@ -488,7 +488,7 @@ export function ProblemsClient({
             id="problem-list-heading"
             className="text-lg font-semibold text-foreground"
           >
-            Available challenges
+            Available Challenges
           </h2>
           {!loading && problems.length > 0 && (
             <p className="text-xs font-medium text-muted">

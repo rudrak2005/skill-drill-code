@@ -225,7 +225,7 @@ export function AssistantWidget({
           onClick={() => setOpen((prev) => !prev)}
           aria-label="Toggle AI Assistant"
           aria-expanded={open}
-          className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-accent/20 bg-accent px-3 text-xs font-semibold text-white shadow-2xs transition hover:brightness-110"
+          className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-transparent px-3 text-xs font-semibold text-accent transition hover:border-accent/50 hover:bg-accent-soft"
         >
           <Icon name="bot" className="size-4 shrink-0" />
           <span className="hidden xl:inline">
