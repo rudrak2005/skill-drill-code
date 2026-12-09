@@ -46,7 +46,7 @@ export function Dialog({
           onOpenChange(false);
         }
       }}
-      className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-xl border border-border bg-surface-solid p-0 text-foreground shadow-lg backdrop:bg-slate-950/35 backdrop:backdrop-blur-sm"
+      className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-lg border border-border-strong bg-surface-elevated p-0 text-foreground shadow-lg backdrop:bg-black/60"
     >
       <div className="flex items-start justify-between gap-4 border-b border-border p-5 sm:p-6">
         <div>

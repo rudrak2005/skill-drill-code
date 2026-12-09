@@ -68,7 +68,7 @@ export function BrandLogo({
       <BrandMark size={size} className="shrink-0 shadow-sm" />
       <span className="min-w-0 leading-none">
         <span className="block truncate text-[15.5px] font-bold tracking-[-0.025em] text-foreground">
-          Skill<span className="font-bold text-accent">Drill</span>
+          Skill<span className="font-bold text-[#0284C7] dark:text-sky-400">Drill</span>
           <span className="font-extrabold text-[#08738a] dark:text-cyan-400">
             Code
           </span>

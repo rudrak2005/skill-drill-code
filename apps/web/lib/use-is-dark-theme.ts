@@ -2,16 +2,19 @@
 
 import { useEffect, useState } from "react";
 
-export function useIsDarkTheme(): boolean {
-  const [isDark, setIsDark] = useState<boolean>(() =>
-    typeof document !== "undefined"
-      ? document.documentElement.dataset.theme === "dark"
-      : false,
+function checkIsDark(): boolean {
+  if (typeof document === "undefined") return false;
+  return (
+    document.documentElement.classList.contains("dark") ||
+    document.documentElement.dataset.theme === "dark"
   );
+}
+
+export function useIsDarkTheme(): boolean {
+  const [isDark, setIsDark] = useState<boolean>(checkIsDark);
 
   useEffect(() => {
-    const readTheme = () =>
-      document.documentElement.dataset.theme === "dark";
+    const readTheme = () => checkIsDark();
 
     setIsDark(readTheme());
 
@@ -20,7 +23,7 @@ export function useIsDarkTheme(): boolean {
     });
     observer.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ["data-theme"],
+      attributeFilter: ["class", "data-theme"],
     });
     return () => observer.disconnect();
   }, []);

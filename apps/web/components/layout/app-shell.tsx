@@ -20,6 +20,7 @@ import { useToast } from "../ui/toast";
 import { AssistantWidget } from "../ai/assistant-widget";
 import { AdminShell } from "../admin/admin-shell";
 import { CookiePreferencesButton } from "../privacy/cookie-preferences-button";
+import { PageWalkthroughGuide } from "./page-walkthrough-guide";
 
 type NavItem = {
   label: string;
@@ -118,7 +119,15 @@ function NavigationItems({
 
         const inner = (
           <>
-            <Icon name={item.icon} size={18} />
+            <Icon
+              name={item.icon}
+              size={18}
+              className={
+                isActive
+                  ? "text-[var(--icon-active)]"
+                  : "text-[var(--icon)] group-hover:text-foreground"
+              }
+            />
             <span className="min-w-0 flex-1 truncate">
               {item.label}
             </span>
@@ -139,10 +148,10 @@ function NavigationItems({
               onClick={onNavigate}
               aria-current={isActive ? "page" : undefined}
               className={[
-                "flex min-h-10 items-center gap-3 rounded-xl px-3 text-sm transition-colors",
+                "group flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm transition-colors",
                 isActive
-                  ? "bg-accent-soft font-semibold text-accent"
-                  : "text-muted hover:bg-surface-muted hover:text-foreground",
+                  ? "bg-surface-muted font-semibold text-foreground"
+                  : "text-text-secondary hover:bg-surface-elevated hover:text-foreground",
               ].join(" ")}
             >
               {inner}
@@ -187,8 +196,8 @@ function Sidebar({
       aria-label="Main navigation"
       className={
         mobile
-          ? "flex h-full w-[min(84vw,300px)] flex-col overflow-y-auto border-r border-border bg-surface-solid p-4"
-          : "hidden fixed top-[76px] bottom-0 left-0 z-20 w-[244px] overflow-y-auto border-r border-border/80 bg-surface/90 px-4 py-5 backdrop-blur-md lg:flex lg:flex-col"
+          ? "flex h-full w-[min(84vw,300px)] flex-col overflow-y-auto border-r border-border bg-sidebar p-4"
+          : "hidden fixed top-[76px] bottom-0 left-0 z-20 w-[244px] overflow-y-auto border-r border-border bg-sidebar px-4 py-5 lg:flex lg:flex-col"
       }
     >
       {mobile && (
@@ -307,16 +316,20 @@ export function AppShell({
   }, [pathname]);
 
   useEffect(() => {
-    let savedTheme = "light";
+    let savedTheme: string | null = null;
 
     try {
-      savedTheme = localStorage.getItem("algoarena-theme") ?? "light";
+      savedTheme = localStorage.getItem("algoarena-theme");
     } catch {
-      // Keep the default light theme if storage is unavailable.
+      // Fall back to system preference if storage is unavailable.
     }
 
-    const shouldUseDark = savedTheme === "dark";
+    const prefersDark =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-color-scheme: dark)").matches;
+    const shouldUseDark = savedTheme ? savedTheme === "dark" : prefersDark;
 
+    document.documentElement.classList.toggle("dark", shouldUseDark);
     document.documentElement.dataset.theme =
       shouldUseDark ? "dark" : "light";
 
@@ -332,6 +345,7 @@ export function AppShell({
 
     setDarkMode(nextDark);
 
+    document.documentElement.classList.toggle("dark", nextDark);
     document.documentElement.dataset.theme =
       nextDark ? "dark" : "light";
 
@@ -664,6 +678,7 @@ export function AppShell({
         </div>
 
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <PageWalkthroughGuide pathname={pathname} />
           <AssistantWidget variant="navbar" />
 
           <Tooltip

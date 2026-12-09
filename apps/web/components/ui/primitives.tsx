@@ -16,16 +16,12 @@ export type BadgeVariant =
   | "outline";
 
 const badgeStyles: Record<BadgeVariant, string> = {
-  default: "bg-surface-muted text-muted border border-border/60",
-  success:
-    "border border-emerald-200/80 bg-emerald-50 text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/60 dark:text-emerald-300",
-  warning:
-    "border border-amber-200/80 bg-amber-50 text-amber-800 dark:border-amber-800/60 dark:bg-amber-950/60 dark:text-amber-300",
-  danger:
-    "border border-rose-200/80 bg-rose-50 text-rose-800 dark:border-rose-800/60 dark:bg-rose-950/60 dark:text-rose-300",
-  info:
-    "border border-blue-200/80 bg-blue-50 text-blue-800 dark:border-blue-800/60 dark:bg-blue-950/60 dark:text-blue-300",
-  outline: "border border-border bg-transparent text-muted",
+  default: "border border-border bg-surface-muted text-text-secondary",
+  success: "border border-success/25 bg-success/10 text-success dark:bg-success/15",
+  warning: "border border-warning/25 bg-warning/10 text-warning dark:bg-warning/15",
+  danger: "border border-danger/25 bg-danger/10 text-danger dark:bg-danger/15",
+  info: "border border-info/25 bg-info/10 text-info dark:bg-info/15",
+  outline: "border border-border-strong bg-transparent text-text-secondary",
 };
 
 export function Badge({
@@ -54,7 +50,7 @@ export function Card({
   return (
     <section
       className={cn(
-        "min-w-0 rounded-panel border border-border bg-surface-solid shadow-soft",
+        "min-w-0 rounded-[12px] border border-border bg-surface-solid shadow-soft transition-colors hover:border-[var(--card-hover-border)] dark:shadow-none",
         className,
       )}
       {...props}
@@ -128,9 +124,9 @@ export function Input({
       type={type}
       aria-invalid={ariaInvalid}
       className={cn(
-        "min-h-10 w-full rounded-xl border border-border bg-surface-solid px-3.5 py-2",
-        "text-sm text-foreground outline-none placeholder:text-muted",
-        "transition-colors focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/15",
+        "min-h-10 w-full rounded-lg border border-[var(--input-border)] bg-surface-solid px-3.5 py-2",
+        "text-sm text-foreground outline-none placeholder:text-[var(--text-muted)]",
+        "transition-colors focus-visible:border-[var(--focus-ring)] focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]/20",
         "aria-[invalid=true]:border-danger",
         className,
       )}
@@ -250,7 +246,7 @@ export function ErrorState({
         className,
       )}
     >
-      <span className="mb-3 grid size-11 place-items-center rounded-xl bg-rose-50 text-danger">
+      <span className="mb-3 grid size-11 place-items-center rounded-lg bg-danger/10 text-danger">
         <Icon name="alert" size={21} />
       </span>
       <h3 className="font-semibold">{title}</h3>

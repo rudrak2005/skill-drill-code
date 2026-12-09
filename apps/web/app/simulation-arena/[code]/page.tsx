@@ -13,6 +13,7 @@ import {
 } from "../../../lib/simulation-example-parser";
 import {
   ANTIGRAVITY_DARK_THEME_NAME,
+  ANTIGRAVITY_LIGHT_THEME_NAME,
   defineAntigravityMonacoTheme,
   type MonacoInstance,
 } from "../../../lib/monaco-theme";
@@ -496,7 +497,7 @@ export default function SimulationProblemDetailPage() {
                   isDarkTheme ? ANTIGRAVITY_DARK_THEME_NAME : "light",
                 );
               }}
-              theme={isDarkTheme ? ANTIGRAVITY_DARK_THEME_NAME : "light"}
+              theme={isDarkTheme ? ANTIGRAVITY_DARK_THEME_NAME : ANTIGRAVITY_LIGHT_THEME_NAME}
               options={{
                 minimap: { enabled: false },
                 fontSize: 14,

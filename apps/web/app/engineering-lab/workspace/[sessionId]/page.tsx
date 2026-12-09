@@ -17,6 +17,7 @@ import {
 } from "../../../../lib/engineering-api";
 import {
   ANTIGRAVITY_DARK_THEME_NAME,
+  ANTIGRAVITY_LIGHT_THEME_NAME,
   defineAntigravityMonacoTheme,
   type MonacoInstance,
 } from "../../../../lib/monaco-theme";
@@ -685,7 +686,7 @@ export default function EngineeringWorkspacePage() {
                     );
                     setMonacoMounted(true);
                   }}
-                  theme={isDarkTheme ? ANTIGRAVITY_DARK_THEME_NAME : "light"}
+                  theme={isDarkTheme ? ANTIGRAVITY_DARK_THEME_NAME : ANTIGRAVITY_LIGHT_THEME_NAME}
                   options={{
                     readOnly: Boolean(activeFile.readOnly),
                     minimap: { enabled: false },

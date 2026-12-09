@@ -195,7 +195,7 @@ export function ChallengeLibraryBoard({
           className="pointer-events-none absolute inset-0 opacity-35"
           style={{
             backgroundImage:
-              "radial-gradient(rgba(59,130,246,0.2) 1px, transparent 1px)",
+              "radial-gradient(rgba(24,24,27,0.14) 1px, transparent 1px)",
             backgroundSize: "22px 22px",
           }}
         />
@@ -262,7 +262,7 @@ export function ChallengeLibraryBoard({
                   <div className="flex w-full items-center justify-between">
                     <span
                       className={`rounded-md px-1.5 py-0.5 font-mono text-[10px] font-bold ${
-                        isSelected ? "bg-white text-accent" : "bg-accent-soft text-accent"
+                        isSelected ? "bg-accent-foreground text-accent" : "bg-accent-soft text-accent"
                       }`}
                     >
                       L{node.step}
@@ -330,7 +330,7 @@ export function ChallengeLibraryBoard({
             <span
               className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold tabular-nums ${
                 selectedTopic === "ALL"
-                  ? "bg-white text-accent"
+                  ? "bg-accent-foreground text-accent"
                   : "bg-surface-muted text-muted"
               }`}
             >
@@ -357,7 +357,7 @@ export function ChallengeLibraryBoard({
                 <span
                   className={`rounded-full px-1.5 py-0.5 text-[10px] font-medium tabular-nums ${
                     isActive
-                      ? "bg-white text-accent"
+                      ? "bg-accent-foreground text-accent"
                       : "bg-surface-muted text-muted"
                   }`}
                 >

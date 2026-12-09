@@ -27,11 +27,11 @@ export function SimulationDiagram({ spec }: { spec: SimulationDiagramSpec }) {
         {spec.kind === "rail" && (
           <svg viewBox="0 0 420 90" className="h-24 w-full max-w-md" role="img" aria-label={spec.title}>
             <line x1="30" y1="45" x2="390" y2="45" stroke="currentColor" strokeWidth="3" strokeOpacity="0.4" />
-            <circle cx="30" cy="45" r="10" fill="#3b82f6" />
+            <circle cx="30" cy="45" r="10" fill="var(--accent)" />
             <text x="30" y="75" textAnchor="middle" fontSize="11" fill="currentColor">0 (Bounce)</text>
             <circle cx="170" cy="45" r="8" fill="#f59e0b" />
             <text x="170" y="25" textAnchor="middle" fontSize="11" fill="currentColor">Start s →</text>
-            <circle cx="390" cy="45" r="10" fill="#3b82f6" />
+            <circle cx="390" cy="45" r="10" fill="var(--accent)" />
             <text x="390" y="75" textAnchor="middle" fontSize="11" fill="currentColor">L (Bounce)</text>
           </svg>
         )}
@@ -62,14 +62,14 @@ export function SimulationDiagram({ spec }: { spec: SimulationDiagramSpec }) {
                   width="36"
                   height="32"
                   rx="4"
-                  fill={r === 1 && c === 1 ? "#3b82f6" : "transparent"}
+                  fill={r === 1 && c === 1 ? "var(--accent)" : "transparent"}
                   fillOpacity="0.2"
                   stroke="currentColor"
                   strokeOpacity="0.35"
                 />
               )),
             )}
-            <path d="M 42 28 L 126 28 L 126 104 L 42 104 L 42 66 L 84 66" fill="none" stroke="#3b82f6" strokeWidth="2.5" strokeDasharray="4 3" />
+            <path d="M 42 28 L 126 28 L 126 104 L 42 104 L 42 66 L 84 66" fill="none" stroke="var(--accent)" strokeWidth="2.5" strokeDasharray="4 3" />
           </svg>
         )}
 
@@ -82,7 +82,7 @@ export function SimulationDiagram({ spec }: { spec: SimulationDiagramSpec }) {
               const y = 70 + 46 * Math.sin(angle);
               return (
                 <g key={i}>
-                  <circle cx={x} cy={y} r="12" fill={i === 3 ? "#10b981" : "#3b82f6"} />
+                  <circle cx={x} cy={y} r="12" fill={i === 3 ? "#10b981" : "var(--accent)"} />
                   <text x={x} y={y + 4} textAnchor="middle" fontSize="10" fill="#ffffff" fontWeight="bold">
                     H{i}
                   </text>
@@ -94,7 +94,7 @@ export function SimulationDiagram({ spec }: { spec: SimulationDiagramSpec }) {
 
         {(spec.kind === "tree" || spec.kind === "flow") && (
           <svg viewBox="0 0 360 110" className="h-28 w-full max-w-sm" role="img" aria-label={spec.title}>
-            <rect x="115" y="10" width="130" height="28" rx="6" fill="#3b82f6" fillOpacity="0.18" stroke="#3b82f6" />
+            <rect x="115" y="10" width="130" height="28" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
             <text x="180" y="28" textAnchor="middle" fontSize="11" fill="currentColor" fontWeight="bold">State / Index Input</text>
             <line x1="150" y1="38" x2="80" y2="68" stroke="currentColor" strokeOpacity="0.5" />
             <line x1="210" y1="38" x2="280" y2="68" stroke="currentColor" strokeOpacity="0.5" />

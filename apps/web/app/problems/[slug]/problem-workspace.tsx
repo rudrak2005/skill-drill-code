@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 
 import {
   ANTIGRAVITY_DARK_THEME_NAME,
+  ANTIGRAVITY_LIGHT_THEME_NAME,
   defineAntigravityMonacoTheme,
   type MonacoInstance,
 } from "../../../lib/monaco-theme";
@@ -778,7 +779,7 @@ export function ProblemWorkspace({ problem }: WorkspaceProps) {
                 beforeMount={(monaco) => {
                   defineAntigravityMonacoTheme(monaco);
                 }}
-                theme={isDarkTheme ? ANTIGRAVITY_DARK_THEME_NAME : "light"}
+                theme={isDarkTheme ? ANTIGRAVITY_DARK_THEME_NAME : ANTIGRAVITY_LIGHT_THEME_NAME}
                 onMount={(_editor, monaco) => {
                   monacoRef.current = monaco;
                   monaco.editor.setTheme(

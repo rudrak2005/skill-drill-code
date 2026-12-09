@@ -167,7 +167,7 @@ export function TopicFlowBoard({
             <span
               className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold tabular-nums ${
                 selectedTopic === "ALL"
-                  ? "bg-white text-accent"
+                  ? "bg-accent-foreground text-accent"
                   : "bg-surface-muted text-muted"
               }`}
             >
@@ -195,7 +195,7 @@ export function TopicFlowBoard({
                 <span
                   className={`rounded-full px-1.5 py-0.5 text-[10px] font-medium tabular-nums ${
                     isActive
-                      ? "bg-white text-accent"
+                      ? "bg-accent-foreground text-accent"
                       : "bg-surface-muted text-muted"
                   }`}
                 >
@@ -224,7 +224,7 @@ export function TopicFlowBoard({
           className="pointer-events-none absolute inset-0 opacity-30"
           style={{
             backgroundImage:
-              "radial-gradient(rgba(59,130,246,0.18) 1px, transparent 1px)",
+              "radial-gradient(rgba(24,24,27,0.12) 1px, transparent 1px)",
             backgroundSize: "20px 20px",
           }}
         />

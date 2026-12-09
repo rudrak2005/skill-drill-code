@@ -77,7 +77,7 @@ export function ProblemLevelMap({
         className="pointer-events-none absolute inset-0 opacity-35"
         style={{
           backgroundImage:
-            "radial-gradient(rgba(59,130,246,0.2) 1px, transparent 1px)",
+            "radial-gradient(rgba(24,24,27,0.14) 1px, transparent 1px)",
           backgroundSize: "22px 22px",
         }}
       />
@@ -144,7 +144,7 @@ export function ProblemLevelMap({
                   <span
                     className={`rounded-md px-1.5 py-0.5 font-mono text-[10px] font-bold ${
                       isSelected
-                        ? "bg-white text-accent"
+                        ? "bg-accent-foreground text-accent"
                         : "bg-accent-soft text-accent"
                     }`}
                   >

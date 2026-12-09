@@ -220,7 +220,7 @@ int solve(vector<int>& a) {
 
                 {/* Center: Tilted White & Blue Isometric 3x3 Problem List Board */}
                 <div className="relative z-10 my-5 flex justify-center">
-                  <div className="w-full max-w-[330px] -rotate-2 rounded-2xl border-2 border-accent/60 bg-surface p-3.5 shadow-[0_14px_34px_rgba(37,99,235,0.12)] transition duration-300 hover:rotate-0">
+                  <div className="w-full max-w-[330px] -rotate-2 rounded-2xl border-2 border-accent/60 bg-surface p-3.5 shadow-[0_14px_34px_rgba(15,23,42,0.10)] transition duration-300 hover:rotate-0">
                     <div className="mb-2 flex items-center justify-between text-[10px] font-semibold">
                       <span className="text-accent">PROBLEM LIST MATRIX</span>
                       <span className="text-muted">101 Live</span>
@@ -303,21 +303,21 @@ int solve(vector<int>& a) {
                 {isAuthenticated ? (
                   <Link
                     href="/home"
-                    className="inline-flex items-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-accent-foreground shadow-xs transition hover:opacity-90"
+                    className="inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-accent-foreground transition hover:bg-accent-hover"
                   >
                     Open Home Dashboard →
                   </Link>
                 ) : (
                   <Link
                     href="/register"
-                    className="inline-flex items-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-accent-foreground shadow-xs transition hover:opacity-90"
+                    className="inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-accent-foreground transition hover:bg-accent-hover"
                   >
                     Start practicing for free
                   </Link>
                 )}
                 <Link
                   href="/problems"
-                  className="inline-flex items-center gap-2 rounded-xl border border-foreground bg-transparent px-5 py-2.5 text-sm font-medium text-foreground transition hover:bg-foreground/5"
+                  className="inline-flex items-center gap-2 rounded-lg border border-border-strong bg-surface-solid px-5 py-2.5 text-sm font-medium text-foreground transition hover:bg-surface-muted"
                 >
                   Explore Problems
                 </Link>

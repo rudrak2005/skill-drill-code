@@ -214,7 +214,7 @@ function MatrixBeforeAfterSvg({
         <path
           d="M0,7 L34,7 L34,0 L50,12 L34,24 L34,17 L0,17 Z"
           fill="rgba(59,130,246,0.18)"
-          stroke="#3b82f6"
+          stroke="var(--accent)"
           strokeWidth="1.6"
         />
       </g>
@@ -231,7 +231,7 @@ function MatrixBeforeAfterSvg({
                 height={cell - 2}
                 rx="4"
                 fill={highlight ? "rgba(59,130,246,0.16)" : "rgba(16,185,129,0.14)"}
-                stroke={highlight ? "#3b82f6" : "#10b981"}
+                stroke={highlight ? "var(--accent)" : "#10b981"}
                 strokeWidth="1.5"
               />
               <text
@@ -390,7 +390,7 @@ function HashingFreqSvg({
             <text x="73" y={y + 13} textAnchor="middle" fontSize="11" fontWeight="600" fill="currentColor" fontFamily="monospace">
               {shortText(k, 8)}
             </text>
-            <line x1="114" y1={y + 9.5} x2="138" y2={y + 9.5} stroke="#3b82f6" strokeWidth="1.5" />
+            <line x1="114" y1={y + 9.5} x2="138" y2={y + 9.5} stroke="var(--accent)" strokeWidth="1.5" />
             <rect
               x="140"
               y={y}
@@ -452,15 +452,15 @@ function LinkedListSvg({
                     width="54"
                     height="34"
                     rx="5"
-                    fill={rowIdx === 1 ? "rgba(16,185,129,0.16)" : "rgba(59,130,246,0.12)"}
-                    stroke={rowIdx === 1 ? "#10b981" : "#3b82f6"}
+                    fill={rowIdx === 1 ? "rgba(16,185,129,0.16)" : "var(--accent-soft)"}
+                    stroke={rowIdx === 1 ? "#10b981" : "var(--accent)"}
                   />
-                  <rect x={x + 54} y={y} width="22" height="34" rx="5" fill="rgba(148,163,184,0.12)" stroke={rowIdx === 1 ? "#10b981" : "#3b82f6"} />
+                  <rect x={x + 54} y={y} width="22" height="34" rx="5" fill="rgba(148,163,184,0.12)" stroke={rowIdx === 1 ? "#10b981" : "var(--accent)"} />
                   <text x={x + 27} y={y + 21} textAnchor="middle" fontSize="13" fontWeight="700" fill="currentColor" fontFamily="monospace">
                     {val}
                   </text>
-                  <line x1={x + 76} y1={y + 17} x2={x + 118} y2={y + 17} stroke={rowIdx === 1 ? "#10b981" : "#3b82f6"} strokeWidth="1.7" />
-                  <polygon points={`${x + 118},17 ${x + 110},12 ${x + 110},22`} transform={`translate(0, ${y})`} fill={rowIdx === 1 ? "#10b981" : "#3b82f6"} />
+                  <line x1={x + 76} y1={y + 17} x2={x + 118} y2={y + 17} stroke={rowIdx === 1 ? "#10b981" : "var(--accent)"} strokeWidth="1.7" />
+                  <polygon points={`${x + 118},17 ${x + 110},12 ${x + 110},22`} transform={`translate(0, ${y})`} fill={rowIdx === 1 ? "#10b981" : "var(--accent)"} />
                 </g>
               );
             })}
@@ -503,7 +503,7 @@ function TreeSvg({ title, vals }: { title: string; vals: number[] }) {
       ))}
       {nodes.map((n, idx) => (
         <g key={`tn-${idx}`}>
-          <circle cx={n.x} cy={n.y} r="19" fill={n.root ? "#3b82f6" : "rgba(59,130,246,0.16)"} stroke="#3b82f6" strokeWidth="2" />
+          <circle cx={n.x} cy={n.y} r="19" fill={n.root ? "var(--accent)" : "var(--accent-soft)"} stroke="var(--accent)" strokeWidth="2" />
           <text x={n.x} y={n.y + 5} textAnchor="middle" fontSize="13" fontWeight="700" fill={n.root ? "#ffffff" : "currentColor"} fontFamily="monospace">
             {n.id}
           </text>
@@ -542,7 +542,7 @@ function GraphSvg({ title, labels }: { title: string; labels: string[] }) {
       ))}
       {nodes.map((n, idx) => (
         <g key={`gn-${idx}`}>
-          <circle cx={n.x} cy={n.y} r="19" fill={n.start ? "#3b82f6" : n.end ? "#10b981" : "rgba(59,130,246,0.16)"} stroke={n.end ? "#10b981" : "#3b82f6"} strokeWidth="2" />
+          <circle cx={n.x} cy={n.y} r="19" fill={n.start ? "var(--accent)" : n.end ? "#10b981" : "var(--accent-soft)"} stroke={n.end ? "#10b981" : "var(--accent)"} strokeWidth="2" />
           <text x={n.x} y={n.y + 5} textAnchor="middle" fontSize="12.5" fontWeight="700" fill={n.start || n.end ? "#ffffff" : "currentColor"} fontFamily="monospace">
             {n.id}
           </text>
