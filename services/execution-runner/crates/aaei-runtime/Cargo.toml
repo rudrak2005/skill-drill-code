@@ -1,0 +1,14 @@
+[package]
+name = "aaei-runtime"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Centralized language registry, compiler manager, and runtime manager for AAEI"
+
+[dependencies]
+aaei-evaluator = { path = "../aaei-evaluator" }
+aaei-protocol = { path = "../aaei-protocol" }
+aaei-sandbox = { path = "../aaei-sandbox" }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+tokio = { version = "1.40", features = ["full"] }

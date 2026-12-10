@@ -162,8 +162,25 @@ export class ApiExceptionFilter implements ExceptionFilter {
       console.warn(logRecord);
     }
 
-    if (status === 429 && typeof (response as { setHeader?: unknown })?.setHeader === "function") {
-      (response as { setHeader: (k: string, v: string) => void }).setHeader("Retry-After", "60");
+    if (
+      (status === 429 || status === 503) &&
+      typeof (response as { setHeader?: unknown })?.setHeader === "function"
+    ) {
+      const explicitRetry =
+        responseRecord &&
+        typeof responseRecord.retryAfterSeconds === "number" &&
+        Number.isFinite(responseRecord.retryAfterSeconds) &&
+        responseRecord.retryAfterSeconds > 0
+          ? String(Math.ceil(responseRecord.retryAfterSeconds))
+          : status === 429
+            ? "60"
+            : undefined;
+      if (explicitRetry) {
+        (response as { setHeader: (k: string, v: string) => void }).setHeader(
+          "Retry-After",
+          explicitRetry,
+        );
+      }
     }
 
     httpAdapter.reply(response, body, status);

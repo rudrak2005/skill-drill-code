@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -9,7 +10,19 @@ import {
   type PublicProblem,
 } from "../../lib/problems-api";
 import { buildProblemVisualization } from "../../lib/dsa-visualizer";
-import { CodeWorkflowVisualizer } from "../../components/visualization/code-workflow-visualizer";
+
+const CodeWorkflowVisualizer = dynamic(
+  () =>
+    import("../../components/visualization/code-workflow-visualizer").then(
+      (m) => m.CodeWorkflowVisualizer,
+    ),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="h-64 animate-pulse rounded-lg border border-border bg-surface-solid" />
+    ),
+  },
+);
 
 const API_BASE_URL = (
   process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:4000/api/v1"

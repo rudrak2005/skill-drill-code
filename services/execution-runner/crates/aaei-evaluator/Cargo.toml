@@ -1,0 +1,9 @@
+[package]
+name = "aaei-evaluator"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Test case output comparison, custom checker trait, and verdict evaluation for AAEI"
+
+[dependencies]
+aaei-protocol = { path = "../aaei-protocol" }

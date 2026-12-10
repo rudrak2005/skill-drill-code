@@ -1,0 +1,9 @@
+[workspace]
+resolver = "2"
+members = [
+  "crates/aaei-protocol",
+  "crates/aaei-sandbox",
+  "crates/aaei-evaluator",
+  "crates/aaei-runtime",
+  "crates/aaei-runner",
+]

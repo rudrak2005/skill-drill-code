@@ -1,0 +1,32 @@
+{
+  "title": "AlgoArena Execution Infrastructure (AAEI)",
+  "uid": "aaei-overview-v1",
+  "schemaVersion": 39,
+  "version": 1,
+  "panels": [
+    {
+      "id": 1,
+      "title": "Active Workers",
+      "type": "stat",
+      "targets": [{ "expr": "aaei_active_workers", "refId": "A" }]
+    },
+    {
+      "id": 2,
+      "title": "Queue Depth by Priority Lane",
+      "type": "timeseries",
+      "targets": [{ "expr": "aaei_queue_depth", "legendFormat": "{{queue}}", "refId": "A" }]
+    },
+    {
+      "id": 3,
+      "title": "Enqueue Throughput (req/s)",
+      "type": "timeseries",
+      "targets": [{ "expr": "rate(aaei_executions_enqueued_total[1m])", "legendFormat": "{{mode}} {{language}}", "refId": "A" }]
+    },
+    {
+      "id": 4,
+      "title": "Enqueue API p95 Latency (ms)",
+      "type": "timeseries",
+      "targets": [{ "expr": "histogram_quantile(0.95, sum(rate(aaei_execution_api_latency_ms_bucket[5m])) by (le))", "refId": "A" }]
+    }
+  ]
+}

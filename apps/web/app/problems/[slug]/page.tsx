@@ -17,6 +17,7 @@ import {
 import { ProblemWorkspace } from "./problem-workspace";
 import { ProblemSubmissionHistory } from "./problem-submission-history";
 import { ProblemStatementRenderer } from "./problem-statement-renderer";
+import { CopyButton } from "../../../components/ui/copy-button";
 function ContentSection({
   title,
   children,
@@ -497,15 +498,11 @@ export default function ProblemDetailPage() {
                         <span className="font-mono text-[11px] font-bold text-foreground">
                           input
                         </span>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            void copySampleText("desc-in", problem.examples[0].input)
-                          }
-                          className="rounded border border-border bg-surface px-2 py-0.5 text-[11px] font-medium text-foreground transition hover:border-accent"
-                        >
-                          {copiedKey === "desc-in" ? "Copied" : "Copy"}
-                        </button>
+                        <CopyButton
+                          value={problem.examples[0].input}
+                          label="Copy"
+                          ariaLabel="Copy sample input"
+                        />
                       </div>
                       <pre className="max-w-full select-all overflow-x-auto whitespace-pre-wrap break-words p-3 font-mono text-xs text-foreground">
                         {problem.examples[0].input}
@@ -515,15 +512,11 @@ export default function ProblemDetailPage() {
                         <span className="font-mono text-[11px] font-bold text-foreground">
                           output
                         </span>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            void copySampleText("desc-out", problem.examples[0].output)
-                          }
-                          className="rounded border border-border bg-surface px-2 py-0.5 text-[11px] font-medium text-foreground transition hover:border-accent"
-                        >
-                          {copiedKey === "desc-out" ? "Copied" : "Copy"}
-                        </button>
+                        <CopyButton
+                          value={problem.examples[0].output}
+                          label="Copy"
+                          ariaLabel="Copy sample output"
+                        />
                       </div>
                       <pre className="max-w-full select-all overflow-x-auto whitespace-pre-wrap break-words p-3 font-mono text-xs text-foreground">
                         {problem.examples[0].output}

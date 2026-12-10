@@ -1,4 +1,10 @@
+import type { ExecutionLanguage } from "@algoarenaai/execution-protocol";
 import { authRequest } from "./auth-api";
+import {
+  startRunExecution,
+  startSubmitExecution,
+  streamExecutionUntilTerminal,
+} from "./execution-client";
 
 export type SimulationDiagramSpec = {
   kind: "timeline" | "rail" | "grid" | "ring" | "tree" | "bars" | "flow";
@@ -127,24 +133,75 @@ export type SimulationRunResult = {
   executed: boolean;
 };
 
+function toExecutionLanguage(raw: string): ExecutionLanguage {
+  const upper = raw.trim().toUpperCase();
+  if (upper === "C++" || upper === "CPP" || upper === "CPP17") return "CPP";
+  if (upper === "CPP20") return "CPP20";
+  if (upper === "C") return "C";
+  if (upper === "PYTHON" || upper === "PY") return "PYTHON";
+  if (upper === "JAVA") return "JAVA";
+  if (upper === "JAVASCRIPT" || upper === "JS" || upper === "NODE") {
+    return "JAVASCRIPT";
+  }
+  return "CPP";
+}
+
 export async function runSimulationCode(
   codeOrSlug: string,
   payload: { language: string; code: string; stdin?: string },
-) {
-  return authRequest<SimulationRunResult>(
-    `/simulation-arena/problems/${encodeURIComponent(codeOrSlug)}/run`,
-    { method: "POST", body: payload },
-  );
+): Promise<SimulationRunResult> {
+  const accepted = await startRunExecution({
+    problemSlug: codeOrSlug.toLowerCase(),
+    mode: "SIMULATION_RUN",
+    language: toExecutionLanguage(payload.language),
+    sourceCode: payload.code,
+    stdin: payload.stdin ?? "",
+  });
+  const finalStatus = await streamExecutionUntilTerminal(accepted.executionId);
+  const res = finalStatus.result;
+  return {
+    language: payload.language,
+    verdict: res?.verdict ?? finalStatus.status,
+    status: finalStatus.status,
+    output: res?.stdout ?? "",
+    stderr: res?.stderr ?? finalStatus.errorMessage ?? "",
+    compileOutput: res?.compileOutput ?? "",
+    message:
+      finalStatus.status === "COMPLETED"
+        ? "Execution completed."
+        : finalStatus.errorMessage ?? "Execution failed.",
+    executionTimeMs: res?.executionTimeMs ?? 0,
+    memoryKb: res?.memoryUsedKb ?? null,
+    executed: finalStatus.status === "COMPLETED",
+  };
 }
 
 export async function submitSimulationSolution(
   codeOrSlug: string,
   payload: { language: string; code: string },
 ) {
-  return authRequest<{ id: string; status: string; passedCount: number; totalCount: number }>(
-    `/simulation-arena/problems/${encodeURIComponent(codeOrSlug)}/submit`,
-    { method: "POST", body: payload },
+  const idempotencyKey =
+    typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+      ? crypto.randomUUID()
+      : `sim-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+
+  const accepted = await startSubmitExecution(
+    {
+      problemSlug: codeOrSlug.toLowerCase(),
+      mode: "SIMULATION_SUBMISSION",
+      language: toExecutionLanguage(payload.language),
+      sourceCode: payload.code,
+    },
+    idempotencyKey,
   );
+  const finalStatus = await streamExecutionUntilTerminal(accepted.executionId);
+  const res = finalStatus.result;
+  return {
+    id: res?.submissionId ?? finalStatus.executionId,
+    status: res?.verdict ?? finalStatus.status,
+    passedCount: res?.passedTests ?? 0,
+    totalCount: res?.totalTests ?? 0,
+  };
 }
 
 export async function getSimulationLeaderboard() {

@@ -11,6 +11,10 @@ const apiOrigin = (
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  compress: true,
+  images: {
+    formats: ["image/avif", "image/webp"],
+  },
   async headers() {
     const isProd = process.env.NODE_ENV === "production";
     let publicApiOrigin = "";
@@ -44,6 +48,15 @@ const nextConfig: NextConfig = {
     ].join("; ");
 
     return [
+      {
+        source: "/(icon\\.svg|og-image\\.jpg|google3784df3b81a006a5\\.html)",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=86400, stale-while-revalidate=604800",
+          },
+        ],
+      },
       {
         source: "/(.*)",
         headers: [

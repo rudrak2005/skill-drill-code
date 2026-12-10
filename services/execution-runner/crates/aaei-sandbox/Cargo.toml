@@ -1,0 +1,14 @@
+[package]
+name = "aaei-sandbox"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Linux namespace, cgroups v2, rlimit, and ephemeral workspace sandbox driver for AAEI"
+
+[dependencies]
+aaei-protocol = { path = "../aaei-protocol" }
+tokio = { version = "1.40", features = ["full"] }
+uuid = { version = "1.10", features = ["v4"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+libc = "0.2"

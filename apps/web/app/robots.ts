@@ -1,7 +1,10 @@
 import type { MetadataRoute } from "next";
 
 const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  (process.env.NODE_ENV === "production"
+    ? "https://code.skill-drill-code.workers.dev"
+    : "http://localhost:3000")
 ).replace(/\/+$/, "");
 
 export default function robots(): MetadataRoute.Robots {
@@ -12,8 +15,10 @@ export default function robots(): MetadataRoute.Robots {
         allow: [
           "/",
           "/problems",
+          "/simulation-arena",
           "/contests",
           "/daily-challenge",
+          "/company-bank",
           "/community",
           "/forums",
           "/study-groups",
@@ -22,11 +27,15 @@ export default function robots(): MetadataRoute.Robots {
           "/dbms",
           "/oop",
           "/system-design",
+          "/engineering-lab",
           "/interview",
           "/projects",
           "/visualization",
+          "/skill-graph",
+          "/assessments",
           "/jobs",
           "/support",
+          "/accessibility",
           "/privacy",
           "/terms",
           "/llms.txt",

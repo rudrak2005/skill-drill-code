@@ -1,0 +1,66 @@
+services:
+  redis:
+    image: redis:7.4-alpine
+    command:
+      [
+        "redis-server",
+        "--appendonly",
+        "yes",
+        "--maxmemory-policy",
+        "noeviction"
+      ]
+    volumes:
+      - aaei_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  aaei-runner:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/Dockerfile.runner
+    environment:
+      AAEI_RUNNER_BIND: "0.0.0.0:9090"
+      AAEI_RUNNER_SHARED_SECRET: "${AAEI_RUNNER_SHARED_SECRET:?AAEI_RUNNER_SHARED_SECRET is required}"
+      AAEI_MAX_CONCURRENT_SANDBOXES: "${AAEI_MAX_CONCURRENT_SANDBOXES:-4}"
+      AAEI_CGROUP_ROOT: "/sys/fs/cgroup/aaei"
+    security_opt:
+      - seccomp=../../infrastructure/sandbox/seccomp-profile.json
+    read_only: false
+    tmpfs:
+      - /tmp:rw,exec,nosuid,nodev,size=512m
+    deploy:
+      resources:
+        limits:
+          cpus: "4.0"
+          memory: 4G
+    restart: unless-stopped
+
+  aaei-worker:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/Dockerfile.worker
+    depends_on:
+      redis:
+        condition: service_healthy
+      aaei-runner:
+        condition: service_started
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: "${DATABASE_URL:?DATABASE_URL is required}"
+      REDIS_URL: "${REDIS_URL:-redis://redis:6379}"
+      AAEI_RUNNER_URL: "http://aaei-runner:9090"
+      AAEI_RUNNER_SHARED_SECRET: "${AAEI_RUNNER_SHARED_SECRET:?AAEI_RUNNER_SHARED_SECRET is required}"
+      AAEI_WORKER_CONCURRENCY: "${AAEI_WORKER_CONCURRENCY:-4}"
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1G
+    restart: unless-stopped
+
+volumes:
+  aaei_redis_data:

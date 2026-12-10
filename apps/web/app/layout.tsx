@@ -20,7 +20,10 @@ import { CookieConsentBanner } from "../components/privacy/cookie-consent-banner
 import { GoogleAnalytics } from "../components/analytics/google-analytics";
 
 const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  (process.env.NODE_ENV === "production"
+    ? "https://code.skill-drill-code.workers.dev"
+    : "http://localhost:3000")
 ).replace(/\/+$/, "");
 
 const GOOGLE_VERIFICATION =

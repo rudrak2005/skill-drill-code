@@ -1,0 +1,31 @@
+# Multi-stage Linux sandbox runner image for AAEI
+FROM rust:1.82-bookworm AS builder
+
+WORKDIR /build
+COPY services/execution-runner ./services/execution-runner
+COPY packages/execution-protocol/fixtures ./packages/execution-protocol/fixtures
+COPY packages/language-registry/registry.v1.json ./packages/language-registry/registry.v1.json
+
+WORKDIR /build/services/execution-runner
+RUN cargo build --release --bin aaei-runner
+
+FROM debian:bookworm-slim AS runtime
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates \
+    g++ \
+    gcc \
+    python3 \
+    openjdk-17-jdk-headless \
+    nodejs \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=builder /build/services/execution-runner/target/release/aaei-runner /usr/local/bin/aaei-runner
+
+ENV AAEI_RUNNER_BIND=0.0.0.0:9090
+ENV AAEI_MAX_CONCURRENT_SANDBOXES=4
+ENV AAEI_CGROUP_ROOT=/sys/fs/cgroup/aaei
+
+EXPOSE 9090
+
+CMD ["/usr/local/bin/aaei-runner"]

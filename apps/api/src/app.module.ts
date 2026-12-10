@@ -49,6 +49,7 @@ import { CompanyBankModule } from "./modules/company-bank/company-bank.module.js
 import { SimulationArenaModule } from "./modules/simulation-arena/simulation-arena.module.js";
 import { QuestionGenerationModule } from "./modules/question-generation/question-generation.module.js";
 import { VideoModule } from "./modules/video/video.module.js";
+import { ExecutionApiModule } from "./modules/execution/execution-api.module.js";
 
 @Module({
   imports: [
@@ -98,6 +99,7 @@ import { VideoModule } from "./modules/video/video.module.js";
     SimulationArenaModule,
     QuestionGenerationModule,
     VideoModule,
+    ExecutionApiModule,
   ],
   providers: [
     Reflector,

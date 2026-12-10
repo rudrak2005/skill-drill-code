@@ -17,6 +17,8 @@
     "pretypecheck": "pnpm --filter @algoarenaai/database build",
     "worker:dev": "tsx watch src/worker.ts",
     "worker": "node dist/worker.js",
+    "aaei-worker:dev": "tsx watch src/aaei-worker.ts",
+    "aaei-worker": "node dist/aaei-worker.js",
     "ai-worker:dev": "tsx watch src/ai-worker.ts",
     "ai-worker": "node dist/ai-worker.js"
   },
@@ -38,6 +40,7 @@
   },
   "dependencies": {
     "@algoarenaai/database": "workspace:*",
+    "@algoarenaai/execution-protocol": "workspace:*",
     "@nestjs/common": "^12.1.2",
     "@nestjs/core": "^12.1.2",
     "@nestjs/mapped-types": "^12.0.0",

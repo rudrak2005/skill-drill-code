@@ -447,20 +447,19 @@ export function PageWalkthroughGuide({ pathname }: { pathname: string }) {
       <Tooltip label={`How to use ${guide.pageName}`}>
         <Button
           variant="ghost"
-          size="sm"
+          size="icon"
           aria-label="Open page guide"
           onClick={() => {
             setStepIndex(0);
             setOpen((prev) => !prev);
           }}
-          className="relative h-9 gap-1.5 rounded-lg px-2.5 text-xs font-medium text-text-secondary hover:text-foreground"
+          className="relative h-9 w-9 rounded-lg text-text-secondary hover:text-foreground"
         >
-          <Icon name="info" size={16} />
-          <span className="hidden sm:inline">Guide</span>
+          <Icon name="info" size={17} />
           {!hasSeen && (
             <span
               aria-hidden="true"
-              className="size-2 rounded-full bg-danger"
+              className="absolute right-1.5 top-1.5 size-2 rounded-full bg-danger"
             />
           )}
         </Button>

@@ -1,9 +1,19 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import type { ReactNode } from "react";
 import { formatPowersOfTen } from "../../../lib/format-math";
 import { LeetCodeDiagram } from "./leetcode-diagram";
-import { MermaidDiagram } from "./mermaid-diagram";
+
+const MermaidDiagram = dynamic(
+  () => import("./mermaid-diagram").then((m) => m.MermaidDiagram),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="h-40 animate-pulse rounded-lg border border-border bg-surface-muted" />
+    ),
+  },
+);
 
 function renderInline(text: string): ReactNode[] {
   const formatted = formatPowersOfTen(text);

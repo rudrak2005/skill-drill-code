@@ -1,0 +1,27 @@
+groups:
+  - name: aaei-execution-alerts
+    rules:
+      - alert: AaeiNoActiveWorkers
+        expr: aaei_active_workers < 1
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "No active AAEI execution workers reporting heartbeats"
+          description: "aaei_active_workers has been 0 for over 1 minute."
+
+      - alert: AaeiQueueBacklogHigh
+        expr: sum(aaei_queue_depth{queue=~"quick_run|contest|submission"}) > 500
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "AAEI execution queue backlog exceeds 500 waiting jobs"
+
+      - alert: AaeiDeadLetterNonZero
+        expr: aaei_queue_depth{queue="dead_letter"} > 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "AAEI dead-letter queue contains failed jobs requiring inspection"

@@ -27,6 +27,7 @@ import {
   type SimulationRunResult,
 } from "../../../lib/simulation-arena-api";
 import { useIsDarkTheme } from "../../../lib/use-is-dark-theme";
+import { readDailyDraft, writeDailyDraft } from "../../../lib/daily-draft";
 
 const MonacoEditor = dynamic(() => import("@monaco-editor/react"), { ssr: false });
 
@@ -74,9 +75,30 @@ export default function SimulationProblemDetailPage() {
 
   useEffect(() => {
     monacoRef.current?.editor.setTheme(
-      isDarkTheme ? ANTIGRAVITY_DARK_THEME_NAME : "light",
+      isDarkTheme ? ANTIGRAVITY_DARK_THEME_NAME : ANTIGRAVITY_LIGHT_THEME_NAME,
     );
   }, [isDarkTheme]);
+
+  // Keep simulation code across page refreshes for the current day; auto-clear next day.
+  useEffect(() => {
+    if (!params?.code) return;
+    const saved = readDailyDraft(`skilldrill_sim_draft:${params.code}:${language}`);
+    if (saved && saved.trim().length > 0) {
+      codeByLangRef.current[language] = saved;
+      const frameId = window.requestAnimationFrame(() => setCode(saved));
+      return () => window.cancelAnimationFrame(frameId);
+    }
+  }, [params?.code, language]);
+
+  useEffect(() => {
+    if (!params?.code) return;
+    const timer = window.setTimeout(() => {
+      if (code !== (SIMULATION_TEMPLATES[language] ?? "")) {
+        writeDailyDraft(`skilldrill_sim_draft:${params.code}:${language}`, code);
+      }
+    }, 400);
+    return () => window.clearTimeout(timer);
+  }, [params?.code, language, code]);
 
   useEffect(() => {
     if (!params?.code) return;

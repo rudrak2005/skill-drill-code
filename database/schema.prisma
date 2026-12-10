@@ -90,6 +90,7 @@ model User {
   projectBuildSessions ProjectBuildSession[]
   codePlaybackTraces CodePlaybackTrace[]
   browserWorkspaces BrowserWorkspace[]
+  executions Execution[]
 }
 
 model Profile {
@@ -391,9 +392,15 @@ enum ProblemTestCaseVisibility {
 
 enum ProblemLanguage {
   CPP
+  CPP20
+  C
   PYTHON
   JAVASCRIPT
   JAVA
+  RUST
+  GO
+  CSHARP
+  KOTLIN
 }
 enum ExecutionJobKind {
   RUN
@@ -405,6 +412,7 @@ enum ExecutionJobStatus {
   PROCESSING
   COMPLETED
   FAILED
+  CANCELLED
 }
 enum ProblemSubmissionVerdict {
   ACCEPTED
@@ -460,6 +468,7 @@ executionJobs ExecutionJob[]
   solveSessions ProblemSolveSession[]
   contestProblems ContestProblem[]
   recommendations UserProblemRecommendation[]
+  executions Execution[]
 }
 
 model ProblemVersion {
@@ -497,6 +506,7 @@ executionJobs ExecutionJob[]
   @@index([difficulty])
   dailyChallenges DailyChallenge[]
   contestProblems ContestProblem[]
+  executions Execution[]
 }
 
 model ProblemConstraint {
@@ -688,6 +698,7 @@ model ProblemSubmission {
   solveSession ProblemSolveSession?
   xpEvent XpEvent?
   ratingEvent RatingEvent?
+  execution Execution?
 }
 
 model ExecutionJob {
@@ -2902,6 +2913,7 @@ model SimulationProblem {
   updatedAt       DateTime          @updatedAt
 
   submissions SimulationSubmission[]
+  executions Execution[]
 
   @@index([difficulty, topic, isPublished])
   @@index([code])
@@ -3131,4 +3143,65 @@ model GeneratedQuestionMetric {
   updatedAt        DateTime @updatedAt
 
   candidate GeneratedQuestionCandidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+}
+
+// ============================================================================
+// AlgoArena Execution Infrastructure (AAEI) — Unified Execution Records
+// ============================================================================
+
+model Execution {
+  id                  String                    @id @default(uuid()) @db.Uuid
+  userId              String                    @db.Uuid
+  problemId           String?                   @db.Uuid
+  problemVersionId    String?                   @db.Uuid
+  simulationProblemId String?                   @db.Uuid
+  problemSlug         String?                   @db.VarChar(160)
+  contestSlug         String?                   @db.VarChar(160)
+
+  mode                String                    @db.VarChar(32)
+  language            ProblemLanguage
+  status              ExecutionJobStatus        @default(QUEUED)
+  phase               String                    @default("QUEUED") @db.VarChar(24)
+
+  sourceCode          String                    @db.Text
+  stdin               String                    @default("") @db.Text
+  idempotencyKey      String                    @db.VarChar(100)
+  requestHash         String                    @db.VarChar(64)
+  queueJobId          String                    @unique @db.VarChar(100)
+  submissionId        String?                   @unique @db.Uuid
+
+  verdict             ProblemSubmissionVerdict?
+  passedTests         Int                       @default(0)
+  totalTests          Int                       @default(0)
+  executionTimeMs     Int?
+  compileTimeMs       Int?
+  memoryUsedKb        Int?
+  attempts            Int                       @default(0)
+  maxAttempts         Int                       @default(3)
+  workerId            String?                   @db.VarChar(100)
+
+  result              Json?
+  errorMessage        String?                   @db.Text
+  failureCategory     String?                   @db.VarChar(48)
+  cancellationReason  String?                   @db.VarChar(48)
+
+  createdAt           DateTime                  @default(now())
+  updatedAt           DateTime                  @updatedAt
+  assignedAt          DateTime?
+  startedAt           DateTime?
+  completedAt         DateTime?
+  cancelledAt         DateTime?
+
+  user                User                      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  problem             Problem?                  @relation(fields: [problemId], references: [id], onDelete: SetNull)
+  problemVersion      ProblemVersion?           @relation(fields: [problemVersionId], references: [id], onDelete: SetNull)
+  simulationProblem   SimulationProblem?        @relation(fields: [simulationProblemId], references: [id], onDelete: SetNull)
+  submission          ProblemSubmission?        @relation(fields: [submissionId], references: [id], onDelete: SetNull)
+
+  @@unique([userId, idempotencyKey])
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+  @@index([mode, status, createdAt])
+  @@index([problemId, createdAt])
+  @@index([simulationProblemId, createdAt])
 }

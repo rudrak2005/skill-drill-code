@@ -1,6 +1,7 @@
 
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
@@ -18,9 +19,17 @@ import { DropdownMenu } from "../ui/dropdown-menu";
 import { Tooltip } from "../ui/tooltip";
 import { useToast } from "../ui/toast";
 import { AssistantWidget } from "../ai/assistant-widget";
-import { AdminShell } from "../admin/admin-shell";
 import { CookiePreferencesButton } from "../privacy/cookie-preferences-button";
-import { PageWalkthroughGuide } from "./page-walkthrough-guide";
+
+const AdminShell = dynamic(
+  () => import("../admin/admin-shell").then((m) => m.AdminShell),
+  { ssr: false },
+);
+const PageWalkthroughGuide = dynamic(
+  () =>
+    import("./page-walkthrough-guide").then((m) => m.PageWalkthroughGuide),
+  { ssr: false },
+);
 
 type NavItem = {
   label: string;

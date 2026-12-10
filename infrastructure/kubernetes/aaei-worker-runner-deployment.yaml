@@ -1,0 +1,100 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aaei-execution-worker
+  labels:
+    app: aaei-execution-worker
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: aaei-execution-worker
+  template:
+    metadata:
+      labels:
+        app: aaei-execution-worker
+    spec:
+      terminationGracePeriodSeconds: 45
+      containers:
+        - name: aaei-runner
+          image: ghcr.io/algoarenaai/aaei-runner:latest
+          ports:
+            - containerPort: 9090
+          env:
+            - name: AAEI_RUNNER_BIND
+              value: "127.0.0.1:9090"
+            - name: AAEI_MAX_CONCURRENT_SANDBOXES
+              value: "4"
+            - name: AAEI_RUNNER_SHARED_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: aaei-secrets
+                  key: runner-shared-secret
+          resources:
+            requests:
+              cpu: "1000m"
+              memory: "2Gi"
+            limits:
+              cpu: "4000m"
+              memory: "4Gi"
+          securityContext:
+            allowPrivilegeEscalation: false
+        - name: aaei-worker
+          image: ghcr.io/algoarenaai/aaei-worker:latest
+          env:
+            - name: NODE_ENV
+              value: "production"
+            - name: AAEI_RUNNER_URL
+              value: "http://127.0.0.1:9090"
+            - name: AAEI_WORKER_CONCURRENCY
+              value: "4"
+            - name: REDIS_URL
+              valueFrom:
+                secretKeyRef:
+                  name: aaei-secrets
+                  key: redis-url
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: aaei-secrets
+                  key: database-url
+            - name: AAEI_RUNNER_SHARED_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: aaei-secrets
+                  key: runner-shared-secret
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+            limits:
+              cpu: "1000m"
+              memory: "1Gi"
+---
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: aaei-worker-scaler
+spec:
+  scaleTargetRef:
+    name: aaei-execution-worker
+  minReplicaCount: 2
+  maxReplicaCount: 20
+  pollingInterval: 10
+  cooldownPeriod: 120
+  triggers:
+    - type: redis
+      metadata:
+        addressFromEnv: REDIS_HOST
+        listName: bull:aaei-quick-run:wait
+        listLength: "10"
+    - type: redis
+      metadata:
+        addressFromEnv: REDIS_HOST
+        listName: bull:aaei-submission:wait
+        listLength: "20"
+    - type: redis
+      metadata:
+        addressFromEnv: REDIS_HOST
+        listName: bull:aaei-contest:wait
+        listLength: "5"

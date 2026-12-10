@@ -11,23 +11,82 @@ import {
 } from "../../../lib/monaco-theme";
 import { useIsDarkTheme } from "../../../lib/use-is-dark-theme";
 
-const MonacoEditor = dynamic(() => import("@monaco-editor/react"), { ssr: false });
+const PanelLoadingFallback = () => (
+  <div className="min-h-[240px] animate-pulse rounded-lg border border-border bg-surface-solid p-5">
+    <div className="h-5 w-44 rounded bg-surface-muted" />
+    <div className="mt-4 h-3 w-3/4 rounded bg-surface-muted" />
+    <div className="mt-2 h-3 w-1/2 rounded bg-surface-muted" />
+  </div>
+);
+
+const MonacoEditor = dynamic(() => import("@monaco-editor/react"), {
+  ssr: false,
+  loading: () => (
+    <div className="h-[460px] w-full animate-pulse bg-editor-background" />
+  ),
+});
 
 const MONACO_LANGUAGE_MAP: Record<string, string> = {
   CPP: "cpp",
+  CPP20: "cpp",
+  C: "c",
   PYTHON: "python",
   JAVASCRIPT: "javascript",
   JAVA: "java",
 };
+import type { TestCaseVerdictSummary } from "@algoarenaai/execution-protocol";
+import {
+  cancelExecution,
+  formatExecutionPhaseLabel,
+  startRunExecution,
+  startSubmitExecution,
+  streamExecutionUntilTerminal,
+} from "../../../lib/execution-client";
 import type { PublicProblem } from "../../../lib/problems-api";
-import { AiHintsPanel } from "./ai-hints-panel";
-import { AiExplanationPanel } from "./ai-explanation-panel";
-import { AiTranslationPanel } from "./ai-translation-panel";
-import { AiCodeReviewPanel } from "./ai-code-review-panel";
-import { AiOptimizationReviewPanel } from "./ai-optimization-review-panel";
-import { ThinkBeforeCode } from "./think-before-code";
-import { ProblemVisualizerPanel } from "./problem-visualizer-panel";
-import { CodeWorkflowVisualizer } from "../../../components/visualization/code-workflow-visualizer";
+import { CopyButton } from "../../../components/ui/copy-button";
+import { Icon } from "../../../components/ui/icons";
+import { Tooltip } from "../../../components/ui/tooltip";
+import {
+  clearDailyDraft,
+  readDailyDraft,
+  writeDailyDraft,
+} from "../../../lib/daily-draft";
+
+const AiHintsPanel = dynamic(
+  () => import("./ai-hints-panel").then((m) => m.AiHintsPanel),
+  { ssr: false, loading: PanelLoadingFallback },
+);
+const AiExplanationPanel = dynamic(
+  () => import("./ai-explanation-panel").then((m) => m.AiExplanationPanel),
+  { ssr: false, loading: PanelLoadingFallback },
+);
+const AiTranslationPanel = dynamic(
+  () => import("./ai-translation-panel").then((m) => m.AiTranslationPanel),
+  { ssr: false, loading: PanelLoadingFallback },
+);
+const AiCodeReviewPanel = dynamic(
+  () => import("./ai-code-review-panel").then((m) => m.AiCodeReviewPanel),
+  { ssr: false, loading: PanelLoadingFallback },
+);
+const AiOptimizationReviewPanel = dynamic(
+  () => import("./ai-optimization-review-panel").then((m) => m.AiOptimizationReviewPanel),
+  { ssr: false, loading: PanelLoadingFallback },
+);
+const ThinkBeforeCode = dynamic(
+  () => import("./think-before-code").then((m) => m.ThinkBeforeCode),
+  { ssr: false, loading: PanelLoadingFallback },
+);
+const ProblemVisualizerPanel = dynamic(
+  () => import("./problem-visualizer-panel").then((m) => m.ProblemVisualizerPanel),
+  { ssr: false, loading: PanelLoadingFallback },
+);
+const CodeWorkflowVisualizer = dynamic(
+  () =>
+    import("../../../components/visualization/code-workflow-visualizer").then(
+      (m) => m.CodeWorkflowVisualizer,
+    ),
+  { ssr: false, loading: PanelLoadingFallback },
+);
 
 const API_BASE_URL = (
   process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:4000/api/v1"
@@ -43,6 +102,23 @@ int main() {
 
     // Write your solution here
 
+    return 0;
+}`,
+  CPP20: `#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    // Write your C++20 solution here
+
+    return 0;
+}`,
+  C: `#include <stdio.h>
+
+int main(void) {
+    // Write your C11 solution here
     return 0;
 }`,
   PYTHON: `def solve():
@@ -128,6 +204,8 @@ type OutputState = {
   memoryKb?: number | null;
   passedTestCases?: number;
   totalTestCases?: number;
+  compileTimeMs?: number | null;
+  testCases?: TestCaseVerdictSummary[];
   submissionId?: string;
   jobId?: string;
   jobStatus?: string;
@@ -138,10 +216,12 @@ interface WorkspaceProps {
 }
 
 const LANGUAGE_LABELS: Record<LanguageKey, string> = {
-  CPP: "C++",
-  PYTHON: "Python",
+  CPP: "C++17",
+  CPP20: "C++20",
+  C: "C11",
+  PYTHON: "Python 3",
   JAVASCRIPT: "JavaScript",
-  JAVA: "Java",
+  JAVA: "Java 17",
 };
 
 const POLL_INTERVAL_MS = 600;
@@ -260,21 +340,52 @@ export function ProblemWorkspace({ problem }: WorkspaceProps) {
   >("workspace");
   const [aiMenuOpen, setAiMenuOpen] = useState(false);
   const [isEditorFullscreen, setIsEditorFullscreen] = useState(false);
+  const [editorFontSize, setEditorFontSize] = useState(14);
+  const [confirmReset, setConfirmReset] = useState(false);
   const [monacoMounted, setMonacoMounted] = useState(false);
   const [monacoFailed, setMonacoFailed] = useState(false);
 
   useEffect(() => {
     monacoRef.current?.editor.setTheme(
-      isDarkTheme ? ANTIGRAVITY_DARK_THEME_NAME : "light",
+      isDarkTheme ? ANTIGRAVITY_DARK_THEME_NAME : ANTIGRAVITY_LIGHT_THEME_NAME,
     );
   }, [isDarkTheme]);
+
+  // Restore saved same-day code draft per problem + language (auto-clears next day).
+  useEffect(() => {
+    const draftKey = `skilldrill_code_draft:${problem.slug}:${language}`;
+    const saved = readDailyDraft(draftKey);
+    if (saved && saved.trim().length > 0) {
+      const frameId = window.requestAnimationFrame(() => setCode(saved));
+      const aiLanguage =
+    language === "CPP20" || language === "C" ? "CPP" : language;
+
+  return () => window.cancelAnimationFrame(frameId);
+    }
+  }, [problem.slug, language]);
+
+  useEffect(() => {
+    const draftKey = `skilldrill_code_draft:${problem.slug}:${language}`;
+    const timer = window.setTimeout(() => {
+      if (code !== STARTER_CODE[language]) {
+        writeDailyDraft(draftKey, code);
+      }
+    }, 400);
+    const aiLanguage =
+    language === "CPP20" || language === "C" ? "CPP" : language;
+
+  return () => window.clearTimeout(timer);
+  }, [problem.slug, language, code]);
 
   useEffect(() => {
     if (monacoMounted) return;
     const timer = setTimeout(() => {
       if (!monacoMounted) setMonacoFailed(true);
     }, 6000);
-    return () => clearTimeout(timer);
+    const aiLanguage =
+    language === "CPP20" || language === "C" ? "CPP" : language;
+
+  return () => clearTimeout(timer);
   }, [monacoMounted]);
   const [customInput, setCustomInput] = useState(problem.examples[0]?.input ?? "");
   const [selectedExample, setSelectedExample] = useState(
@@ -282,6 +393,9 @@ export function ProblemWorkspace({ problem }: WorkspaceProps) {
   );
   const [output, setOutput] = useState<OutputState>({ mode: "idle" });
   const [busy, setBusy] = useState<Operation | null>(null);
+  const [activeExecutionId, setActiveExecutionId] = useState<string | null>(null);
+  const [cancelling, setCancelling] = useState(false);
+  const executionAbortRef = useRef<AbortController | null>(null);
   const [hasRunOrSubmitted, setHasRunOrSubmitted] = useState(false);
   const [copyMessage, setCopyMessage] = useState("");
   const [solveSessionId, setSolveSessionId] = useState<string | null>(null);
@@ -300,7 +414,10 @@ export function ProblemWorkspace({ problem }: WorkspaceProps) {
         // Solve-time analytics are optional; a tracking failure must not block the coding workspace.
       });
 
-    return () => {
+    const aiLanguage =
+    language === "CPP20" || language === "C" ? "CPP" : language;
+
+  return () => {
       active = false;
     };
   }, [problem.slug]);
@@ -315,6 +432,7 @@ export function ProblemWorkspace({ problem }: WorkspaceProps) {
 
   function resetCode() {
     setCode(STARTER_CODE[language]);
+    clearDailyDraft(`skilldrill_code_draft:${problem.slug}:${language}`);
     setOutput({ mode: "idle" });
     setHasRunOrSubmitted(false);
     setCopyMessage("");
@@ -416,107 +534,200 @@ export function ProblemWorkspace({ problem }: WorkspaceProps) {
     return job;
   }
 
+  useEffect(() => {
+    const aiLanguage =
+    language === "CPP20" || language === "C" ? "CPP" : language;
+
+  return () => {
+      executionAbortRef.current?.abort();
+    };
+  }, []);
+
+  async function cancelActiveExecution() {
+    if (!activeExecutionId || cancelling) return;
+    setCancelling(true);
+    try {
+      await cancelExecution(activeExecutionId, "USER_REQUESTED");
+      executionAbortRef.current?.abort();
+      setOutput((prev) => ({
+        ...prev,
+        mode: "error",
+        title: "Execution cancelled",
+        detail: "Execution was cancelled before completion.",
+        jobStatus: "Cancelled",
+      }));
+    } catch (error) {
+      setOutput((prev) => ({
+        ...prev,
+        detail: errorText(error),
+      }));
+    } finally {
+      setCancelling(false);
+      setBusy(null);
+      setActiveExecutionId(null);
+    }
+  }
+
   async function execute(operation: Operation) {
     if (busy || !validateCode()) return;
 
+    executionAbortRef.current?.abort();
+    const abortController = new AbortController();
+    executionAbortRef.current = abortController;
+
     setBusy(operation);
+    setCancelling(false);
     setHasRunOrSubmitted(true);
     setOutput({
       mode: "running",
       operation,
-      title: "Processing...",
-      detail: "Please wait while your code runs.",
+      title: "Queued...",
+      detail: "Submitting execution request...",
+      jobStatus: "Queued",
     });
 
     try {
-      if (operation === "run") {
-        const runResult = await postApi<RunResponse>(
-          `/problems/${encodeURIComponent(problem.slug)}/run`,
-          {
-            language,
-            sourceCode: code,
-            stdin: customInput,
+      const idempotencyKey = crypto.randomUUID();
+      const contestSlug =
+        typeof window !== "undefined"
+          ? new URLSearchParams(window.location.search).get("contest")
+          : null;
+
+      const accepted =
+        operation === "run"
+          ? await startRunExecution(
+              {
+                problemSlug: problem.slug,
+                mode: "QUICK_RUN",
+                language,
+                sourceCode: code,
+                stdin: customInput,
+              },
+              idempotencyKey,
+            )
+          : await startSubmitExecution(
+              {
+                problemSlug: problem.slug,
+                mode: contestSlug ? "CONTEST_SUBMISSION" : "SUBMISSION",
+                ...(contestSlug ? { contestSlug } : {}),
+                language,
+                sourceCode: code,
+              },
+              idempotencyKey,
+            );
+
+      setActiveExecutionId(accepted.executionId);
+      setOutput({
+        mode: "running",
+        operation,
+        title: formatExecutionPhaseLabel(accepted.phase),
+        detail: "Waiting for isolated runner...",
+        jobId: accepted.executionId,
+        jobStatus: formatExecutionPhaseLabel(accepted.phase),
+      });
+
+      const finalStatus = await streamExecutionUntilTerminal(
+        accepted.executionId,
+        {
+          signal: abortController.signal,
+          onEvent: (ev) => {
+            const label = formatExecutionPhaseLabel(ev.phase);
+            setOutput((prev) => ({
+              ...prev,
+              mode: "running",
+              title: label,
+              detail: ev.message || label,
+              jobId: ev.executionId,
+              jobStatus: label,
+            }));
           },
-        );
-        const successful = runResult.verdict === "ACCEPTED";
+        },
+      );
+
+      if (finalStatus.status === "CANCELLED") {
         setOutput({
-          mode: successful ? "success" : "error",
+          mode: "error",
           operation,
-          title: successful ? "Execution completed" : formatVerdict(runResult.verdict),
-          verdict: runResult.verdict,
-          detail: runResult.message || runResult.status || "Execution finished.",
-          stdout: runResult.output ?? "",
-          stderr: runResult.stderr ?? "",
-          compileOutput: runResult.compileOutput ?? "",
-          executionTimeMs: runResult.executionTimeMs,
-          memoryKb: runResult.memoryKb,
+          title: "Execution cancelled",
+          detail: "Execution was cancelled.",
+          jobId: finalStatus.executionId,
+          jobStatus: "Cancelled",
         });
         return;
       }
 
-      const job = await createJobAndWait(operation);
-
-      if (job.status === "FAILED") {
+      if (finalStatus.status === "FAILED") {
         setOutput({
           mode: "error",
           operation,
           title: "Execution failed",
-          detail: job.errorMessage || "Worker could not complete execution.",
-          jobId: job.jobId,
-          jobStatus: job.status,
+          detail: finalStatus.errorMessage || "Runner could not complete execution.",
+          jobId: finalStatus.executionId,
+          jobStatus: "Failed",
         });
         return;
       }
 
-      const result = job.result;
+      const result = finalStatus.result;
       if (!result) {
         setOutput({
           mode: "error",
           operation,
           title: "Result missing",
-          detail: "Job completed, but the backend did not return an execution result.",
-          jobId: job.jobId,
-          jobStatus: job.status,
+          detail: "Execution completed, but no result payload was returned.",
+          jobId: finalStatus.executionId,
+          jobStatus: "Completed",
         });
         return;
       }
 
       const successful = result.verdict === "ACCEPTED";
-      const submitResult = result as SubmitResponse;
       setOutput({
         mode: successful ? "success" : "error",
         operation,
-        title: formatVerdict(submitResult.verdict),
-        verdict: submitResult.verdict,
-        detail: "Submission check complete.",
-        compileOutput: submitResult.compileOutput ?? "",
-        stderr: submitResult.runtimeError ?? "",
-        passedTestCases: submitResult.passedTestCases,
-        totalTestCases: submitResult.totalTestCases,
-        executionTimeMs: submitResult.executionTimeMs,
-        memoryKb: submitResult.memoryKb,
-        submissionId: submitResult.submissionId,
-        jobId: job.jobId,
-        jobStatus: job.status,
+        title: formatVerdict(result.verdict),
+        verdict: result.verdict,
+        detail:
+          operation === "run"
+            ? successful
+              ? "Execution completed."
+              : formatVerdict(result.verdict)
+            : "Submission evaluation complete.",
+        stdout: result.stdout ?? "",
+        stderr: result.stderr ?? "",
+        compileOutput: result.compileOutput ?? "",
+        passedTestCases: result.passedTests,
+        totalTestCases: result.totalTests,
+        executionTimeMs: result.executionTimeMs,
+        compileTimeMs: result.compileTimeMs,
+        memoryKb: result.memoryUsedKb,
+        testCases: result.testCases,
+        submissionId: result.submissionId,
+        jobId: finalStatus.executionId,
+        jobStatus: formatVerdict(result.verdict),
       });
 
-      window.dispatchEvent(
+      if (operation === "submit") {
+        window.dispatchEvent(
           new CustomEvent("algoarenaai:submission-completed", {
             detail: {
               slug: problem.slug,
-              submissionId: submitResult.submissionId,
+              submissionId: result.submissionId,
             },
           }),
         );
-        if (successful && submitResult.submissionId && solveSessionId) {
+        if (successful && result.submissionId && solveSessionId) {
           try {
             const timing = await postApi<{ solveTimeSeconds: number }>(
               `/problems/${encodeURIComponent(problem.slug)}/solve-sessions/${encodeURIComponent(solveSessionId)}/complete`,
-              { submissionId: submitResult.submissionId },
+              { submissionId: result.submissionId },
             );
             setSolveSessionId(null);
             setOutput((current) => {
-              if (current.operation !== "submit" || current.submissionId !== submitResult.submissionId) {
+              if (
+                current.operation !== "submit" ||
+                current.submissionId !== result.submissionId
+              ) {
                 return current;
               }
               return {
@@ -525,10 +736,14 @@ export function ProblemWorkspace({ problem }: WorkspaceProps) {
               };
             });
           } catch {
-            // The Accepted verdict stays successful even if optional analytics cannot be saved.
+            // Optional analytics failure must not hide Accepted verdict.
           }
         }
+      }
     } catch (error) {
+      if (abortController.signal.aborted) {
+        return;
+      }
       setOutput({
         mode: "error",
         operation,
@@ -537,6 +752,7 @@ export function ProblemWorkspace({ problem }: WorkspaceProps) {
       });
     } finally {
       setBusy(null);
+      setActiveExecutionId(null);
     }
   }
 
@@ -555,6 +771,9 @@ export function ProblemWorkspace({ problem }: WorkspaceProps) {
         : output.mode === "running"
           ? "border-blue-500/30 bg-blue-500/10 text-blue-700 dark:text-blue-300"
           : "border-border bg-surface-muted text-muted";
+
+  const aiLanguage =
+    language === "CPP20" || language === "C" ? "CPP" : language;
 
   return (
     <section aria-labelledby="workspace-heading" className="space-y-4">
@@ -607,7 +826,10 @@ export function ProblemWorkspace({ problem }: WorkspaceProps) {
               ["optimize", "AI Optimize"],
             ] as const;
             const activeAi = aiTools.find(([id]) => id === activeToolTab);
-            return (
+            const aiLanguage =
+    language === "CPP20" || language === "C" ? "CPP" : language;
+
+  return (
               <>
                 <button
                   type="button"
@@ -658,11 +880,11 @@ export function ProblemWorkspace({ problem }: WorkspaceProps) {
       </nav>
 
       {activeToolTab === "plan" && <ThinkBeforeCode problemSlug={problem.slug} />}
-      {activeToolTab === "hints" && <AiHintsPanel problem={problem} language={language} code={code} />}
-      {activeToolTab === "explain" && <AiExplanationPanel problem={problem} language={language} code={code} />}
+      {activeToolTab === "hints" && <AiHintsPanel problem={problem} language={aiLanguage} code={code} />}
+      {activeToolTab === "explain" && <AiExplanationPanel problem={problem} language={aiLanguage} code={code} />}
       {activeToolTab === "translate" && <AiTranslationPanel problem={problem} />}
-      {activeToolTab === "review" && <AiCodeReviewPanel problem={problem} language={language} code={code} />}
-      {activeToolTab === "optimize" && <AiOptimizationReviewPanel problem={problem} language={language} code={code} />}
+      {activeToolTab === "review" && <AiCodeReviewPanel problem={problem} language={aiLanguage} code={code} />}
+      {activeToolTab === "optimize" && <AiOptimizationReviewPanel problem={problem} language={aiLanguage} code={code} />}
       {activeToolTab === "visualizer" && (
         <CodeWorkflowVisualizer
           initialCode={code}
@@ -705,9 +927,9 @@ export function ProblemWorkspace({ problem }: WorkspaceProps) {
                     type="button"
                     onClick={() => void execute("run")}
                     disabled={busy !== null}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-3.5 py-2 text-xs font-semibold text-white transition hover:brightness-110 disabled:cursor-wait disabled:opacity-60"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-3.5 py-2 text-xs font-semibold text-accent-foreground transition hover:bg-accent-hover disabled:cursor-wait disabled:opacity-60"
                   >
-                    <span aria-hidden="true">▶</span>
+                    <Icon name="play" size={14} />
                     {busy === "run" ? "Running..." : "Run code"}
                   </button>
                   <button
@@ -720,28 +942,78 @@ export function ProblemWorkspace({ problem }: WorkspaceProps) {
                   </button>
                 </>
               )}
-              <button
-                type="button"
-                onClick={() => setIsEditorFullscreen((v) => !v)}
-                className="rounded-lg border border-border bg-surface px-3 py-2 text-xs font-semibold text-foreground transition hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-              >
-                {isEditorFullscreen ? "Exit Full Page" : "Full Page"}
-              </button>
-              <button
-                type="button"
-                onClick={() => void copyCode()}
-                className="rounded-lg border border-border bg-surface px-3 py-2 text-xs font-medium text-foreground transition hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-              >
-                Copy code
-              </button>
-              <button
-                type="button"
-                onClick={resetCode}
-                disabled={busy !== null}
-                className="rounded-lg border border-border bg-surface px-3 py-2 text-xs font-medium text-foreground transition hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-              >
-                Reset
-              </button>
+              <div className="inline-flex items-center rounded-lg border border-border bg-surface-solid text-xs">
+                <button
+                  type="button"
+                  aria-label="Decrease editor font size"
+                  onClick={() => setEditorFontSize((s) => Math.max(12, s - 1))}
+                  className="px-2 py-1.5 text-muted transition hover:bg-surface-muted hover:text-foreground"
+                >
+                  A-
+                </button>
+                <span className="border-x border-border px-2 py-1.5 font-mono text-[11px] text-muted">
+                  {editorFontSize}px
+                </span>
+                <button
+                  type="button"
+                  aria-label="Increase editor font size"
+                  onClick={() => setEditorFontSize((s) => Math.min(20, s + 1))}
+                  className="px-2 py-1.5 text-muted transition hover:bg-surface-muted hover:text-foreground"
+                >
+                  A+
+                </button>
+              </div>
+              <Tooltip label={isEditorFullscreen ? "Exit Full Page" : "Full Page"}>
+                <button
+                  type="button"
+                  aria-label={isEditorFullscreen ? "Exit Full Page" : "Full Page"}
+                  onClick={() => setIsEditorFullscreen((v) => !v)}
+                  className="inline-flex size-8 items-center justify-center rounded-lg border border-border bg-surface-solid text-foreground transition hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                >
+                  <Icon name={isEditorFullscreen ? "minimize" : "maximize"} size={15} />
+                </button>
+              </Tooltip>
+              <CopyButton value={code} ariaLabel="Copy code" size="md" />
+              {confirmReset ? (
+                <div className="inline-flex items-center gap-1.5 rounded-lg border border-danger/30 bg-danger/10 px-2 py-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      resetCode();
+                      setConfirmReset(false);
+                    }}
+                    disabled={busy !== null}
+                    className="text-xs font-semibold text-danger hover:underline"
+                  >
+                    Confirm Reset
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmReset(false)}
+                    className="text-xs text-muted hover:text-foreground"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              ) : (
+                <Tooltip label="Reset code">
+                  <button
+                    type="button"
+                    aria-label="Reset code"
+                    onClick={() => {
+                      if (code !== STARTER_CODE[language]) {
+                        setConfirmReset(true);
+                      } else {
+                        resetCode();
+                      }
+                    }}
+                    disabled={busy !== null}
+                    className="inline-flex size-8 items-center justify-center rounded-lg border border-border bg-surface-solid text-muted transition hover:bg-surface-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  >
+                    <Icon name="refresh" size={15} />
+                  </button>
+                </Tooltip>
+              )}
             </div>
           </div>
 
@@ -802,7 +1074,7 @@ export function ProblemWorkspace({ problem }: WorkspaceProps) {
                 options={{
                   readOnly: busy !== null,
                   minimap: { enabled: false },
-                  fontSize: 14,
+                  fontSize: editorFontSize,
                   lineHeight: 22,
                   wordWrap: "on",
                   scrollBeyondLastLine: false,
@@ -885,9 +1157,9 @@ export function ProblemWorkspace({ problem }: WorkspaceProps) {
                 type="button"
                 onClick={() => void execute("run")}
                 disabled={busy !== null}
-                className="inline-flex items-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-white transition hover:brightness-110 disabled:cursor-wait disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+                className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground transition hover:bg-accent-hover disabled:cursor-wait disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
               >
-                <span aria-hidden="true">▶</span>
+                <Icon name="play" size={15} />
                 {busy === "run" ? "Running..." : "Run code"}
               </button>
             </div>
@@ -898,9 +1170,21 @@ export function ProblemWorkspace({ problem }: WorkspaceProps) {
               <h3 id="workspace-output-heading" className="text-sm font-semibold">
                 {output.operation === "submit" ? "Submission result" : "Output"}
               </h3>
-              <span className={`max-w-[65%] truncate rounded-full border px-2.5 py-1 text-[11px] font-medium ${badgeClass}`}>
-                {badgeText}
-              </span>
+              <div className="flex items-center gap-2">
+                {busy !== null && activeExecutionId && (
+                  <button
+                    type="button"
+                    onClick={() => void cancelActiveExecution()}
+                    disabled={cancelling}
+                    className="rounded-lg border border-red-500/40 bg-red-500/10 px-2.5 py-1 text-[11px] font-semibold text-red-700 transition hover:bg-red-500/20 disabled:opacity-50 dark:text-red-300"
+                  >
+                    {cancelling ? "Cancelling..." : "Cancel"}
+                  </button>
+                )}
+                <span className={`max-w-[65%] truncate rounded-full border px-2.5 py-1 text-[11px] font-medium ${badgeClass}`}>
+                  {badgeText}
+                </span>
+              </div>
             </div>
             <div aria-live="polite" aria-busy={output.mode === "running"} className="min-h-[170px] space-y-3 p-4">
               {output.mode === "idle" ? (
@@ -926,6 +1210,22 @@ export function ProblemWorkspace({ problem }: WorkspaceProps) {
                   {output.operation === "submit" && output.passedTestCases !== undefined && output.totalTestCases !== undefined && (
                     <p className="text-sm">Test cases passed: <strong>{output.passedTestCases} / {output.totalTestCases}</strong></p>
                   )}
+                  {output.operation === "submit" && output.testCases && output.testCases.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5">
+                      {output.testCases.map((tc) => (
+                        <span
+                          key={`${tc.visibility}-${tc.index}`}
+                          className={`rounded-md border px-2 py-0.5 font-mono text-[11px] ${
+                            tc.verdict === "ACCEPTED"
+                              ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                              : "border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-300"
+                          }`}
+                        >
+                          #{tc.index} ({tc.visibility === "SAMPLE" ? "Sample" : "Hidden"}): {tc.shortVerdict} · {tc.executionTimeMs}ms
+                        </span>
+                      ))}
+                    </div>
+                  )}
                   {output.operation === "run" && output.stdout !== undefined && (
                     <div className="space-y-1">
                       <p className="text-xs font-semibold text-muted">Program output</p>
@@ -944,9 +1244,10 @@ export function ProblemWorkspace({ problem }: WorkspaceProps) {
                       <pre className="whitespace-pre-wrap break-words rounded-lg bg-background p-3 font-mono text-xs leading-5">{output.stderr}</pre>
                     </div>
                   )}
-                  {(output.executionTimeMs != null || output.memoryKb != null) && (
+                  {(output.executionTimeMs != null || output.compileTimeMs != null || output.memoryKb != null) && (
                     <div className="flex flex-wrap gap-4 border-t border-border pt-3 text-xs text-muted">
                       {output.executionTimeMs != null && <span>Execution: {output.executionTimeMs} ms</span>}
+                      {output.compileTimeMs != null && output.compileTimeMs > 0 && <span>Compile: {output.compileTimeMs} ms</span>}
                       {output.memoryKb != null && <span>Memory: {output.memoryKb} KB</span>}
                     </div>
                   )}
