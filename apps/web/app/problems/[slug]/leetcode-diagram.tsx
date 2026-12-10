@@ -120,7 +120,7 @@ function detectVisualKind(
   if (text.includes("binary search") || text.includes("search space") || text.includes("median")) {
     return "binary_search";
   }
-  if (text.includes("sliding window") || text.includes("two pointer") || text.includes("triplet") || text.includes("reservoir")) {
+  if (text.includes("sliding window") || text.includes("two pointer") || text.includes("triplet") || text.includes("reservoir") || text.includes("in place") || text.includes("inplace") || text.includes("remove") || text.includes("purge") || text.includes("write pointer") || text.includes("dedupe")) {
     return "two_pointers";
   }
   if (text.includes("stack") || text.includes("bracket") || text.includes("postfix")) {

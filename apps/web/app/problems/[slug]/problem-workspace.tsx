@@ -429,6 +429,31 @@ export function ProblemWorkspace({ problem }: WorkspaceProps) {
     });
 
     try {
+      if (operation === "run") {
+        const runResult = await postApi<RunResponse>(
+          `/problems/${encodeURIComponent(problem.slug)}/run`,
+          {
+            language,
+            sourceCode: code,
+            stdin: customInput,
+          },
+        );
+        const successful = runResult.verdict === "ACCEPTED";
+        setOutput({
+          mode: successful ? "success" : "error",
+          operation,
+          title: successful ? "Execution completed" : formatVerdict(runResult.verdict),
+          verdict: runResult.verdict,
+          detail: runResult.message || runResult.status || "Execution finished.",
+          stdout: runResult.output ?? "",
+          stderr: runResult.stderr ?? "",
+          compileOutput: runResult.compileOutput ?? "",
+          executionTimeMs: runResult.executionTimeMs,
+          memoryKb: runResult.memoryKb,
+        });
+        return;
+      }
+
       const job = await createJobAndWait(operation);
 
       if (job.status === "FAILED") {
@@ -457,42 +482,25 @@ export function ProblemWorkspace({ problem }: WorkspaceProps) {
       }
 
       const successful = result.verdict === "ACCEPTED";
-      if (operation === "run") {
-        const runResult = result as RunResponse;
-        setOutput({
-          mode: successful ? "success" : "error",
-          operation,
-          title: successful ? "Execution completed" : formatVerdict(runResult.verdict),
-          verdict: runResult.verdict,
-          detail: runResult.message || runResult.status || "Execution finished.",
-          stdout: runResult.output ?? "",
-          stderr: runResult.stderr ?? "",
-          compileOutput: runResult.compileOutput ?? "",
-          executionTimeMs: runResult.executionTimeMs,
-          memoryKb: runResult.memoryKb,
-          jobId: job.jobId,
-          jobStatus: job.status,
-        });
-      } else {
-        const submitResult = result as SubmitResponse;
-        setOutput({
-          mode: successful ? "success" : "error",
-          operation,
-          title: formatVerdict(submitResult.verdict),
-          verdict: submitResult.verdict,
-          detail: "Submission check complete.",
-          compileOutput: submitResult.compileOutput ?? "",
-          stderr: submitResult.runtimeError ?? "",
-          passedTestCases: submitResult.passedTestCases,
-          totalTestCases: submitResult.totalTestCases,
-          executionTimeMs: submitResult.executionTimeMs,
-          memoryKb: submitResult.memoryKb,
-          submissionId: submitResult.submissionId,
-          jobId: job.jobId,
-          jobStatus: job.status,
-        });
+      const submitResult = result as SubmitResponse;
+      setOutput({
+        mode: successful ? "success" : "error",
+        operation,
+        title: formatVerdict(submitResult.verdict),
+        verdict: submitResult.verdict,
+        detail: "Submission check complete.",
+        compileOutput: submitResult.compileOutput ?? "",
+        stderr: submitResult.runtimeError ?? "",
+        passedTestCases: submitResult.passedTestCases,
+        totalTestCases: submitResult.totalTestCases,
+        executionTimeMs: submitResult.executionTimeMs,
+        memoryKb: submitResult.memoryKb,
+        submissionId: submitResult.submissionId,
+        jobId: job.jobId,
+        jobStatus: job.status,
+      });
 
-        window.dispatchEvent(
+      window.dispatchEvent(
           new CustomEvent("algoarenaai:submission-completed", {
             detail: {
               slug: problem.slug,
@@ -520,7 +528,6 @@ export function ProblemWorkspace({ problem }: WorkspaceProps) {
             // The Accepted verdict stays successful even if optional analytics cannot be saved.
           }
         }
-      }
     } catch (error) {
       setOutput({
         mode: "error",

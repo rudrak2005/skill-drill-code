@@ -1,4 +1,8 @@
 import { createHash } from "node:crypto";
+import { spawn } from "node:child_process";
+import { mkdir, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 import {
   BadRequestException,
@@ -85,11 +89,21 @@ const MAX_STDIN_LENGTH = 20_000;
 const MAX_TEST_CASES_PER_SUBMISSION = 50;
 const MAX_RUN_OUTPUT_LENGTH = 10_000;
 
-const MAX_POLL_ATTEMPTS = 30;
-const POLL_INTERVAL_MS = 700;
+const MAX_POLL_ATTEMPTS = 40;
+const POLL_INTERVAL_MS = 250;
 const RUN_TIMEOUT_MS = 30_000;
 const SUBMIT_TIMEOUT_MS = 120_000;
 const JUDGE0_REQUEST_TIMEOUT_MS = 10_000;
+const LOCAL_COMPILE_TIMEOUT_MS = 12_000;
+const LOCAL_RUNNER_CACHE_DIR = join(tmpdir(), "algoarena-runner-cache");
+const MAX_LOCAL_CACHE_ENTRIES = 200;
+
+interface LocalArtifact {
+  command: string;
+  args: string[];
+  cwd: string;
+  compileError?: string;
+}
 
 @Injectable()
 export class CodeExecutionService {
@@ -106,6 +120,10 @@ export class CodeExecutionService {
       requestHash: string;
       promise: Promise<SubmitResult>;
     }
+  >();
+  private readonly localArtifactCache = new Map<
+    string,
+    Promise<LocalArtifact | null>
   >();
 
   async run(slug: string, body: ExecuteProblemCodeDto) {
@@ -698,6 +716,382 @@ export class CodeExecutionService {
   }
 
   private async execute(
+    language: SupportedCodeLanguage,
+    sourceCode: string,
+    stdin: string,
+    timeLimitMs: number,
+    memoryLimitMb: number,
+    deadlineAt: number,
+  ): Promise<Judge0Result> {
+    const normalizedStdin = this.normalizeLeetCodeStyleStdin(stdin);
+
+    if (process.env.EXECUTION_RUNNER?.trim().toLowerCase() !== "judge0") {
+      const localResult = await this.executeLocal(
+        language,
+        sourceCode,
+        normalizedStdin,
+        timeLimitMs,
+      );
+      if (localResult) {
+        return localResult;
+      }
+    }
+
+    return this.executeJudge0(
+      language,
+      sourceCode,
+      normalizedStdin,
+      timeLimitMs,
+      memoryLimitMb,
+      deadlineAt,
+    );
+  }
+
+  private normalizeLeetCodeStyleStdin(stdin: string): string {
+    const trimmed = stdin.trim();
+    if (!trimmed || !/^[a-zA-Z_]\w*\s*=/.test(trimmed)) {
+      return stdin;
+    }
+
+    const arrayMatch = trimmed.match(/\[([^\]]*)\]/);
+    if (!arrayMatch) {
+      const strMatch = trimmed.match(/=\s*"([^"]*)"/);
+      if (strMatch) {
+        return strMatch[1];
+      }
+      return stdin;
+    }
+
+    const elements = arrayMatch[1]
+      .split(",")
+      .map((s) => s.trim())
+      .filter((s) => s.length > 0);
+
+    const withoutArray = trimmed.replace(arrayMatch[0], "");
+    const scalars = Array.from(
+      withoutArray.matchAll(/[a-zA-Z_]\w*\s*=\s*(-?\d+(?:\.\d+)?)/g),
+    ).map((m) => m[1]);
+
+    const header = [String(elements.length), ...scalars].join(" ");
+    return `${header}\n${elements.join(" ")}\n`;
+  }
+
+  private async executeLocal(
+    language: SupportedCodeLanguage,
+    sourceCode: string,
+    stdin: string,
+    timeLimitMs: number,
+  ): Promise<Judge0Result | null> {
+    const artifact = await this.getOrPrepareLocalArtifact(language, sourceCode);
+    if (!artifact) {
+      return null;
+    }
+
+    if (artifact.compileError !== undefined) {
+      return {
+        status: { id: 6, description: "Compilation Error" },
+        compile_output: artifact.compileError,
+        stdout: "",
+        stderr: "",
+        time: "0.000",
+        memory: null,
+      };
+    }
+
+    const clampedLimitMs = Math.max(200, Math.min(10_000, timeLimitMs));
+    const startedAt = performance.now();
+
+    const run = await this.spawnProcess(
+      artifact.command,
+      artifact.args,
+      {
+        cwd: artifact.cwd,
+        stdin,
+        timeoutMs: clampedLimitMs,
+        env: {
+          ...process.env,
+          PYTHONIOENCODING: "utf-8",
+        },
+      },
+    );
+
+    if (run.spawnMissing) {
+      return null;
+    }
+
+    const elapsedSec = ((performance.now() - startedAt) / 1000).toFixed(3);
+
+    if (run.timedOut) {
+      return {
+        status: { id: 5, description: "Time Limit Exceeded" },
+        stdout: run.stdout,
+        stderr: run.stderr,
+        time: elapsedSec,
+        memory: null,
+      };
+    }
+
+    if (run.exitCode !== 0) {
+      return {
+        status: { id: 11, description: "Runtime Error (NZEC)" },
+        stdout: run.stdout,
+        stderr: run.stderr || `Process exited with code ${run.exitCode ?? 1}`,
+        time: elapsedSec,
+        memory: null,
+      };
+    }
+
+    return {
+      status: { id: 3, description: "Accepted" },
+      stdout: run.stdout,
+      stderr: run.stderr,
+      time: elapsedSec,
+      memory: null,
+    };
+  }
+
+  private getOrPrepareLocalArtifact(
+    language: SupportedCodeLanguage,
+    sourceCode: string,
+  ): Promise<LocalArtifact | null> {
+    const cacheKey = createHash("sha256")
+      .update(`${language}:${sourceCode}`)
+      .digest("hex");
+
+    const cached = this.localArtifactCache.get(cacheKey);
+    if (cached) {
+      return cached;
+    }
+
+    if (this.localArtifactCache.size >= MAX_LOCAL_CACHE_ENTRIES) {
+      const oldestKey = this.localArtifactCache.keys().next().value;
+      if (oldestKey) {
+        this.localArtifactCache.delete(oldestKey);
+      }
+    }
+
+    const preparePromise = this.prepareLocalArtifact(
+      cacheKey,
+      language,
+      sourceCode,
+    ).then((artifact) => {
+      if (!artifact) {
+        this.localArtifactCache.delete(cacheKey);
+      }
+      return artifact;
+    });
+
+    this.localArtifactCache.set(cacheKey, preparePromise);
+    return preparePromise;
+  }
+
+  private async prepareLocalArtifact(
+    cacheKey: string,
+    language: SupportedCodeLanguage,
+    sourceCode: string,
+  ): Promise<LocalArtifact | null> {
+    const workDir = join(LOCAL_RUNNER_CACHE_DIR, cacheKey);
+    await mkdir(workDir, { recursive: true });
+
+    if (language === "PYTHON") {
+      const filePath = join(workDir, "main.py");
+      await writeFile(filePath, sourceCode, "utf8");
+      const pythonBin = process.platform === "win32" ? "python" : "python3";
+      return {
+        command: pythonBin,
+        args: ["-I", filePath],
+        cwd: workDir,
+      };
+    }
+
+    if (language === "JAVASCRIPT") {
+      const filePath = join(workDir, "main.cjs");
+      await writeFile(filePath, sourceCode, "utf8");
+      return {
+        command: process.execPath,
+        args: [filePath],
+        cwd: workDir,
+      };
+    }
+
+    if (language === "CPP") {
+      const srcPath = join(workDir, "main.cpp");
+      const exeName = process.platform === "win32" ? "main.exe" : "main";
+      const exePath = join(workDir, exeName);
+      await writeFile(srcPath, sourceCode, "utf8");
+
+      const compile = await this.spawnProcess(
+        "g++",
+        ["-O2", "-std=c++17", srcPath, "-o", exePath],
+        {
+          cwd: workDir,
+          stdin: "",
+          timeoutMs: LOCAL_COMPILE_TIMEOUT_MS,
+        },
+      );
+
+      if (compile.spawnMissing) {
+        return null;
+      }
+
+      if (compile.timedOut) {
+        return {
+          command: exePath,
+          args: [],
+          cwd: workDir,
+          compileError: "Compilation timed out.",
+        };
+      }
+
+      if (compile.exitCode !== 0) {
+        return {
+          command: exePath,
+          args: [],
+          cwd: workDir,
+          compileError: compile.stderr || compile.stdout || "Compilation failed.",
+        };
+      }
+
+      return {
+        command: exePath,
+        args: [],
+        cwd: workDir,
+      };
+    }
+
+    if (language === "JAVA") {
+      const srcPath = join(workDir, "Main.java");
+      await writeFile(srcPath, sourceCode, "utf8");
+
+      const compile = await this.spawnProcess(
+        "javac",
+        [srcPath],
+        {
+          cwd: workDir,
+          stdin: "",
+          timeoutMs: LOCAL_COMPILE_TIMEOUT_MS,
+        },
+      );
+
+      if (compile.spawnMissing) {
+        return null;
+      }
+
+      if (compile.timedOut) {
+        return {
+          command: "java",
+          args: ["-cp", workDir, "Main"],
+          cwd: workDir,
+          compileError: "Compilation timed out.",
+        };
+      }
+
+      if (compile.exitCode !== 0) {
+        return {
+          command: "java",
+          args: ["-cp", workDir, "Main"],
+          cwd: workDir,
+          compileError: compile.stderr || compile.stdout || "Compilation failed.",
+        };
+      }
+
+      return {
+        command: "java",
+        args: ["-cp", workDir, "Main"],
+        cwd: workDir,
+      };
+    }
+
+    return null;
+  }
+
+  private spawnProcess(
+    command: string,
+    args: string[],
+    options: {
+      cwd: string;
+      stdin: string;
+      timeoutMs: number;
+      env?: NodeJS.ProcessEnv;
+    },
+  ): Promise<{
+    stdout: string;
+    stderr: string;
+    exitCode: number | null;
+    timedOut: boolean;
+    spawnMissing: boolean;
+  }> {
+    return new Promise((resolve) => {
+      const maxCapture = MAX_RUN_OUTPUT_LENGTH * 2;
+      let stdout = "";
+      let stderr = "";
+      let timedOut = false;
+      let settled = false;
+
+      const child = spawn(command, args, {
+        cwd: options.cwd,
+        env: options.env ?? process.env,
+        stdio: ["pipe", "pipe", "pipe"],
+        windowsHide: true,
+      });
+
+      const timer = setTimeout(() => {
+        timedOut = true;
+        try {
+          child.kill("SIGKILL");
+        } catch {
+          // Ignore kill errors.
+        }
+      }, options.timeoutMs);
+
+      child.stdout?.on("data", (chunk: Buffer) => {
+        if (stdout.length < maxCapture) {
+          stdout += chunk.toString("utf8").slice(0, maxCapture - stdout.length);
+        }
+      });
+
+      child.stderr?.on("data", (chunk: Buffer) => {
+        if (stderr.length < maxCapture) {
+          stderr += chunk.toString("utf8").slice(0, maxCapture - stderr.length);
+        }
+      });
+
+      child.on("error", (err: NodeJS.ErrnoException) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        resolve({
+          stdout,
+          stderr: err.message,
+          exitCode: 1,
+          timedOut: false,
+          spawnMissing: err.code === "ENOENT",
+        });
+      });
+
+      child.on("close", (code) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        resolve({
+          stdout,
+          stderr,
+          exitCode: code,
+          timedOut,
+          spawnMissing: false,
+        });
+      });
+
+      if (child.stdin) {
+        child.stdin.on("error", () => {
+          // Ignore EPIPE when child exits before reading stdin.
+        });
+        child.stdin.end(options.stdin);
+      }
+    });
+  }
+
+  private async executeJudge0(
     language: SupportedCodeLanguage,
     sourceCode: string,
     stdin: string,

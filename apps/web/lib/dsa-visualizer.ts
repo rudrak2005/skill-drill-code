@@ -180,7 +180,7 @@ export function detectAlgorithmFamily(problem: PublicProblem): {
   if (/\b(sliding-window|sliding window|substring|subarray-sum|window)\b/.test(hay)) {
     return { key: "sliding-window", label: "Sliding Window" };
   }
-  if (/\b(two-pointers|two pointers|3sum|container|palindrome|sorted-squares)\b/.test(hay)) {
+  if (/\b(two-pointers|two pointers|3sum|container|palindrome|sorted-squares|purge|remove|dedupe|in-place|inplace|partition|zeroes)\b/.test(hay)) {
     return { key: "two-pointers", label: "Two Pointers" };
   }
   if (/\b(stack|monotonic|parentheses|bracket|temperatures|histogram)\b/.test(hay)) {
