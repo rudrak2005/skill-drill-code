@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { getCurrentUser, type AuthUser } from "../../lib/auth-api";
 import { Icon, type IconName } from "../ui/icons";
-import { LazySection } from "../ui/lazy-section";
 import { GuestLanding } from "./guest-landing";
 import {
   build90DayHeatmap,
@@ -558,13 +557,13 @@ export function HomeClient() {
     .slice(0, 3);
 
   return (
-    <div className="flex w-full flex-col gap-6 px-4 py-6 pb-16 sm:px-6 lg:px-8">
+    <div className="flex w-full flex-col gap-3 pb-6 lg:h-full lg:min-h-0 lg:justify-between lg:overflow-hidden lg:pb-0">
       {/* Greeting */}
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-foreground">
+      <div className="flex shrink-0 flex-wrap items-baseline justify-between gap-2">
+        <h1 className="text-lg font-bold tracking-tight text-foreground sm:text-xl">
           {greeting}, {user.displayName}
         </h1>
-        <p className="mt-1 text-sm text-muted">
+        <p className="text-xs text-muted">
           {formattedDate} ·{" "}
           {currentStreak > 0
             ? `${currentStreak}-day active streak · ${solvedCount} problems solved`
@@ -572,12 +571,12 @@ export function HomeClient() {
         </p>
       </div>
 
-      {/* 1. STATS ROW (4 clean KPI cards) */}
-      <section aria-label="Progress statistics" className="grid grid-cols-2 gap-4 md:grid-cols-4">
-        <article className="flex flex-col gap-1 rounded-xl border border-border bg-surface p-4 shadow-xs">
+      {/* 1. STATS ROW (4 compact KPI cards) */}
+      <section aria-label="Progress statistics" className="grid shrink-0 grid-cols-2 gap-3 md:grid-cols-4">
+        <article className="flex flex-col gap-0.5 rounded-xl border border-border bg-surface px-3.5 py-2.5 shadow-xs">
           <span className="text-xs font-medium text-muted">Problems Solved</span>
           <div className="flex items-baseline gap-2">
-            <span className="text-2xl font-bold text-foreground tabular-nums">
+            <span className="text-lg font-bold text-foreground tabular-nums">
               {solvedCount}
             </span>
             <span className="font-mono text-xs text-emerald-600 dark:text-emerald-400 tabular-nums">
@@ -588,10 +587,10 @@ export function HomeClient() {
           </div>
         </article>
 
-        <article className="flex flex-col gap-1 rounded-xl border border-border bg-surface p-4 shadow-xs">
+        <article className="flex flex-col gap-0.5 rounded-xl border border-border bg-surface px-3.5 py-2.5 shadow-xs">
           <span className="text-xs font-medium text-muted">Acceptance Rate</span>
           <div className="flex items-baseline gap-2">
-            <span className="text-2xl font-bold text-foreground tabular-nums">
+            <span className="text-lg font-bold text-foreground tabular-nums">
               {Math.round(accuracy)}%
             </span>
             <span className="font-mono text-xs text-muted tabular-nums">
@@ -600,10 +599,10 @@ export function HomeClient() {
           </div>
         </article>
 
-        <article className="flex flex-col gap-1 rounded-xl border border-border bg-surface p-4 shadow-xs">
+        <article className="flex flex-col gap-0.5 rounded-xl border border-border bg-surface px-3.5 py-2.5 shadow-xs">
           <span className="text-xs font-medium text-muted">Contest Rating</span>
           <div className="flex items-baseline gap-2">
-            <span className="text-2xl font-bold text-foreground tabular-nums">
+            <span className="text-lg font-bold text-foreground tabular-nums">
               {rating !== null ? String(rating) : "Unrated"}
             </span>
             <span className="font-mono text-xs text-emerald-600 dark:text-emerald-400 tabular-nums">
@@ -614,10 +613,10 @@ export function HomeClient() {
           </div>
         </article>
 
-        <article className="flex flex-col gap-1 rounded-xl border border-border bg-surface p-4 shadow-xs">
+        <article className="flex flex-col gap-0.5 rounded-xl border border-border bg-surface px-3.5 py-2.5 shadow-xs">
           <span className="text-xs font-medium text-muted">Streak &amp; Weekly Goal</span>
           <div className="flex items-baseline gap-2">
-            <span className="text-2xl font-bold text-foreground tabular-nums">
+            <span className="text-lg font-bold text-foreground tabular-nums">
               {currentStreak}d
             </span>
             <span className="font-mono text-xs text-accent tabular-nums">
@@ -629,21 +628,21 @@ export function HomeClient() {
         </article>
       </section>
 
-      {/* 2. LARGE TODAY'S CHALLENGE WITH ONE PRIMARY CTA */}
+      {/* 2. TODAY'S CHALLENGE WITH ONE PRIMARY CTA */}
       <section
         aria-label="Today's Challenge"
-        className="flex flex-col justify-between gap-4 rounded-xl border border-border bg-surface p-6 shadow-xs md:flex-row md:items-center"
+        className="flex shrink-0 flex-col justify-between gap-3 rounded-xl border border-border bg-surface px-4 py-3 shadow-xs md:flex-row md:items-center"
       >
         {daily?.challenge ? (
           <>
-            <div className="flex max-w-2xl flex-col gap-2">
+            <div className="flex min-w-0 max-w-3xl flex-col gap-1">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-xs font-bold uppercase tracking-wider text-accent">
                   Today&apos;s Challenge
                 </span>
                 {daily.challenge.difficulty && (
                   <span
-                    className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${difficultyBadgeClass(
+                    className={`rounded-full border px-2 py-0.5 text-xs font-semibold ${difficultyBadgeClass(
                       daily.challenge.difficulty,
                     )}`}
                   >
@@ -665,21 +664,21 @@ export function HomeClient() {
                   .map((topic) => (
                     <span
                       key={topic.slug}
-                      className="rounded-full bg-surface-muted px-2.5 py-0.5 text-xs font-medium text-muted"
+                      className="rounded-full bg-surface-muted px-2 py-0.5 text-xs font-medium text-muted"
                     >
                       {topic.name}
                     </span>
                   ))}
                 {daily.completed && (
-                  <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                  <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
                     ✓ Completed
                   </span>
                 )}
               </div>
-              <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+              <h2 className="truncate text-base font-bold tracking-tight text-foreground sm:text-lg">
                 {daily.challenge.title}
               </h2>
-              <p className="text-sm leading-relaxed text-muted">
+              <p className="line-clamp-1 text-[13px] text-muted">
                 {formatReadableContext(
                   stripMarkdownExcerpt(daily.challenge.statement),
                 )}
@@ -689,28 +688,28 @@ export function HomeClient() {
             <div className="shrink-0">
               <Link
                 href={`/problems/${daily.challenge.slug}`}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-accent-foreground transition hover:opacity-90 md:w-auto"
+                className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-accent-foreground transition hover:opacity-90 md:w-auto"
               >
-                <Icon name="play" size={16} />
+                <Icon name="play" size={14} />
                 <span>{daily.completed ? "Review Solution" : "Solve Now"}</span>
               </Link>
             </div>
           </>
         ) : (
-          <div className="flex w-full flex-wrap items-center justify-between gap-4">
+          <div className="flex w-full flex-wrap items-center justify-between gap-3">
             <div>
               <span className="text-xs font-bold uppercase tracking-wider text-accent">
                 Today&apos;s Challenge
               </span>
-              <p className="mt-1 text-sm text-muted">
+              <p className="mt-0.5 text-xs text-muted">
                 Explore the DSA problem bank to pick your next challenge.
               </p>
             </div>
             <Link
               href="/problems"
-              className="inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-accent-foreground"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-accent-foreground"
             >
-              <Icon name="play" size={16} />
+              <Icon name="play" size={14} />
               <span>Browse Problems</span>
             </Link>
           </div>
@@ -718,14 +717,14 @@ export function HomeClient() {
       </section>
 
       {/* 3. TWO COLUMNS: (Recommended + Recent Submissions) & (Coding Activity + Topic Mastery) */}
-      <section className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+      <section className="grid min-h-0 flex-1 grid-cols-1 gap-3 lg:grid-cols-12">
         {/* COLUMN 1: Recommended + Recent Submissions (6/12 cols) */}
-        <div className="flex flex-col gap-4 lg:col-span-6">
-          <article className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-5 shadow-xs">
+        <div className="grid min-h-0 grid-rows-2 gap-3 lg:col-span-6">
+          <article className="flex min-h-0 flex-col justify-between gap-2 rounded-xl border border-border bg-surface p-3.5 shadow-xs">
             <div className="flex items-center justify-between gap-2">
-              <div>
-                <h3 className="text-base font-bold text-foreground">Recommended for You</h3>
-                <p className="text-xs text-muted">
+              <div className="min-w-0">
+                <h3 className="text-sm font-bold text-foreground">Recommended for You</h3>
+                <p className="truncate text-xs text-muted">
                   {aiInsight.weakestTopic
                     ? `Focus on ${aiInsight.weakestTopic.name} to close your weakest topic gap.`
                     : aiInsight.suggestion}
@@ -739,9 +738,9 @@ export function HomeClient() {
               </Link>
             </div>
 
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-1 flex-col justify-center gap-1.5 overflow-hidden">
               {recommendations.length === 0 ? (
-                <p className="rounded-lg border border-border bg-surface-muted/50 p-3 text-xs text-muted">
+                <p className="rounded-lg border border-border bg-surface-muted/50 p-2.5 text-xs text-muted">
                   Solve a problem to unlock personalized recommendations.
                 </p>
               ) : (
@@ -749,16 +748,16 @@ export function HomeClient() {
                   <Link
                     key={rec.problemId}
                     href={`/problems/${rec.problemSlug}`}
-                    className="flex items-center justify-between gap-3 rounded-lg border border-border bg-surface-muted/50 p-3 transition hover:border-accent/50 hover:bg-surface-muted"
+                    className="flex items-center justify-between gap-2 rounded-lg border border-border bg-surface-muted/50 px-3 py-1.5 transition hover:border-accent/50 hover:bg-surface-muted"
                   >
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-foreground">
+                      <p className="truncate text-[13px] font-semibold text-foreground">
                         {rec.problemTitle}
                       </p>
                       <p className="truncate text-xs text-muted">{rec.reason}</p>
                     </div>
                     <span
-                      className={`shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${difficultyBadgeClass(
+                      className={`shrink-0 rounded-full border px-2 py-0.5 text-xs font-semibold ${difficultyBadgeClass(
                         rec.difficulty,
                       )}`}
                     >
@@ -770,9 +769,9 @@ export function HomeClient() {
             </div>
           </article>
 
-          <article className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-5 shadow-xs">
+          <article className="flex min-h-0 flex-col justify-between gap-2 rounded-xl border border-border bg-surface p-3.5 shadow-xs">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="text-base font-bold text-foreground">Recent Submissions</h3>
+              <h3 className="text-sm font-bold text-foreground">Recent Submissions</h3>
               <Link
                 href="/progress"
                 className="text-xs font-semibold text-accent hover:underline"
@@ -781,18 +780,18 @@ export function HomeClient() {
               </Link>
             </div>
 
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-1 flex-col justify-center gap-1.5 overflow-hidden">
               {recentActivities.length === 0 ? (
-                <p className="rounded-lg border border-border bg-surface-muted/50 p-3 text-xs text-muted">
+                <p className="rounded-lg border border-border bg-surface-muted/50 p-2.5 text-xs text-muted">
                   No recent submissions yet. Submit a solution to see your history here.
                 </p>
               ) : (
-                recentActivities.slice(0, 4).map((item) => {
+                recentActivities.slice(0, 3).map((item) => {
                   const isAc = /accepted/i.test(item.title);
                   const isErr = /wrong|error|failed|exceeded/i.test(item.title);
                   const card = (
                     <div
-                      className={`flex items-center justify-between gap-3 rounded-lg border p-3 transition ${
+                      className={`flex items-center justify-between gap-2 rounded-lg border px-3 py-1.5 transition ${
                         isAc
                           ? "border-emerald-500/30 bg-emerald-500/10"
                           : "border-border bg-surface-muted/50 hover:bg-surface-muted"
@@ -800,7 +799,7 @@ export function HomeClient() {
                     >
                       <div className="min-w-0">
                         <p
-                          className={`truncate text-sm font-semibold ${
+                          className={`truncate text-[13px] font-semibold ${
                             isAc
                               ? "text-emerald-700 dark:text-emerald-300"
                               : isErr
@@ -837,10 +836,10 @@ export function HomeClient() {
         </div>
 
         {/* COLUMN 2: Coding Activity + Topic Mastery (6/12 cols) */}
-        <div className="flex flex-col gap-4 lg:col-span-6">
-          <article className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-5 shadow-xs">
+        <div className="grid min-h-0 grid-rows-[auto_1fr] gap-3 lg:col-span-6">
+          <article className="flex flex-col gap-2.5 rounded-xl border border-border bg-surface p-3.5 shadow-xs">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="text-base font-bold text-foreground">Coding Activity</h3>
+              <h3 className="text-sm font-bold text-foreground">Coding Activity</h3>
               <span className="font-mono text-xs text-muted tabular-nums">
                 Last 90 days · {heatmap.activeDays} active{" "}
                 {heatmap.activeDays === 1 ? "day" : "days"}
@@ -848,7 +847,7 @@ export function HomeClient() {
             </div>
 
             {/* 90-Day Heatmap */}
-            <div className="flex flex-col gap-2 rounded-lg border border-border bg-surface-muted/50 p-3">
+            <div className="flex flex-col gap-1.5 rounded-lg border border-border bg-surface-muted/50 p-2.5">
               <div className="grid grid-cols-15 gap-1 sm:grid-cols-18">
                 {heatmap.days.slice(-90).map((day) => {
                   const intensityClass =
@@ -863,16 +862,16 @@ export function HomeClient() {
                     <span
                       key={day.dateKey}
                       title={`${day.label}: ${day.count} submission${day.count === 1 ? "" : "s"} (${day.acceptedCount} solved)`}
-                      className={`h-3 rounded-sm ${intensityClass}`}
+                      className={`h-2.5 rounded-sm ${intensityClass}`}
                     />
                   );
                 })}
               </div>
               <div className="flex items-center justify-end gap-1 font-mono text-xs text-muted">
                 <span>Less</span>
-                <span className="size-3 rounded-sm border border-border/60 bg-surface-muted" />
-                <span className="size-3 rounded-sm bg-accent/40" />
-                <span className="size-3 rounded-sm bg-accent" />
+                <span className="size-2.5 rounded-sm border border-border/60 bg-surface-muted" />
+                <span className="size-2.5 rounded-sm bg-accent/40" />
+                <span className="size-2.5 rounded-sm bg-accent" />
                 <span>More</span>
               </div>
             </div>
@@ -884,13 +883,13 @@ export function HomeClient() {
                 ...weeklyPoints.map((p) => Math.max(p.solvedCount, p.submissionCount)),
               );
               return (
-                <div className="grid h-28 grid-cols-7 items-end gap-2 rounded-lg border border-border bg-surface-muted/50 px-3 pb-2.5 pt-3">
+                <div className="grid h-20 grid-cols-7 items-end gap-2 rounded-lg border border-border bg-surface-muted/50 px-3 pb-1.5 pt-2">
                   {weeklyPoints.map((pt) => {
                     const val = pt.solvedCount > 0 ? pt.solvedCount : pt.submissionCount;
                     const barHeightPx =
-                      val === 0 ? 8 : Math.max(14, Math.round((val / maxDayVal) * 52));
+                      val === 0 ? 6 : Math.max(12, Math.round((val / maxDayVal) * 36));
                     return (
-                      <div key={pt.dateKey} className="flex flex-col items-center gap-1">
+                      <div key={pt.dateKey} className="flex flex-col items-center gap-0.5">
                         <span
                           className={`font-mono text-xs tabular-nums ${
                             val > 0 ? "font-semibold text-accent" : "text-muted"
@@ -899,7 +898,7 @@ export function HomeClient() {
                           {val}
                         </span>
                         <div
-                          className={`w-3 rounded-sm ${
+                          className={`w-2.5 rounded-sm ${
                             val > 0 ? "bg-accent" : "bg-border"
                           }`}
                           style={{ height: `${barHeightPx}px` }}
@@ -919,9 +918,9 @@ export function HomeClient() {
             })()}
           </article>
 
-          <article className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-5 shadow-xs">
+          <article className="flex min-h-0 flex-col justify-between gap-2 rounded-xl border border-border bg-surface p-3.5 shadow-xs">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="text-base font-bold text-foreground">Topic Mastery</h3>
+              <h3 className="text-sm font-bold text-foreground">Topic Mastery</h3>
               <Link
                 href="/skill-graph"
                 className="text-xs font-semibold text-accent hover:underline"
@@ -935,11 +934,11 @@ export function HomeClient() {
                 Solve problems across topics to see your mastery breakdown.
               </p>
             ) : (
-              <div className="flex flex-col gap-3">
+              <div className="flex flex-col gap-2">
                 {topicBars.map((topic, idx) => {
                   const pct = Math.max(0, Math.min(100, Math.round(topic.accuracyPercent)));
                   return (
-                    <div key={topic.topicSlug ?? topic.topicName} className="space-y-1.5">
+                    <div key={topic.topicSlug ?? topic.topicName} className="space-y-1">
                       <div className="flex items-center justify-between text-xs">
                         <span className="font-medium text-foreground">
                           {topic.topicName}
@@ -947,7 +946,7 @@ export function HomeClient() {
                         </span>
                         <span className="font-mono text-muted tabular-nums">{pct}%</span>
                       </div>
-                      <div className="h-2 w-full overflow-hidden rounded-full bg-surface-muted">
+                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-muted">
                         <div
                           className={`h-full rounded-full ${
                             pct >= 75
@@ -969,67 +968,68 @@ export function HomeClient() {
       </section>
 
       {/* 4. MERGED COMMUNITY & CONTESTS (One compact card each) */}
-      <LazySection fallbackHeight="h-32">
-        <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <article className="flex flex-col gap-2 rounded-xl border border-border bg-surface p-5 shadow-xs">
-            <div className="flex items-center justify-between gap-2">
-              <h3 className="text-sm font-bold text-foreground">Community Highlights</h3>
-              <Link
-                href="/community"
-                className="text-xs font-semibold text-accent hover:underline"
-              >
-                Open Community →
-              </Link>
-            </div>
-            {communityFeedback[0] ? (
-              <p className="text-sm text-muted">
-                &ldquo;{communityFeedback[0].content.slice(0, 140)}
-                {communityFeedback[0].content.length > 140 ? "..." : ""}&rdquo; —{" "}
-                <span className="font-medium text-foreground">
-                  {communityFeedback[0].authorName}
-                </span>{" "}
-                ({communityFeedback[0].likesCount} likes)
-              </p>
-            ) : (
-              <p className="text-sm text-muted">
-                Share approaches, visual traces, and problem notes with other learners.
-              </p>
-            )}
-          </article>
+      <section className="grid shrink-0 grid-cols-1 gap-3 md:grid-cols-2">
+        <article className="flex flex-col gap-1 rounded-xl border border-border bg-surface px-4 py-2.5 shadow-xs">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-xs font-bold uppercase tracking-wide text-foreground">
+              Community Highlights
+            </h3>
+            <Link
+              href="/community"
+              className="text-xs font-semibold text-accent hover:underline"
+            >
+              Open Community →
+            </Link>
+          </div>
+          {communityFeedback[0] ? (
+            <p className="line-clamp-1 text-xs text-muted">
+              &ldquo;{communityFeedback[0].content}&rdquo; —{" "}
+              <span className="font-medium text-foreground">
+                {communityFeedback[0].authorName}
+              </span>{" "}
+              ({communityFeedback[0].likesCount} likes)
+            </p>
+          ) : (
+            <p className="line-clamp-1 text-xs text-muted">
+              Share approaches, visual traces, and problem notes with other learners.
+            </p>
+          )}
+        </article>
 
-          <article className="flex flex-col gap-2 rounded-xl border border-border bg-surface p-5 shadow-xs">
-            <div className="flex items-center justify-between gap-2">
-              <h3 className="text-sm font-bold text-foreground">Upcoming Contests</h3>
+        <article className="flex flex-col gap-1 rounded-xl border border-border bg-surface px-4 py-2.5 shadow-xs">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-xs font-bold uppercase tracking-wide text-foreground">
+              Upcoming Contests
+            </h3>
+            <Link
+              href="/contests"
+              className="text-xs font-semibold text-accent hover:underline"
+            >
+              View Past Rounds →
+            </Link>
+          </div>
+          {upcomingContests[0] ? (
+            <p className="line-clamp-1 text-xs text-muted">
               <Link
-                href="/contests"
-                className="text-xs font-semibold text-accent hover:underline"
+                href={`/contests/${upcomingContests[0].slug}`}
+                className="font-semibold text-foreground hover:text-accent"
               >
-                View Past Rounds →
-              </Link>
-            </div>
-            {upcomingContests[0] ? (
-              <p className="text-sm text-muted">
-                <Link
-                  href={`/contests/${upcomingContests[0].slug}`}
-                  className="font-semibold text-foreground hover:text-accent"
-                >
-                  {upcomingContests[0].title}
-                </Link>{" "}
-                ·{" "}
-                <span className="font-medium text-accent">
-                  {upcomingContests[0].state === "LIVE"
-                    ? "Live now"
-                    : formatCountdown(upcomingContests[0].startsAt)}
-                </span>
-              </p>
-            ) : (
-              <p className="text-sm text-muted">
-                No upcoming contests scheduled right now. Review past rated rounds in the Contests arena.
-              </p>
-            )}
-          </article>
-        </section>
-      </LazySection>
+                {upcomingContests[0].title}
+              </Link>{" "}
+              ·{" "}
+              <span className="font-medium text-accent">
+                {upcomingContests[0].state === "LIVE"
+                  ? "Live now"
+                  : formatCountdown(upcomingContests[0].startsAt)}
+              </span>
+            </p>
+          ) : (
+            <p className="line-clamp-1 text-xs text-muted">
+              No upcoming contests scheduled right now. Review past rated rounds in the Contests arena.
+            </p>
+          )}
+        </article>
+      </section>
     </div>
   );
 }

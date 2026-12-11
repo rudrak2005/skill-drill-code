@@ -527,8 +527,14 @@ export function AppShell({
         : "text-muted hover:bg-surface-muted hover:text-foreground"
     }`;
 
+  const isHomeDashboard = pathname === "/home";
+
   return (
-    <div className="flex min-h-screen flex-col">
+    <div
+      className={`flex min-h-screen flex-col ${
+        isHomeDashboard ? "lg:h-screen lg:overflow-hidden" : ""
+      }`}
+    >
       <header className="surface-glass sticky top-0 z-40 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-border/80 px-4 sm:px-6 lg:px-7">
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           <Button
@@ -877,11 +883,11 @@ export function AppShell({
         </div>
       )}
 
-      <div className="flex flex-1">
+      <div className={`flex flex-1 ${isHomeDashboard ? "lg:min-h-0 lg:overflow-hidden" : ""}`}>
         {!/^\/problems\/[^/]+/.test(pathname) && (
           <aside
             aria-label="Workspace tools"
-            className="hidden md:flex md:w-14 sticky top-16 z-20 h-[calc(100vh-4rem)] shrink-0 flex-col items-center justify-between border-r border-border bg-surface py-3"
+            className="hidden md:flex md:w-14 sticky top-16 z-20 h-[calc(100vh-4rem)] shrink-0 flex-col items-center justify-between overflow-hidden border-r border-border bg-surface py-3"
           >
             <nav className="flex flex-col items-center gap-1.5">
               {(
@@ -944,7 +950,13 @@ export function AppShell({
           </aside>
         )}
 
-        <main className="min-w-0 flex-1 px-4 pb-8 pt-5 sm:px-6 sm:pt-7 xl:px-8">
+        <main
+          className={`min-w-0 flex-1 ${
+            isHomeDashboard
+              ? "px-4 py-3 sm:px-6 lg:flex lg:min-h-0 lg:flex-col lg:overflow-hidden"
+              : "px-4 pb-8 pt-5 sm:px-6 sm:pt-7 xl:px-8"
+          }`}
+        >
           {isRestrictedRoute ? (
             <div className="mx-auto max-w-lg rounded-2xl border border-border bg-surface-solid p-8 text-center">
               <h1 className="text-lg font-semibold text-foreground">
@@ -970,26 +982,28 @@ export function AppShell({
         </main>
       </div>
 
-      <footer className="border-t border-border/70 bg-surface/50 px-4 py-4 text-xs text-muted sm:px-6 lg:px-7">
-        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3">
-          <span>© {new Date().getFullYear()} SkillDrillCode · Drill · Code · Grow</span>
-          <nav aria-label="Footer navigation" className="flex flex-wrap items-center gap-4">
-            <Link href="/privacy" className="hover:text-foreground hover:underline">
-              Privacy Policy
-            </Link>
-            <Link href="/terms" className="hover:text-foreground hover:underline">
-              Terms &amp; Conditions
-            </Link>
-            <Link href="/support" className="hover:text-foreground hover:underline">
-              Support
-            </Link>
-            <CookiePreferencesButton
-              label="Cookie Preferences"
-              className="text-xs text-muted hover:text-foreground hover:underline"
-            />
-          </nav>
-        </div>
-      </footer>
+      {!isHomeDashboard && (
+        <footer className="border-t border-border/70 bg-surface/50 px-4 py-4 text-xs text-muted sm:px-6 lg:px-7">
+          <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3">
+            <span>© {new Date().getFullYear()} SkillDrillCode · Drill · Code · Grow</span>
+            <nav aria-label="Footer navigation" className="flex flex-wrap items-center gap-4">
+              <Link href="/privacy" className="hover:text-foreground hover:underline">
+                Privacy Policy
+              </Link>
+              <Link href="/terms" className="hover:text-foreground hover:underline">
+                Terms &amp; Conditions
+              </Link>
+              <Link href="/support" className="hover:text-foreground hover:underline">
+                Support
+              </Link>
+              <CookiePreferencesButton
+                label="Cookie Preferences"
+                className="text-xs text-muted hover:text-foreground hover:underline"
+              />
+            </nav>
+          </div>
+        </footer>
+      )}
     </div>
   );
 }
