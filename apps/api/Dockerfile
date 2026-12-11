@@ -15,6 +15,7 @@ RUN corepack enable \
       mkdir -p "${BITS_DIR}/stdc++.h.gch"; \
       g++ -std=c++17 -O2 -x c++-header "${BITS_DIR}/stdc++.h" -o "${BITS_DIR}/stdc++.h.gch/c++17.gch"; \
       g++ -std=c++20 -O2 -x c++-header "${BITS_DIR}/stdc++.h" -o "${BITS_DIR}/stdc++.h.gch/c++20.gch"; \
+      printf '#include <bits/stdc++.h>\nint main(){return 0;}\n' | g++ -std=c++17 -O2 -Winvalid-pch -Werror -x c++ - -o /tmp/pch-check && rm -f /tmp/pch-check; \
     fi \
  && java -Xshare:dump >/dev/null 2>&1 || true
 

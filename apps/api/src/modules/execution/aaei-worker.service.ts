@@ -219,21 +219,10 @@ export class AaeiWorkerProcessor {
 
     this.activeExecutions.add(record.id);
     let seq = 2;
+    const startedAt = new Date();
 
     try {
-      await this.deps.prisma.execution.update({
-        where: { id: record.id },
-        data: {
-          status: "PROCESSING",
-          phase: "ASSIGNED",
-          workerId: this.workerId,
-          attempts: record.attempts + 1,
-          assignedAt: new Date(),
-          startedAt: new Date(),
-          errorMessage: null,
-        },
-      });
-      await this.emitPhase(record.id, seq++, "ASSIGNED", "Assigned to worker.");
+      void this.emitPhase(record.id, seq++, "ASSIGNED", "Assigned to worker.");
 
       const { limits, testCases: resolvedTestCases } =
         await this.resolveExecutionInputs(record);
@@ -251,11 +240,7 @@ export class AaeiWorkerProcessor {
             : "RUNNING"
           : "COMPILING";
 
-      await this.deps.prisma.execution.update({
-        where: { id: record.id },
-        data: { phase: runningPhase },
-      });
-      await this.emitPhase(
+      void this.emitPhase(
         record.id,
         seq++,
         runningPhase,
@@ -331,6 +316,10 @@ export class AaeiWorkerProcessor {
         data: {
           status: "COMPLETED",
           phase: "COMPLETED",
+          workerId: this.workerId,
+          attempts: record.attempts + 1,
+          assignedAt: startedAt,
+          startedAt,
           verdict: publicResult.verdict,
           passedTests: publicResult.passedTests,
           totalTests: publicResult.totalTests,
