@@ -5,7 +5,6 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { getCurrentUser, type AuthUser } from "../../lib/auth-api";
 import { Icon, type IconName } from "../ui/icons";
 import { LazySection } from "../ui/lazy-section";
-import { CodingHeatmap } from "./coding-heatmap";
 import { GuestLanding } from "./guest-landing";
 import {
   build90DayHeatmap,
@@ -20,7 +19,6 @@ import {
   type PublicProblemItem,
   type RecommendationItem,
 } from "./home-types";
-import { WeeklyPerformanceChart } from "./weekly-performance-chart";
 
 const API_BASE = (
   process.env.NEXT_PUBLIC_API_BASE_URL ??
@@ -840,18 +838,86 @@ export function HomeClient() {
 
         {/* COLUMN 2: Coding Activity + Topic Mastery (6/12 cols) */}
         <div className="flex flex-col gap-4 lg:col-span-6">
-          <CodingHeatmap
-            days={heatmap.days}
-            activeDays={heatmap.activeDays}
-            currentStreak={currentStreak}
-            solvedThisWeek={heatmap.solvedThisWeek}
-          />
+          <article className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-5 shadow-xs">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-base font-bold text-foreground">Coding Activity</h3>
+              <span className="font-mono text-xs text-muted tabular-nums">
+                Last 90 days · {heatmap.activeDays} active{" "}
+                {heatmap.activeDays === 1 ? "day" : "days"}
+              </span>
+            </div>
 
-          <WeeklyPerformanceChart
-            points={weeklyPoints}
-            solvedThisWeek={heatmap.solvedThisWeek}
-            weeklyTarget={weeklyTarget}
-          />
+            {/* 90-Day Heatmap */}
+            <div className="flex flex-col gap-2 rounded-lg border border-border bg-surface-muted/50 p-3">
+              <div className="grid grid-cols-15 gap-1 sm:grid-cols-18">
+                {heatmap.days.slice(-90).map((day) => {
+                  const intensityClass =
+                    day.count === 0
+                      ? "bg-surface-muted border border-border/60"
+                      : day.count === 1
+                        ? "bg-accent/40 border border-accent/40"
+                        : day.count <= 3
+                          ? "bg-accent/70 border border-accent/70"
+                          : "bg-accent border border-accent";
+                  return (
+                    <span
+                      key={day.dateKey}
+                      title={`${day.label}: ${day.count} submission${day.count === 1 ? "" : "s"} (${day.acceptedCount} solved)`}
+                      className={`h-3 rounded-sm ${intensityClass}`}
+                    />
+                  );
+                })}
+              </div>
+              <div className="flex items-center justify-end gap-1 font-mono text-xs text-muted">
+                <span>Less</span>
+                <span className="size-3 rounded-sm border border-border/60 bg-surface-muted" />
+                <span className="size-3 rounded-sm bg-accent/40" />
+                <span className="size-3 rounded-sm bg-accent" />
+                <span>More</span>
+              </div>
+            </div>
+
+            {/* Weekly Performance Bars */}
+            {(() => {
+              const maxDayVal = Math.max(
+                1,
+                ...weeklyPoints.map((p) => Math.max(p.solvedCount, p.submissionCount)),
+              );
+              return (
+                <div className="grid h-28 grid-cols-7 items-end gap-2 rounded-lg border border-border bg-surface-muted/50 px-3 pb-2.5 pt-3">
+                  {weeklyPoints.map((pt) => {
+                    const val = pt.solvedCount > 0 ? pt.solvedCount : pt.submissionCount;
+                    const barHeightPx =
+                      val === 0 ? 8 : Math.max(14, Math.round((val / maxDayVal) * 52));
+                    return (
+                      <div key={pt.dateKey} className="flex flex-col items-center gap-1">
+                        <span
+                          className={`font-mono text-xs tabular-nums ${
+                            val > 0 ? "font-semibold text-accent" : "text-muted"
+                          }`}
+                        >
+                          {val}
+                        </span>
+                        <div
+                          className={`w-3 rounded-sm ${
+                            val > 0 ? "bg-accent" : "bg-border"
+                          }`}
+                          style={{ height: `${barHeightPx}px` }}
+                        />
+                        <span
+                          className={`font-mono text-xs ${
+                            val > 0 ? "font-semibold text-foreground" : "text-muted"
+                          }`}
+                        >
+                          {pt.dayLabel}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              );
+            })()}
+          </article>
 
           <article className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-5 shadow-xs">
             <div className="flex items-center justify-between gap-2">
