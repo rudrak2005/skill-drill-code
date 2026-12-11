@@ -6,6 +6,7 @@ import {
   ChallengeLibraryBoard,
   type LibraryChallengeItem,
 } from "../../components/practice/challenge-library-board";
+import { FormatDocumentButton } from "../../components/ui/format-document-button";
 
 const API_BASE_URL = (
   process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:4000/api/v1"
@@ -598,9 +599,18 @@ export function SqlWorkspaceClient() {
           <div className="space-y-5 lg:col-span-7">
             {/* Query Editor */}
             <section className="rounded-2xl border border-border bg-surface p-5 shadow-sm">
-              <div className="flex items-center justify-between mb-3">
+              <div className="mb-3 flex items-center justify-between gap-2">
                 <h3 className="text-sm font-semibold text-foreground">SQL query editor</h3>
-                <span className="text-xs text-muted">Read-only sandbox (SELECT / WITH)</span>
+                <div className="flex items-center gap-2">
+                  <span className="text-xs text-muted">Read-only sandbox (SELECT / WITH)</span>
+                  <FormatDocumentButton
+                    value={querySql}
+                    language="sql"
+                    onFormat={(formatted) => setQuerySql(formatted)}
+                    disabled={executing}
+                    size="sm"
+                  />
+                </div>
               </div>
 
               <textarea

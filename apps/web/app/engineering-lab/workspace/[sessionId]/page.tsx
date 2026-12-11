@@ -22,6 +22,10 @@ import {
   type MonacoInstance,
 } from "../../../../lib/monaco-theme";
 import { useIsDarkTheme } from "../../../../lib/use-is-dark-theme";
+import {
+  FormatDocumentButton,
+  type MonacoEditorActionHost,
+} from "../../../../components/ui/format-document-button";
 
 const MonacoEditor = dynamic(() => import("@monaco-editor/react"), { ssr: false });
 
@@ -30,6 +34,7 @@ export default function EngineeringWorkspacePage() {
   const router = useRouter();
   const isDarkTheme = useIsDarkTheme();
   const monacoRef = useRef<MonacoInstance | null>(null);
+  const editorInstanceRef = useRef<MonacoEditorActionHost | null>(null);
   const [session, setSession] = useState<EngineeringSessionDetail | null>(null);
   const [catalog, setCatalog] = useState<EngineeringChallengeSummary[]>([]);
   const [totalChallenges, setTotalChallenges] = useState(0);
@@ -612,6 +617,16 @@ export default function EngineeringWorkspacePage() {
                   Read-Only
                 </span>
               )}
+              {activeFile && !showDiff && (
+                <FormatDocumentButton
+                  value={activeFile.content}
+                  language={activeFile.language === "python" ? "python" : "javascript"}
+                  onFormat={(formatted) => handleCodeChange(formatted)}
+                  editorRef={editorInstanceRef}
+                  disabled={Boolean(activeFile.readOnly)}
+                  size="sm"
+                />
+              )}
               {activeFile && (
                 <button
                   type="button"
@@ -679,7 +694,8 @@ export default function EngineeringWorkspacePage() {
                   beforeMount={(monaco) => {
                     defineAntigravityMonacoTheme(monaco);
                   }}
-                  onMount={(_editor, monaco) => {
+                  onMount={(editor, monaco) => {
+                    editorInstanceRef.current = editor;
                     monacoRef.current = monaco;
                     monaco.editor.setTheme(
                       isDarkTheme ? ANTIGRAVITY_DARK_THEME_NAME : "light",

@@ -27,6 +27,10 @@ import {
   type SimulationRunResult,
 } from "../../../lib/simulation-arena-api";
 import { useIsDarkTheme } from "../../../lib/use-is-dark-theme";
+import {
+  FormatDocumentButton,
+  type MonacoEditorActionHost,
+} from "../../../components/ui/format-document-button";
 import { readDailyDraft, writeDailyDraft } from "../../../lib/daily-draft";
 
 const MonacoEditor = dynamic(() => import("@monaco-editor/react"), { ssr: false });
@@ -43,6 +47,7 @@ export default function SimulationProblemDetailPage() {
   const router = useRouter();
   const isDarkTheme = useIsDarkTheme();
   const monacoRef = useRef<MonacoInstance | null>(null);
+  const editorInstanceRef = useRef<MonacoEditorActionHost | null>(null);
   const [problem, setProblem] = useState<SimulationProblemDetail | null>(null);
   const [catalog, setCatalog] = useState<SimulationProblemSummary[]>([]);
   const [totalCount, setTotalCount] = useState(0);
@@ -461,6 +466,14 @@ export default function SimulationProblemDetailPage() {
             </select>
 
             <div className="flex flex-wrap items-center gap-2">
+              <FormatDocumentButton
+                value={code}
+                language={language}
+                onFormat={(formatted) => setCode(formatted)}
+                editorRef={editorInstanceRef}
+                disabled={running || submitting}
+                size="md"
+              />
               <button
                 type="button"
                 onClick={() => setIsEditorFullscreen((v) => !v)}
@@ -513,7 +526,8 @@ export default function SimulationProblemDetailPage() {
               beforeMount={(monaco) => {
                 defineAntigravityMonacoTheme(monaco);
               }}
-              onMount={(_editor, monaco) => {
+              onMount={(editor, monaco) => {
+                editorInstanceRef.current = editor;
                 monacoRef.current = monaco;
                 monaco.editor.setTheme(
                   isDarkTheme ? ANTIGRAVITY_DARK_THEME_NAME : "light",

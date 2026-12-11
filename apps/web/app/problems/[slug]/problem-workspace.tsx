@@ -10,6 +10,10 @@ import {
   type MonacoInstance,
 } from "../../../lib/monaco-theme";
 import { useIsDarkTheme } from "../../../lib/use-is-dark-theme";
+import {
+  FormatDocumentButton,
+  type MonacoEditorActionHost,
+} from "../../../components/ui/format-document-button";
 
 const PanelLoadingFallback = () => (
   <div className="min-h-[240px] animate-pulse rounded-lg border border-border bg-surface-solid p-5">
@@ -333,6 +337,7 @@ function errorText(error: unknown): string {
 export function ProblemWorkspace({ problem }: WorkspaceProps) {
   const isDarkTheme = useIsDarkTheme();
   const monacoRef = useRef<MonacoInstance | null>(null);
+  const editorInstanceRef = useRef<MonacoEditorActionHost | null>(null);
   const [language, setLanguage] = useState<LanguageKey>("CPP");
   const [code, setCode] = useState<string>(STARTER_CODE.CPP);
   const [activeToolTab, setActiveToolTab] = useState<
@@ -973,6 +978,17 @@ export function ProblemWorkspace({ problem }: WorkspaceProps) {
                   <Icon name={isEditorFullscreen ? "minimize" : "maximize"} size={15} />
                 </button>
               </Tooltip>
+              <FormatDocumentButton
+                value={code}
+                language={MONACO_LANGUAGE_MAP[language] ?? "cpp"}
+                onFormat={(formatted) => {
+                  setCode(formatted);
+                  setOutput({ mode: "idle" });
+                }}
+                editorRef={editorInstanceRef}
+                disabled={busy !== null}
+                size="md"
+              />
               <CopyButton value={code} ariaLabel="Copy code" size="md" />
               {confirmReset ? (
                 <div className="inline-flex items-center gap-1.5 rounded-lg border border-danger/30 bg-danger/10 px-2 py-1">
@@ -1059,7 +1075,8 @@ export function ProblemWorkspace({ problem }: WorkspaceProps) {
                   defineAntigravityMonacoTheme(monaco);
                 }}
                 theme={isDarkTheme ? ANTIGRAVITY_DARK_THEME_NAME : ANTIGRAVITY_LIGHT_THEME_NAME}
-                onMount={(_editor, monaco) => {
+                onMount={(editor, monaco) => {
+                  editorInstanceRef.current = editor;
                   monacoRef.current = monaco;
                   monaco.editor.setTheme(
                     isDarkTheme ? ANTIGRAVITY_DARK_THEME_NAME : "light",
