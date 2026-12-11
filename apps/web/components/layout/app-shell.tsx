@@ -881,7 +881,7 @@ export function AppShell({
         {!/^\/problems\/[^/]+/.test(pathname) && (
           <aside
             aria-label="Workspace tools"
-            className="hidden lg:flex lg:w-14 shrink-0 flex-col items-center justify-between border-r border-border bg-surface py-3"
+            className="hidden md:flex md:w-14 sticky top-16 z-20 h-[calc(100vh-4rem)] shrink-0 flex-col items-center justify-between border-r border-border bg-surface py-3"
           >
             <nav className="flex flex-col items-center gap-1.5">
               {(
