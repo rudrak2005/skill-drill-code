@@ -7,6 +7,7 @@ import {
   Inject,
   Injectable,
   NotFoundException,
+  Optional,
   PayloadTooLargeException,
   ServiceUnavailableException,
 } from "@nestjs/common";
@@ -77,6 +78,7 @@ export class ExecutionApiService {
   constructor(
     @Inject(EXECUTION_DISPATCH_PORT)
     private readonly dispatchPort: ExecutionDispatchPort,
+    @Optional()
     @Inject(ExecutionMetricsService)
     private readonly metrics?: ExecutionMetricsService,
   ) {}

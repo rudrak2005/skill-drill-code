@@ -1,4 +1,6 @@
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable, Optional } from "@nestjs/common";
+
+export const AAEI_SCHEDULER_CONFIG = Symbol("AAEI_SCHEDULER_CONFIG");
 import type {
   ExecutionLanguage,
   ExecutionMode,
@@ -65,7 +67,11 @@ export class ExecutionSchedulerService {
   private readonly config: SchedulerAdmissionConfig;
   private readonly heartbeatStaleMs = 30_000;
 
-  constructor(config?: Partial<SchedulerAdmissionConfig>) {
+  constructor(
+    @Optional()
+    @Inject(AAEI_SCHEDULER_CONFIG)
+    config?: Partial<SchedulerAdmissionConfig>,
+  ) {
     this.config = {
       maxGlobalQueueDepth:
         config?.maxGlobalQueueDepth ??

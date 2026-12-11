@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { Test } from "@nestjs/testing";
 
+import { ExecutionApiModule } from "../dist/modules/execution/execution-api.module.js";
 import { ExecutionApiService } from "../dist/modules/execution/execution-api.service.js";
 import { RedisExecutionRateLimitGuard } from "../dist/modules/execution/execution-rate-limit.guard.js";
 import { ExecutionsController } from "../dist/modules/execution/execution-api.controller.js";
@@ -488,4 +490,13 @@ test("ExecutionsController enforces authenticated user context on endpoints", ()
     () => controller.run({}, { user: undefined }, undefined),
     (err) => err?.getStatus?.() === 401,
   );
+});
+
+test("ExecutionApiModule compiles cleanly in NestJS DI container", async () => {
+  const moduleRef = await Test.createTestingModule({
+    imports: [ExecutionApiModule],
+  }).compile();
+
+  assert.ok(moduleRef.get(ExecutionApiService));
+  await moduleRef.close();
 });
