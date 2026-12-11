@@ -43,6 +43,7 @@ RUN pnpm --filter @algoarenaai/execution-protocol build \
 
 ENV NODE_ENV=production
 ENV PORT=8080
+ENV NODE_OPTIONS="--max-old-space-size=256"
 EXPOSE 8080
 
 CMD ["node", "apps/api/dist/main.js"]

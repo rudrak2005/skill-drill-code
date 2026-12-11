@@ -7,6 +7,7 @@ import {
   encodeCompositeScore,
 } from "../dist/modules/contests/contest-leaderboard-redis.service.js";
 import { ContestsController } from "../dist/modules/contests/contests.controller.js";
+import { AaeiWorkerProcessor } from "../dist/modules/execution/aaei-worker.service.js";
 import { DriverCodeInjectorService } from "../dist/modules/execution/driver-code-injector.service.js";
 import { ExecutionApiModule } from "../dist/modules/execution/execution-api.module.js";
 import { ExecutionApiService } from "../dist/modules/execution/execution-api.service.js";
@@ -502,4 +503,118 @@ int main() {
   assert.equal(res.status, "COMPLETED");
   assert.equal(res.verdict, "ACCEPTED", res.compile.output || res.testResults?.[0]?.stderr);
   assert.equal(res.testResults[0].stdout.trim(), "4, nums = [2,7,8,20]");
+});
+
+test("AaeiWorkerProcessor passes custom stdin (testCases=[]) on QUICK_RUN even when problemVersion has DB testCases", async () => {
+  let capturedRequest = null;
+
+  const execRecord = {
+    id: "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+    userId: "11111111-1111-4111-8111-111111111111",
+    problemId: "22222222-2222-4222-8222-222222222222",
+    problemVersionId: "33333333-3333-4333-8333-333333333333",
+    simulationProblemId: null,
+    problemSlug: "lc-0027-gate-log-purge",
+    contestSlug: null,
+    mode: "QUICK_RUN",
+    language: "JAVASCRIPT",
+    status: "QUEUED",
+    phase: "QUEUED",
+    sourceCode: "const fs = require('fs'); console.log(fs.readFileSync(0,'utf8').trim());",
+    stdin: "nums = [2,7,8,20,14,14], val = 14",
+    attempts: 0,
+    maxAttempts: 2,
+    result: null,
+  };
+
+  const processor = new AaeiWorkerProcessor({
+    prisma: {
+      execution: {
+        async findUnique() {
+          return execRecord;
+        },
+        async update() {
+          return execRecord;
+        },
+        async updateMany() {
+          return { count: 1 };
+        },
+      },
+      problemVersion: {
+        async findUnique() {
+          return {
+            timeLimitMs: 2000,
+            memoryLimitMb: 256,
+            testCases: [
+              {
+                id: "tc1",
+                sortOrder: 0,
+                visibility: "HIDDEN",
+                input: "6 14\n2 7 8 20 14 14",
+                expectedOutput: "4",
+              },
+            ],
+          };
+        },
+      },
+    },
+    redis: {
+      async set() {},
+      async get() { return null; },
+      async del() {},
+      async srem() {},
+      async publish() {},
+    },
+    runnerClient: {
+      async execute(req) {
+        capturedRequest = req;
+        return {
+          protocolVersion: "aaei/v1",
+          executionId: req.executionId,
+          runnerId: "mock-runner",
+          status: "COMPLETED",
+          verdict: "ACCEPTED",
+          compile: { succeeded: true, durationMs: 0, output: "" },
+          testResults: [
+            {
+              id: "run-stdin",
+              sortOrder: 1,
+              visibility: "SAMPLE",
+              verdict: "ACCEPTED",
+              executionTimeMs: 5,
+              memoryUsedKb: 1024,
+              exitCode: 0,
+              signal: null,
+              stdout: req.stdin ?? "",
+              stderr: "",
+            },
+          ],
+          aggregate: { passedTests: 1, totalTests: 1, executionTimeMs: 5, peakMemoryKb: 1024 },
+        };
+      },
+      async getHealth() {
+        return { status: "ok", languages: [] };
+      },
+      async cancel() {
+        return { cancelled: true };
+      },
+    },
+    deadLetter: {
+      async sendToDeadLetter() {
+        return true;
+      },
+    },
+  });
+
+  const out = await processor.processJob({
+    executionId: execRecord.id,
+    queueName: "aaei-quick-run",
+    attemptsMade: 0,
+  });
+
+  assert.ok(capturedRequest);
+  assert.equal(capturedRequest.testCases.length, 0);
+  assert.equal(capturedRequest.stdin, "nums = [2,7,8,20,14,14], val = 14");
+  assert.equal(out.verdict, "ACCEPTED");
+  assert.equal(out.stdout, "nums = [2,7,8,20,14,14], val = 14");
 });

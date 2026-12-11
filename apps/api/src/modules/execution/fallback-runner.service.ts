@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdir, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, rm, writeFile } from "node:fs/promises";
+import { tmpdir, totalmem } from "node:os";
 import { join } from "node:path";
 
 import { Injectable } from "@nestjs/common";
@@ -20,8 +20,9 @@ import { ensureCppPchArgs } from "./cpp-pch.util.js";
 import { TestCaseEngineService } from "./test-case-engine.service.js";
 
 const FALLBACK_CACHE_DIR = join(tmpdir(), "algoarena-aaei-fallback");
-const MAX_CACHED_ARTIFACTS = 200;
-const TEST_BATCH_CONCURRENCY = 4;
+const IS_LOW_MEMORY_HOST = totalmem() <= 1.5 * 1024 * 1024 * 1024;
+const MAX_CACHED_ARTIFACTS = IS_LOW_MEMORY_HOST ? 20 : 120;
+const TEST_BATCH_CONCURRENCY = IS_LOW_MEMORY_HOST ? 1 : 4;
 
 interface CompiledArtifact {
   command: string;
@@ -55,7 +56,7 @@ export class FallbackRunnerService {
       request.language,
       request.sourceCode,
       request.limits.compileTimeoutMs,
-      isInteractiveRun ? "-O0" : "-O2",
+      process.platform === "linux" || !isInteractiveRun ? "-O2" : "-O0",
     );
 
     if (artifact.spawnMissing) {
@@ -256,6 +257,10 @@ export class FallbackRunnerService {
       const oldestKey = this.artifactCache.keys().next().value;
       if (oldestKey) {
         this.artifactCache.delete(oldestKey);
+        void rm(join(FALLBACK_CACHE_DIR, oldestKey), {
+          recursive: true,
+          force: true,
+        }).catch(() => undefined);
       }
     }
 
@@ -344,9 +349,10 @@ export class FallbackRunnerService {
       await writeFile(srcPath, sourceCode, "utf8");
 
       const cStart = performance.now();
-      const pchArgs = isC
-        ? []
-        : await ensureCppPchArgs("g++", stdFlag, cppOptFlag, clampedCompileMs);
+      const pchArgs =
+        isC || IS_LOW_MEMORY_HOST || process.platform === "linux"
+          ? []
+          : await ensureCppPchArgs("g++", stdFlag, cppOptFlag, clampedCompileMs);
       const compile = await this.spawnProcess(
         compiler,
         [...pchArgs, cppOptFlag, stdFlag, "-pipe", srcPath, "-o", exePath],
@@ -359,7 +365,12 @@ export class FallbackRunnerService {
       );
       const compileDurationMs = Math.max(1, Math.round(performance.now() - cStart));
 
-      if (compile.spawnMissing) {
+      const outOfMemoryCompile =
+        /cannot allocate memory|std::bad_alloc|killed program cc1plus/i.test(
+          `${compile.stderr}\n${compile.stdout}`,
+        );
+
+      if (compile.spawnMissing || (outOfMemoryCompile && process.env.JUDGE0_BASE_URL)) {
         return {
           command: exePath,
           args: [],

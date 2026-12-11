@@ -235,12 +235,14 @@ export class AaeiWorkerProcessor {
       });
       await this.emitPhase(record.id, seq++, "ASSIGNED", "Assigned to worker.");
 
-      const { limits, testCases } = await this.resolveExecutionInputs(record);
+      const { limits, testCases: resolvedTestCases } =
+        await this.resolveExecutionInputs(record);
       const mode = record.mode as ExecutionMode;
       const isMultiTest =
         mode === "SUBMISSION" ||
         mode === "CONTEST_SUBMISSION" ||
         mode === "SIMULATION_SUBMISSION";
+      const testCases = isMultiTest ? resolvedTestCases : [];
 
       const runningPhase: ExecutionPhase =
         record.language === "PYTHON" || record.language === "JAVASCRIPT"
@@ -512,10 +514,15 @@ export class AaeiWorkerProcessor {
         },
       });
       if (version) {
+        const preserveRawInput =
+          /['"]\[['"]|\.find\s*\(\s*['"]\[['"]|\.includes\s*\(\s*['"]\[['"]|JSON\.parse/.test(
+            record.sourceCode,
+          );
         return this.testCaseEngine.prepareProblemTestCases({
           timeLimitMs: version.timeLimitMs,
           memoryLimitMb: version.memoryLimitMb,
           testCases: version.testCases,
+          preserveRawInput,
         });
       }
     }

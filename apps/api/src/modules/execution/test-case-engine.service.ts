@@ -63,6 +63,7 @@ export class TestCaseEngineService {
     testCases: readonly ProblemVersionTestCaseRow[];
     comparator?: OutputComparator;
     floatTolerance?: number;
+    preserveRawInput?: boolean;
   }): { limits: ExecutionResourceLimits; testCases: RunnerTestCaseSpec[] } {
     if (params.testCases.length > MAX_TEST_CASES_PER_JOB) {
       throw new Error(
@@ -81,7 +82,9 @@ export class TestCaseEngineService {
         id: tc.id,
         sortOrder: tc.sortOrder,
         visibility: tc.visibility,
-        input: this.normalizeCompetitiveStdin(tc.input),
+        input: params.preserveRawInput
+          ? tc.input
+          : this.normalizeCompetitiveStdin(tc.input),
         expectedOutput: tc.expectedOutput,
         comparator,
         ...(params.floatTolerance !== undefined
