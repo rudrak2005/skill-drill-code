@@ -884,7 +884,7 @@ export function AppShell({
       )}
 
       <div className={`flex flex-1 ${isHomeDashboard ? "lg:min-h-0 lg:overflow-hidden" : ""}`}>
-        {!/^\/problems\/[^/]+/.test(pathname) && (
+        {isHomeDashboard && (
           <aside
             aria-label="Workspace tools"
             className="hidden md:flex md:w-14 sticky top-16 z-20 h-[calc(100vh-4rem)] shrink-0 flex-col items-center justify-between overflow-hidden border-r border-border bg-surface py-3"
@@ -900,9 +900,7 @@ export function AppShell({
                   { href: "/interview", label: "Mock Interview", icon: "users" },
                 ] as const
               ).map((item) => {
-                const isActive =
-                  pathname === item.href ||
-                  (item.href !== "/home" && pathname.startsWith(`${item.href}/`));
+                const isActive = item.href === "/home";
                 return (
                   <Tooltip key={item.href} label={item.label} side="right">
                     <Link
@@ -928,8 +926,7 @@ export function AppShell({
                   { href: "/settings", label: "Settings", icon: "settings" },
                 ] as const
               ).map((item) => {
-                const isActive =
-                  pathname === item.href || pathname.startsWith(`${item.href}/`);
+                const isActive = false;
                 return (
                   <Tooltip key={item.href} label={item.label} side="right">
                     <Link
