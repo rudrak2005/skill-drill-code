@@ -1,7 +1,8 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import {
   ANTIGRAVITY_DARK_THEME_NAME,
@@ -217,7 +218,31 @@ type OutputState = {
 
 interface WorkspaceProps {
   problem: PublicProblem;
+  totalProblemsCount?: number;
+  isSolved?: boolean;
+  hasPrev?: boolean;
+  hasNext?: boolean;
+  onOpenDrawer?: () => void;
+  onPrev?: () => void;
+  onNext?: () => void;
+  leftTab?: "description" | "examples" | "constraints" | "submissions";
+  onLeftTabChange?: (
+    tab: "description" | "examples" | "constraints" | "submissions",
+  ) => void;
+  briefContent?: ReactNode;
+  examplesContent?: ReactNode;
+  constraintsContent?: ReactNode;
+  submissionsContent?: ReactNode;
 }
+
+const FILE_EXT_MAP: Record<LanguageKey, string> = {
+  CPP: "main.cpp",
+  CPP20: "main.cpp",
+  C: "main.c",
+  PYTHON: "main.py",
+  JAVASCRIPT: "main.js",
+  JAVA: "Main.java",
+};
 
 const LANGUAGE_LABELS: Record<LanguageKey, string> = {
   CPP: "C++17",
@@ -334,7 +359,22 @@ function errorText(error: unknown): string {
   return error instanceof Error ? error.message : "Unexpected error. Please try again.";
 }
 
-export function ProblemWorkspace({ problem }: WorkspaceProps) {
+export function ProblemWorkspace({
+  problem,
+  totalProblemsCount,
+  isSolved = false,
+  hasPrev = false,
+  hasNext = false,
+  onOpenDrawer,
+  onPrev,
+  onNext,
+  leftTab = "description",
+  onLeftTabChange,
+  briefContent,
+  examplesContent,
+  constraintsContent,
+  submissionsContent,
+}: WorkspaceProps) {
   const isDarkTheme = useIsDarkTheme();
   const monacoRef = useRef<MonacoInstance | null>(null);
   const editorInstanceRef = useRef<MonacoEditorActionHost | null>(null);
@@ -349,6 +389,29 @@ export function ProblemWorkspace({ problem }: WorkspaceProps) {
   const [confirmReset, setConfirmReset] = useState(false);
   const [monacoMounted, setMonacoMounted] = useState(false);
   const [monacoFailed, setMonacoFailed] = useState(false);
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
+
+  useEffect(() => {
+    setElapsedSeconds(0);
+    const id = window.setInterval(() => {
+      setElapsedSeconds((prev) => prev + 1);
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [problem.slug]);
+
+  function toggleTheme() {
+    if (typeof document === "undefined") return;
+    const isDark = document.documentElement.classList.toggle("dark");
+    try {
+      window.localStorage.setItem("theme", isDark ? "dark" : "light");
+    } catch {
+      // Ignore storage failures.
+    }
+  }
+
+  const timerMinutes = String(Math.floor(elapsedSeconds / 60)).padStart(2, "0");
+  const timerSecs = String(elapsedSeconds % 60).padStart(2, "0");
+  const formattedTimer = `${timerMinutes}:${timerSecs}`;
 
   useEffect(() => {
     monacoRef.current?.editor.setTheme(
@@ -776,6 +839,779 @@ export function ProblemWorkspace({ problem }: WorkspaceProps) {
 
   const aiLanguage =
     language === "CPP20" || language === "C" ? "CPP" : language;
+  const activeFileName = FILE_EXT_MAP[language] ?? "main.cpp";
+  const isStudioMode = Boolean(briefContent);
+
+  const aiToolList = [
+    ["hints", "AI Hints"],
+    ["explain", "AI Explain"],
+    ["review", "Code Review"],
+    ["optimize", "Optimize"],
+    ["translate", "Translate"],
+  ] as const;
+
+  const isAiToolActive = aiToolList.some(([id]) => id === activeToolTab);
+
+  const renderJudgeCard = () => (
+    <section
+      aria-labelledby="workspace-output-heading"
+      className="flex flex-col gap-2.5 rounded-xl border border-border bg-surface p-3.5 shadow-xs"
+    >
+      <div className="flex items-center justify-between gap-2">
+        <span id="workspace-output-heading" className="text-sm font-semibold text-foreground">
+          {output.operation === "submit" ? "Judge Verdict" : "Run Output"}
+        </span>
+        <div className="flex items-center gap-1.5">
+          {busy !== null && activeExecutionId && (
+            <button
+              type="button"
+              onClick={() => void cancelActiveExecution()}
+              disabled={cancelling}
+              className="rounded-md border border-red-500/40 bg-red-500/10 px-2 py-0.5 text-[11px] font-semibold text-red-700 transition hover:bg-red-500/20 disabled:opacity-50 dark:text-red-300"
+            >
+              {cancelling ? "Cancelling..." : "Cancel"}
+            </button>
+          )}
+          <span className={`max-w-[160px] truncate rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${badgeClass}`}>
+            {badgeText}
+          </span>
+        </div>
+      </div>
+
+      <div aria-live="polite" aria-busy={output.mode === "running"} className="space-y-2.5 text-xs">
+        {output.mode === "idle" ? (
+          <div className="rounded-lg border border-dashed border-border bg-background/60 px-3 py-5 text-center">
+            <p className="font-medium text-foreground">Ready to run</p>
+            <p className="mt-1 text-[11px] text-muted">
+              Click Run Code or Submit Solution to view live verdict and output.
+            </p>
+          </div>
+        ) : (
+          <>
+            {output.operation === "submit" &&
+              output.passedTestCases !== undefined &&
+              output.totalTestCases !== undefined && (
+                <div className="font-mono text-[11px] text-muted tabular-nums">
+                  <strong className="text-foreground">
+                    {output.passedTestCases} / {output.totalTestCases} passed
+                  </strong>
+                  {output.executionTimeMs != null ? ` · Exec ${output.executionTimeMs} ms` : ""}
+                </div>
+              )}
+
+            {output.detail && (
+              <p className="whitespace-pre-wrap break-words text-[11px] leading-4 text-muted">
+                {output.detail}
+              </p>
+            )}
+
+            {output.operation === "submit" &&
+              output.testCases &&
+              output.testCases.length > 0 && (
+                <div className="flex flex-col gap-1.5">
+                  {output.testCases.map((tc) => (
+                    <div
+                      key={`${tc.visibility}-${tc.index}`}
+                      className={`flex items-center justify-between rounded-md border px-2.5 py-1.5 font-mono text-[11px] ${
+                        tc.verdict === "ACCEPTED"
+                          ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                          : "border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-300"
+                      }`}
+                    >
+                      <span>
+                        #{tc.index} {tc.visibility === "SAMPLE" ? "Sample" : "Hidden"}
+                      </span>
+                      <span className="tabular-nums">
+                        {tc.shortVerdict} · {tc.executionTimeMs}ms
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+            {output.operation === "run" && output.stdout !== undefined && (
+              <div className="space-y-1">
+                <p className="text-[11px] font-semibold text-muted">Program output</p>
+                <pre className="max-h-36 overflow-auto whitespace-pre-wrap break-words rounded-lg border border-border bg-background p-2.5 font-mono text-xs leading-5 text-foreground">
+                  {output.stdout || "(No output produced.)"}
+                </pre>
+              </div>
+            )}
+
+            {output.compileOutput && (
+              <div className="space-y-1">
+                <p className="text-[11px] font-semibold text-red-600 dark:text-red-400">
+                  Compilation output
+                </p>
+                <pre className="max-h-36 overflow-auto whitespace-pre-wrap break-words rounded-lg border border-red-500/30 bg-background p-2.5 font-mono text-xs leading-5 text-foreground">
+                  {output.compileOutput}
+                </pre>
+              </div>
+            )}
+
+            {output.stderr && (
+              <div className="space-y-1">
+                <p className="text-[11px] font-semibold text-red-600 dark:text-red-400">
+                  Runtime error
+                </p>
+                <pre className="max-h-36 overflow-auto whitespace-pre-wrap break-words rounded-lg border border-red-500/30 bg-background p-2.5 font-mono text-xs leading-5 text-foreground">
+                  {output.stderr}
+                </pre>
+              </div>
+            )}
+
+            {(output.executionTimeMs != null ||
+              output.compileTimeMs != null ||
+              output.memoryKb != null) && (
+              <div className="flex flex-wrap gap-x-3 gap-y-1 border-t border-border pt-2 font-mono text-[11px] text-muted tabular-nums">
+                {output.executionTimeMs != null && <span>Exec: {output.executionTimeMs} ms</span>}
+                {output.compileTimeMs != null && output.compileTimeMs > 0 && (
+                  <span>Compile: {output.compileTimeMs} ms</span>
+                )}
+                {output.memoryKb != null && <span>Mem: {output.memoryKb} KB</span>}
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    </section>
+  );
+
+  const renderCustomInputCard = () => (
+    <section className="flex flex-col gap-2 rounded-xl border border-border bg-surface p-3.5 shadow-xs">
+      <div className="flex items-center justify-between gap-2">
+        <label htmlFor="workspace-input" className="text-sm font-semibold text-foreground">
+          Custom Input
+        </label>
+        <select
+          id="workspace-example"
+          aria-label="Choose a sample input"
+          value={selectedExample}
+          disabled={busy !== null}
+          onChange={(event) => {
+            const value = event.target.value;
+            setSelectedExample(value);
+            if (value.startsWith("sample-")) {
+              const index = Number(value.slice("sample-".length));
+              const example = problem.examples[index];
+              if (example) setCustomInput(example.input);
+            }
+            setOutput({ mode: "idle" });
+          }}
+          className="rounded-md border border-border bg-background px-2 py-1 text-[11px] font-medium text-foreground outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        >
+          <option value="custom">Custom</option>
+          {problem.examples.map((_, index) => (
+            <option key={`sample-${index}`} value={`sample-${index}`}>
+              Sample {index + 1}
+            </option>
+          ))}
+        </select>
+      </div>
+      <textarea
+        id="workspace-input"
+        value={customInput}
+        disabled={busy !== null}
+        rows={3}
+        onChange={(event) => {
+          setCustomInput(event.target.value);
+          setSelectedExample("custom");
+          setOutput({ mode: "idle" });
+        }}
+        spellCheck={false}
+        placeholder="Enter your program input here..."
+        className="w-full resize-y rounded-lg border border-border bg-background p-2.5 font-mono text-xs leading-5 text-foreground outline-none placeholder:text-muted focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-80"
+      />
+      <div className="flex items-center justify-between text-[11px] text-muted">
+        <span>{customInput.length} chars</span>
+        <button
+          type="button"
+          onClick={() => void execute("run")}
+          disabled={busy !== null}
+          className="inline-flex items-center gap-1 rounded-md border border-border bg-surface-muted px-2.5 py-1 text-[11px] font-semibold text-foreground transition hover:border-accent hover:text-accent disabled:opacity-50"
+        >
+          <Icon name="play" size={12} />
+          {busy === "run" ? "Running..." : "Run Input"}
+        </button>
+      </div>
+    </section>
+  );
+
+  const renderEditorSection = (studioLayout: boolean) => (
+    <section
+      className={
+        isEditorFullscreen
+          ? "fixed inset-0 z-50 flex flex-col overflow-hidden bg-surface shadow-2xl"
+          : studioLayout
+            ? "flex min-h-[420px] flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-xs lg:col-span-5 lg:min-h-0"
+            : "min-w-0 overflow-hidden rounded-2xl border border-border bg-surface shadow-sm"
+      }
+    >
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border bg-surface-muted/50 px-3 py-2">
+        <div className="flex items-center gap-2">
+          <span className="font-mono text-xs font-semibold text-accent">
+            {activeFileName}
+          </span>
+          <label htmlFor="workspace-language" className="sr-only">
+            Language
+          </label>
+          <select
+            id="workspace-language"
+            value={language}
+            disabled={busy !== null}
+            onChange={(event) => changeLanguage(event.target.value as LanguageKey)}
+            className="h-7 rounded-md border border-border bg-background px-2 text-xs font-medium text-foreground outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          >
+            {Object.entries(LANGUAGE_LABELS).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1.5">
+          {isEditorFullscreen && (
+            <>
+              <button
+                type="button"
+                onClick={() => void execute("run")}
+                disabled={busy !== null}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-solid px-3 py-1 text-xs font-semibold text-foreground transition hover:bg-surface-muted disabled:opacity-60"
+              >
+                <Icon name="play" size={13} className="text-accent" />
+                {busy === "run" ? "Running..." : "Run Code"}
+              </button>
+              <button
+                type="button"
+                onClick={() => void execute("submit")}
+                disabled={busy !== null}
+                className="rounded-lg bg-emerald-600 px-3 py-1 text-xs font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-60"
+              >
+                {busy === "submit" ? "Submitting..." : "Submit Solution"}
+              </button>
+            </>
+          )}
+          <div className="inline-flex items-center rounded-md border border-border bg-surface-solid text-[11px]">
+            <button
+              type="button"
+              aria-label="Decrease editor font size"
+              onClick={() => setEditorFontSize((s) => Math.max(12, s - 1))}
+              className="px-1.5 py-1 text-muted transition hover:bg-surface-muted hover:text-foreground"
+            >
+              A-
+            </button>
+            <span className="border-x border-border px-1.5 py-1 font-mono text-muted tabular-nums">
+              {editorFontSize}px
+            </span>
+            <button
+              type="button"
+              aria-label="Increase editor font size"
+              onClick={() => setEditorFontSize((s) => Math.min(20, s + 1))}
+              className="px-1.5 py-1 text-muted transition hover:bg-surface-muted hover:text-foreground"
+            >
+              A+
+            </button>
+          </div>
+
+          <FormatDocumentButton
+            value={code}
+            language={MONACO_LANGUAGE_MAP[language] ?? "cpp"}
+            onFormat={(formatted) => {
+              setCode(formatted);
+              setOutput({ mode: "idle" });
+            }}
+            editorRef={editorInstanceRef}
+            disabled={busy !== null}
+            size="sm"
+          />
+          <CopyButton value={code} ariaLabel="Copy code" size="sm" />
+          <Tooltip label={isEditorFullscreen ? "Exit Full Page" : "Full Page"}>
+            <button
+              type="button"
+              aria-label={isEditorFullscreen ? "Exit Full Page" : "Full Page"}
+              onClick={() => setIsEditorFullscreen((v) => !v)}
+              className="inline-flex size-7 items-center justify-center rounded-lg border border-border bg-surface-solid text-muted transition hover:border-border-strong hover:bg-surface-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            >
+              <Icon name={isEditorFullscreen ? "minimize" : "maximize"} size={13} />
+            </button>
+          </Tooltip>
+          {confirmReset ? (
+            <div className="inline-flex items-center gap-1 rounded-md border border-danger/30 bg-danger/10 px-2 py-0.5">
+              <button
+                type="button"
+                onClick={() => {
+                  resetCode();
+                  setConfirmReset(false);
+                }}
+                disabled={busy !== null}
+                className="text-[11px] font-semibold text-danger hover:underline"
+              >
+                Confirm
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmReset(false)}
+                className="text-[11px] text-muted hover:text-foreground"
+              >
+                Cancel
+              </button>
+            </div>
+          ) : (
+            <Tooltip label="Reset code">
+              <button
+                type="button"
+                aria-label="Reset code"
+                onClick={() => {
+                  if (code !== STARTER_CODE[language]) {
+                    setConfirmReset(true);
+                  } else {
+                    resetCode();
+                  }
+                }}
+                disabled={busy !== null}
+                className="inline-flex size-7 items-center justify-center rounded-lg border border-border bg-surface-solid text-muted transition hover:border-border-strong hover:bg-surface-muted hover:text-foreground disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                <Icon name="refresh" size={13} />
+              </button>
+            </Tooltip>
+          )}
+        </div>
+      </div>
+
+      <label htmlFor="workspace-code" className="sr-only">
+        Write your {LANGUAGE_LABELS[language]} solution
+      </label>
+      <div
+        className={
+          isEditorFullscreen
+            ? "flex-1 bg-surface"
+            : studioLayout
+              ? "min-h-[340px] flex-1 bg-surface"
+              : "min-h-[540px] bg-surface"
+        }
+      >
+        {monacoFailed ? (
+          <textarea
+            id="workspace-code"
+            value={code}
+            onChange={(event) => {
+              setCode(event.target.value);
+              setCopyMessage("");
+              setOutput({ mode: "idle" });
+            }}
+            disabled={busy !== null}
+            spellCheck={false}
+            autoCapitalize="off"
+            autoCorrect="off"
+            autoComplete="off"
+            aria-describedby="workspace-editor-help"
+            className="block h-full min-h-[340px] w-full resize-none bg-surface p-4 font-mono text-[14px] leading-6 text-foreground outline-none selection:bg-accent/25 disabled:opacity-80"
+          />
+        ) : (
+          <MonacoEditor
+            height={
+              isEditorFullscreen
+                ? output.mode !== "idle"
+                  ? "calc(100vh - 220px)"
+                  : "calc(100vh - 100px)"
+                : "100%"
+            }
+            language={MONACO_LANGUAGE_MAP[language] ?? "cpp"}
+            value={code}
+            beforeMount={(monaco) => {
+              defineAntigravityMonacoTheme(monaco);
+            }}
+            theme={isDarkTheme ? ANTIGRAVITY_DARK_THEME_NAME : ANTIGRAVITY_LIGHT_THEME_NAME}
+            onMount={(editor, monaco) => {
+              editorInstanceRef.current = editor;
+              monacoRef.current = monaco;
+              monaco.editor.setTheme(
+                isDarkTheme ? ANTIGRAVITY_DARK_THEME_NAME : ANTIGRAVITY_LIGHT_THEME_NAME,
+              );
+              setMonacoMounted(true);
+            }}
+            onChange={(value) => {
+              setCode(value ?? "");
+              setCopyMessage("");
+              setOutput({ mode: "idle" });
+            }}
+            options={{
+              readOnly: busy !== null,
+              minimap: { enabled: false },
+              fontSize: editorFontSize,
+              lineHeight: 22,
+              wordWrap: "on",
+              scrollBeyondLastLine: false,
+              automaticLayout: true,
+              padding: { top: 12, bottom: 12 },
+            }}
+          />
+        )}
+      </div>
+
+      {isEditorFullscreen && output.mode !== "idle" && (
+        <div className="max-h-40 overflow-y-auto border-t border-border bg-surface-muted/60 px-4 py-3 text-xs">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-semibold text-foreground">
+              {output.operation === "submit" ? "Submission result" : "Output"}
+            </span>
+            <span className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${badgeClass}`}>
+              {badgeText}
+            </span>
+          </div>
+          {output.detail && (
+            <pre className="mt-1 whitespace-pre-wrap break-words font-mono text-xs text-muted">
+              {output.detail}
+            </pre>
+          )}
+        </div>
+      )}
+
+      <div
+        id="workspace-editor-help"
+        className="flex h-8 shrink-0 items-center justify-between border-t border-border bg-surface-muted/50 px-3 font-mono text-[11px] text-muted"
+      >
+        <span>{copyMessage || "Draft saved locally"}</span>
+        <span>{LANGUAGE_LABELS[language]}</span>
+      </div>
+    </section>
+  );
+
+  if (isStudioMode) {
+    return (
+      <div className="flex min-h-[calc(100vh-5rem)] flex-col overflow-hidden rounded-2xl border border-border bg-background shadow-sm lg:h-[calc(100vh-5.25rem)] lg:flex-row">
+        {/* LEFT VERTICAL ACTIVITY RAIL */}
+        <aside className="flex shrink-0 items-center justify-between border-b border-border bg-surface px-3 py-2 lg:w-14 lg:flex-col lg:border-b-0 lg:border-r lg:px-0 lg:py-3">
+          <div className="flex items-center gap-1.5 lg:flex-col lg:gap-3">
+            <Link
+              href="/problems"
+              title="SkillDrillCode Problems"
+              aria-label="SkillDrillCode Problems"
+              className="inline-flex size-9 items-center justify-center rounded-lg bg-accent text-accent-foreground shadow-xs"
+            >
+              <Icon name="code" size={18} />
+            </Link>
+
+            <nav className="flex items-center gap-1 lg:flex-col" aria-label="Workspace tools">
+              {onOpenDrawer && (
+                <Tooltip label={`All DSA Problems (${totalProblemsCount ?? "…"})`}>
+                  <button
+                    type="button"
+                    onClick={onOpenDrawer}
+                    aria-label="All DSA Problems"
+                    className="inline-flex size-9 items-center justify-center rounded-lg text-muted transition hover:bg-surface-muted hover:text-foreground"
+                  >
+                    <Icon name="menu" size={18} />
+                  </button>
+                </Tooltip>
+              )}
+
+              <Tooltip label="Problem Studio">
+                <button
+                  type="button"
+                  onClick={() => setActiveToolTab("workspace")}
+                  aria-label="Problem Studio"
+                  className={`inline-flex size-9 items-center justify-center rounded-lg transition ${
+                    activeToolTab === "workspace"
+                      ? "bg-accent/15 text-accent"
+                      : "text-muted hover:bg-surface-muted hover:text-foreground"
+                  }`}
+                >
+                  <Icon name="layers" size={18} />
+                </button>
+              </Tooltip>
+
+              <Tooltip label="Algorithm Visualizer">
+                <button
+                  type="button"
+                  onClick={() => setActiveToolTab("visualizer")}
+                  aria-label="Algorithm Visualizer"
+                  className={`inline-flex size-9 items-center justify-center rounded-lg transition ${
+                    activeToolTab === "visualizer"
+                      ? "bg-accent/15 text-accent"
+                      : "text-muted hover:bg-surface-muted hover:text-foreground"
+                  }`}
+                >
+                  <Icon name="chart" size={18} />
+                </button>
+              </Tooltip>
+
+              <Tooltip label="Plan Before Code">
+                <button
+                  type="button"
+                  onClick={() => setActiveToolTab("plan")}
+                  aria-label="Plan Before Code"
+                  className={`inline-flex size-9 items-center justify-center rounded-lg transition ${
+                    activeToolTab === "plan"
+                      ? "bg-accent/15 text-accent"
+                      : "text-muted hover:bg-surface-muted hover:text-foreground"
+                  }`}
+                >
+                  <Icon name="edit" size={18} />
+                </button>
+              </Tooltip>
+
+              <Tooltip label="AI Assistant">
+                <button
+                  type="button"
+                  onClick={() => setActiveToolTab(isAiToolActive ? "workspace" : "hints")}
+                  aria-label="AI Assistant"
+                  className={`inline-flex size-9 items-center justify-center rounded-lg transition ${
+                    isAiToolActive
+                      ? "bg-accent/15 text-accent"
+                      : "text-accent hover:bg-surface-muted"
+                  }`}
+                >
+                  <Icon name="sparkles" size={18} />
+                </button>
+              </Tooltip>
+            </nav>
+          </div>
+
+          <div className="flex items-center gap-2 lg:flex-col">
+            <div
+              title={`Solve timer: ${formattedTimer}`}
+              className="rounded-md bg-surface-muted px-2 py-1 text-center font-mono text-[11px] font-semibold text-emerald-600 tabular-nums dark:text-emerald-400"
+            >
+              {formattedTimer}
+            </div>
+            <Tooltip label={isDarkTheme ? "Light mode" : "Dark mode"}>
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label="Toggle dark mode"
+                className="inline-flex size-8 items-center justify-center rounded-lg text-muted transition hover:bg-surface-muted hover:text-foreground"
+              >
+                <Icon name={isDarkTheme ? "sun" : "moon"} size={16} />
+              </button>
+            </Tooltip>
+          </div>
+        </aside>
+
+        {/* MAIN STUDIO AREA */}
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+          {/* TOP CONTEXTUAL PROBLEM HEADER */}
+          <header className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border bg-surface px-4 py-2.5">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <span className="shrink-0 rounded-full border border-accent/30 bg-accent-soft px-2.5 py-0.5 text-[11px] font-bold uppercase text-accent">
+                {problem.difficulty}
+              </span>
+              {isSolved && (
+                <span className="shrink-0 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
+                  ✓ Solved
+                </span>
+              )}
+              <h1 className="truncate text-base font-bold tracking-tight text-foreground sm:text-lg">
+                {problem.title}
+              </h1>
+              <div className="hidden items-center gap-2 border-l border-border pl-3 font-mono text-xs text-muted xl:flex tabular-nums">
+                <span>{problem.timeLimitMs} ms</span>
+                <span>·</span>
+                <span>{problem.memoryLimitMb} MB</span>
+              </div>
+            </div>
+
+            <div className="flex shrink-0 items-center gap-2">
+              <div className="hidden items-center rounded-lg border border-border bg-surface-muted/40 sm:inline-flex">
+                <button
+                  type="button"
+                  disabled={!hasPrev}
+                  onClick={onPrev}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-muted transition hover:text-foreground disabled:opacity-40"
+                >
+                  <Icon name="arrow-left" size={13} />
+                  <span>Prev</span>
+                </button>
+                <span className="h-4 w-px bg-border" />
+                <button
+                  type="button"
+                  disabled={!hasNext}
+                  onClick={onNext}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-muted transition hover:text-foreground disabled:opacity-40"
+                >
+                  <span>Next</span>
+                  <Icon name="arrow-right" size={13} />
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => void execute("run")}
+                disabled={busy !== null}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-solid px-3 py-1.5 text-xs font-semibold text-foreground transition hover:border-accent hover:bg-surface-muted disabled:cursor-wait disabled:opacity-60"
+              >
+                <Icon name="play" size={14} className="text-accent" />
+                <span>{busy === "run" ? "Running..." : "Run Code"}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => void execute("submit")}
+                disabled={busy !== null}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-wait disabled:opacity-60"
+              >
+                <Icon name="upload" size={14} />
+                <span>{busy === "submit" ? "Submitting..." : "Submit Solution"}</span>
+              </button>
+            </div>
+          </header>
+
+          {/* 3-COLUMN FIXED-VIEWPORT BENTO STUDIO */}
+          <main className="grid min-h-0 flex-1 grid-cols-1 gap-2.5 p-2.5 lg:grid-cols-12 lg:overflow-hidden">
+            {/* COLUMN 1: Problem Brief / Tools / Live Trace (4/12 cols) */}
+            <section className="flex min-h-[380px] flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-xs lg:col-span-4 lg:min-h-0">
+              {activeToolTab === "workspace" ? (
+                <>
+                  <div className="shrink-0 border-b border-border bg-surface-muted/40 p-2">
+                    <div
+                      role="tablist"
+                      aria-label="Problem details"
+                      className="grid grid-cols-4 gap-1 rounded-lg border border-border bg-background/70 p-0.5"
+                    >
+                      {(
+                        [
+                          ["description", "Brief"],
+                          ["examples", `Examples`],
+                          ["constraints", "I/O"],
+                          ["submissions", "Submits"],
+                        ] as const
+                      ).map(([tabId, label]) => (
+                        <button
+                          key={tabId}
+                          type="button"
+                          role="tab"
+                          aria-selected={leftTab === tabId}
+                          onClick={() => onLeftTabChange?.(tabId)}
+                          className={`rounded-md py-1 text-[11px] font-semibold transition ${
+                            leftTab === tabId
+                              ? "bg-surface-solid text-accent shadow-2xs"
+                              : "text-muted hover:text-foreground"
+                          }`}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4">
+                    {leftTab === "description" && (
+                      <>
+                        {briefContent}
+                        <ProblemVisualizerPanel
+                          problem={problem}
+                          userCode={code}
+                          unlocked={hasRunOrSubmitted}
+                        />
+                      </>
+                    )}
+                    {leftTab === "examples" && examplesContent}
+                    {leftTab === "constraints" && constraintsContent}
+                    {leftTab === "submissions" && submissionsContent}
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border bg-surface-muted/40 px-3 py-2">
+                    <button
+                      type="button"
+                      onClick={() => setActiveToolTab("workspace")}
+                      className="inline-flex items-center gap-1 rounded-md border border-border bg-surface-solid px-2 py-1 text-[11px] font-semibold text-foreground hover:border-accent"
+                    >
+                      <Icon name="arrow-left" size={12} />
+                      <span>Brief</span>
+                    </button>
+                    <div className="flex flex-wrap gap-1">
+                      {aiToolList.map(([tabId, label]) => (
+                        <button
+                          key={tabId}
+                          type="button"
+                          onClick={() => setActiveToolTab(tabId)}
+                          className={`rounded-md px-2 py-1 text-[11px] font-semibold transition ${
+                            activeToolTab === tabId
+                              ? "bg-accent text-accent-foreground"
+                              : "text-muted hover:bg-surface-muted hover:text-foreground"
+                          }`}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="min-h-0 flex-1 overflow-y-auto p-3.5">
+                    {activeToolTab === "plan" && <ThinkBeforeCode problemSlug={problem.slug} />}
+                    {activeToolTab === "hints" && (
+                      <AiHintsPanel problem={problem} language={aiLanguage} code={code} />
+                    )}
+                    {activeToolTab === "explain" && (
+                      <AiExplanationPanel problem={problem} language={aiLanguage} code={code} />
+                    )}
+                    {activeToolTab === "translate" && <AiTranslationPanel problem={problem} />}
+                    {activeToolTab === "review" && (
+                      <AiCodeReviewPanel problem={problem} language={aiLanguage} code={code} />
+                    )}
+                    {activeToolTab === "optimize" && (
+                      <AiOptimizationReviewPanel
+                        problem={problem}
+                        language={aiLanguage}
+                        code={code}
+                      />
+                    )}
+                    {activeToolTab === "visualizer" && (
+                      <CodeWorkflowVisualizer
+                        initialCode={code}
+                        initialInput={customInput}
+                        onSyncFromEditor={() => ({ code, input: customInput })}
+                      />
+                    )}
+                  </div>
+                </>
+              )}
+            </section>
+
+            {/* COLUMN 2: Full-Height Focused Code Editor (5/12 cols) */}
+            {renderEditorSection(true)}
+
+            {/* COLUMN 3: Dedicated Judge, Custom Input & AI Coach Rail (3/12 cols) */}
+            <aside className="flex min-h-0 flex-col gap-2.5 lg:col-span-3 lg:overflow-y-auto">
+              {renderJudgeCard()}
+              {renderCustomInputCard()}
+
+              <section className="mt-auto flex flex-col gap-2 rounded-xl border border-border bg-surface p-3.5 shadow-xs">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-1.5 text-accent">
+                    <Icon name="sparkles" size={15} />
+                    <span className="text-sm font-semibold text-foreground">AI Coach</span>
+                  </div>
+                  <span className="text-[11px] font-medium text-muted">Instant Help</span>
+                </div>
+                <p className="text-xs leading-5 text-muted">
+                  Get complexity analysis, step-by-step hints, or a quick code review without leaving your editor.
+                </p>
+                <div className="grid grid-cols-2 gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setActiveToolTab("explain")}
+                    className="rounded-lg border border-border bg-surface-muted/60 py-1.5 text-xs font-semibold text-accent transition hover:bg-surface-muted"
+                  >
+                    Explain Logic
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveToolTab("hints")}
+                    className="rounded-lg border border-border bg-surface-muted/60 py-1.5 text-xs font-semibold text-foreground transition hover:bg-surface-muted"
+                  >
+                    Get Hint
+                  </button>
+                </div>
+              </section>
+            </aside>
+          </main>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <section aria-labelledby="workspace-heading" className="space-y-4">
