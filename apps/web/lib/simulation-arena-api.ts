@@ -1,9 +1,9 @@
 import type { ExecutionLanguage } from "@algoarenaai/execution-protocol";
 import { authRequest } from "./auth-api";
 import {
+  resolveExecutionStatus,
   startRunExecution,
   startSubmitExecution,
-  streamExecutionUntilTerminal,
 } from "./execution-client";
 
 export type SimulationDiagramSpec = {
@@ -157,7 +157,7 @@ export async function runSimulationCode(
     sourceCode: payload.code,
     stdin: payload.stdin ?? "",
   });
-  const finalStatus = await streamExecutionUntilTerminal(accepted.executionId);
+  const finalStatus = await resolveExecutionStatus(accepted);
   const res = finalStatus.result;
   return {
     language: payload.language,
@@ -194,7 +194,7 @@ export async function submitSimulationSolution(
     },
     idempotencyKey,
   );
-  const finalStatus = await streamExecutionUntilTerminal(accepted.executionId);
+  const finalStatus = await resolveExecutionStatus(accepted);
   const res = finalStatus.result;
   return {
     id: res?.submissionId ?? finalStatus.executionId,

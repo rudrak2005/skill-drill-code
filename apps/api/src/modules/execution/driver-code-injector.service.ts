@@ -53,8 +53,8 @@ export class DriverCodeInjectorService {
       /\b(?:int|long\s+long|double|bool|string|void|vector<[^>]+>)\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(([^)]*)\)/,
     );
 
-    if (!hasSolutionClass && !fnMatch) {
-      return { sourceCode, injected: false, reason: "no_callable_entrypoint" };
+    if (!hasSolutionClass) {
+      return { sourceCode, injected: false, reason: "no_solution_class" };
     }
 
     const methodName = fnMatch?.[1] ?? "solve";
@@ -107,7 +107,7 @@ ${callSnippet}
   private injectPythonDriver(sourceCode: string): DriverInjectionResult {
     if (
       /if\s+__name__\s*==\s*['"]__main__['"]/.test(sourceCode) ||
-      /\bsys\.stdin\b|\binput\s*\(/.test(sourceCode)
+      /\bsys\.stdin\b|\binput\s*\(|^\s*print\s*\(/m.test(sourceCode)
     ) {
       return { sourceCode, injected: false, reason: "has_main" };
     }
@@ -195,7 +195,11 @@ public class Main {
   }
 
   private injectJavaScriptDriver(sourceCode: string): DriverInjectionResult {
-    if (/\bprocess\.stdin\b|\brequire\s*\(\s*['"]fs['"]\s*\)/.test(sourceCode)) {
+    if (
+      /\bconsole\.log\s*\(|\bprocess\.stdin\b|\brequire\s*\(\s*['"]fs['"]\s*\)/.test(
+        sourceCode,
+      )
+    ) {
       return { sourceCode, injected: false, reason: "has_stdin_reader" };
     }
 

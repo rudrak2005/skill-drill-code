@@ -15,6 +15,8 @@ import { ExecutionQueueAdapterService } from "./execution-queue-adapter.service.
 import { RedisExecutionRateLimitGuard } from "./execution-rate-limit.guard.js";
 import { ExecutionSchedulerService } from "./execution-scheduler.service.js";
 import { DriverCodeInjectorService } from "./driver-code-injector.service.js";
+import { EmbeddedAaeiWorkerService } from "./embedded-worker.service.js";
+import { FallbackRunnerService } from "./fallback-runner.service.js";
 import { RunResultCacheService } from "./run-result-cache.service.js";
 import { TestCaseEngineService } from "./test-case-engine.service.js";
 import { VerdictEngineService } from "./verdict-engine.service.js";
@@ -31,6 +33,8 @@ import { VerdictEngineService } from "./verdict-engine.service.js";
     RedisExecutionRateLimitGuard,
     ExecutionSchedulerService,
     DriverCodeInjectorService,
+    FallbackRunnerService,
+    EmbeddedAaeiWorkerService,
     RunResultCacheService,
     TestCaseEngineService,
     VerdictEngineService,
@@ -46,6 +50,7 @@ import { VerdictEngineService } from "./verdict-engine.service.js";
     ExecutionApiService,
     ExecutionSchedulerService,
     DriverCodeInjectorService,
+    FallbackRunnerService,
     RunResultCacheService,
     TestCaseEngineService,
     VerdictEngineService,

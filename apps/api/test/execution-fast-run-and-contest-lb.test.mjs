@@ -11,6 +11,8 @@ import { DriverCodeInjectorService } from "../dist/modules/execution/driver-code
 import { ExecutionApiModule } from "../dist/modules/execution/execution-api.module.js";
 import { ExecutionApiService } from "../dist/modules/execution/execution-api.service.js";
 import { EXECUTION_DISPATCH_PORT } from "../dist/modules/execution/execution-dispatch.port.js";
+import { FallbackRunnerService } from "../dist/modules/execution/fallback-runner.service.js";
+import { RunnerIpcClient } from "../dist/modules/execution/runner-ipc.client.js";
 import {
   RUN_CACHE_TTL_SECONDS,
   RunResultCacheService,
@@ -338,4 +340,85 @@ test("ExecutionApiModule and ProblemsModule compile cleanly with NestJS DI", asy
   assert.ok(probMod.get(ContestLeaderboardRedisService));
   assert.ok(probMod.get(ContestsController));
   await probMod.close();
+});
+
+test("RunnerIpcClient falls back to FallbackRunnerService when remote runner is unreachable and executes real code fast", async () => {
+  const fallback = new FallbackRunnerService();
+  const ipcClient = new RunnerIpcClient({
+    baseUrl: "http://127.0.0.1:1",
+    sharedSecret: "test-secret",
+    fallbackExecutor: fallback,
+    fetchFn: async () => {
+      throw new Error("ECONNREFUSED");
+    },
+  });
+
+  const health = await ipcClient.getHealth();
+  assert.equal(health.status, "ok");
+  assert.equal(health.runnerId, "local-fallback");
+
+  const jsRes = await ipcClient.execute({
+    protocolVersion: "aaei.v1",
+    executionId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+    jobId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+    mode: "QUICK_RUN",
+    language: "JAVASCRIPT",
+    sourceCode:
+      "const fs = require('fs'); console.log(Number(fs.readFileSync(0,'utf8').trim()) * 2);",
+    stdin: "21",
+    limits: {
+      timeLimitMs: 2000,
+      compileTimeoutMs: 10000,
+      memoryLimitMb: 256,
+      outputLimitBytes: 65536,
+      maxProcesses: 16,
+    },
+    testCases: [],
+    failFast: true,
+  });
+
+  assert.equal(jsRes.status, "COMPLETED");
+  assert.equal(jsRes.verdict, "ACCEPTED");
+  assert.equal(jsRes.testResults[0].stdout.trim(), "42");
+
+  const submitRes = await ipcClient.execute({
+    protocolVersion: "aaei.v1",
+    executionId: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+    jobId: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+    mode: "SUBMISSION",
+    language: "JAVASCRIPT",
+    sourceCode:
+      "const fs = require('fs'); const x = Number(fs.readFileSync(0,'utf8').trim()); console.log(x + 1);",
+    limits: {
+      timeLimitMs: 2000,
+      compileTimeoutMs: 10000,
+      memoryLimitMb: 256,
+      outputLimitBytes: 65536,
+      maxProcesses: 16,
+    },
+    testCases: [
+      {
+        id: "t1",
+        sortOrder: 1,
+        visibility: "SAMPLE",
+        input: "4",
+        expectedOutput: "5",
+        comparator: "WHITESPACE_NORMALIZED",
+      },
+      {
+        id: "t2",
+        sortOrder: 2,
+        visibility: "HIDDEN",
+        input: "9",
+        expectedOutput: "10",
+        comparator: "WHITESPACE_NORMALIZED",
+      },
+    ],
+    failFast: true,
+  });
+
+  assert.equal(submitRes.status, "COMPLETED");
+  assert.equal(submitRes.verdict, "ACCEPTED");
+  assert.equal(submitRes.aggregate.passedTests, 2);
+  assert.equal(submitRes.aggregate.totalTests, 2);
 });

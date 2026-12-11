@@ -2,7 +2,21 @@
 FROM node:22-slim AS base
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
-RUN corepack enable
+RUN corepack enable \
+ && apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates \
+    g++ \
+    gcc \
+    python3 \
+    openjdk-17-jdk-headless \
+ && rm -rf /var/lib/apt/lists/* \
+ && BITS_DIR="$(find /usr/include -path '*/bits/stdc++.h' -print -quit | xargs -r dirname)" \
+ && if [ -n "$BITS_DIR" ]; then \
+      mkdir -p "${BITS_DIR}/stdc++.h.gch"; \
+      g++ -std=c++17 -O2 -x c++-header "${BITS_DIR}/stdc++.h" -o "${BITS_DIR}/stdc++.h.gch/c++17.gch"; \
+      g++ -std=c++20 -O2 -x c++-header "${BITS_DIR}/stdc++.h" -o "${BITS_DIR}/stdc++.h.gch/c++20.gch"; \
+    fi \
+ && java -Xshare:dump >/dev/null 2>&1 || true
 
 WORKDIR /app
 

@@ -44,7 +44,7 @@ import {
   formatExecutionPhaseLabel,
   startRunExecution,
   startSubmitExecution,
-  streamExecutionUntilTerminal,
+  resolveExecutionStatus,
 } from "../../../lib/execution-client";
 import type { PublicProblem } from "../../../lib/problems-api";
 import { CopyButton } from "../../../components/ui/copy-button";
@@ -631,23 +631,20 @@ export function ProblemWorkspace({ problem }: WorkspaceProps) {
         jobStatus: formatExecutionPhaseLabel(accepted.phase),
       });
 
-      const finalStatus = await streamExecutionUntilTerminal(
-        accepted.executionId,
-        {
-          signal: abortController.signal,
-          onEvent: (ev) => {
-            const label = formatExecutionPhaseLabel(ev.phase);
-            setOutput((prev) => ({
-              ...prev,
-              mode: "running",
-              title: label,
-              detail: ev.message || label,
-              jobId: ev.executionId,
-              jobStatus: label,
-            }));
-          },
+      const finalStatus = await resolveExecutionStatus(accepted, {
+        signal: abortController.signal,
+        onEvent: (ev) => {
+          const label = formatExecutionPhaseLabel(ev.phase);
+          setOutput((prev) => ({
+            ...prev,
+            mode: "running",
+            title: label,
+            detail: ev.message || label,
+            jobId: ev.executionId,
+            jobStatus: label,
+          }));
         },
-      );
+      });
 
       if (finalStatus.status === "CANCELLED") {
         setOutput({

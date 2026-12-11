@@ -33,11 +33,16 @@ export class RunnerCommunicationError extends Error {
   }
 }
 
+export interface RunnerFallbackExecutor {
+  execute(request: RunnerExecuteRequest): Promise<RunnerExecuteResponse>;
+}
+
 export interface RunnerIpcClientConfig {
   baseUrl: string;
   sharedSecret: string;
   requestTimeoutMs?: number;
   fetchFn?: typeof fetch;
+  fallbackExecutor?: RunnerFallbackExecutor;
 }
 
 export class RunnerIpcClient {
@@ -45,6 +50,8 @@ export class RunnerIpcClient {
   private readonly sharedSecret: string;
   private readonly requestTimeoutMs: number;
   private readonly fetchFn: typeof fetch;
+  private readonly fallbackExecutor?: RunnerFallbackExecutor;
+  private runnerDownUntilMs = 0;
 
   constructor(config?: Partial<RunnerIpcClientConfig>) {
     this.baseUrl = (
@@ -59,6 +66,7 @@ export class RunnerIpcClient {
     ).trim();
     this.requestTimeoutMs = config?.requestTimeoutMs ?? 45_000;
     this.fetchFn = config?.fetchFn ?? fetch;
+    this.fallbackExecutor = config?.fallbackExecutor;
   }
 
   private buildHeaders(rawBody: string): Record<string, string> {
@@ -77,6 +85,13 @@ export class RunnerIpcClient {
   }
 
   async execute(request: RunnerExecuteRequest): Promise<RunnerExecuteResponse> {
+    if (
+      this.fallbackExecutor &&
+      (!this.sharedSecret || Date.now() < this.runnerDownUntilMs)
+    ) {
+      return this.fallbackExecutor.execute(request);
+    }
+
     const rawBody = JSON.stringify(request);
     const headers = this.buildHeaders(rawBody);
     const timeoutMs = Math.max(
@@ -86,12 +101,25 @@ export class RunnerIpcClient {
         5_000,
     );
 
-    const parsed = await this.postJson<unknown>(
-      "/internal/v1/runner/execute",
-      rawBody,
-      headers,
-      timeoutMs,
-    );
+    let parsed: unknown;
+    try {
+      parsed = await this.postJson<unknown>(
+        "/internal/v1/runner/execute",
+        rawBody,
+        headers,
+        timeoutMs,
+      );
+    } catch (error) {
+      if (
+        this.fallbackExecutor &&
+        error instanceof RunnerCommunicationError &&
+        error.code === "RUNNER_UNREACHABLE"
+      ) {
+        this.runnerDownUntilMs = Date.now() + 15_000;
+        return this.fallbackExecutor.execute(request);
+      }
+      throw error;
+    }
 
     const validated = validateRunnerExecuteResponse(parsed);
     if (!validated.ok) {
@@ -124,6 +152,30 @@ export class RunnerIpcClient {
   }
 
   async getHealth(): Promise<RunnerHealthResponse> {
+    if (
+      this.fallbackExecutor &&
+      (!this.sharedSecret || Date.now() < this.runnerDownUntilMs)
+    ) {
+      return {
+        protocolVersion: EXECUTION_PROTOCOL_VERSION,
+        runnerId: "local-fallback",
+        status: "ok",
+        cgroupV2Enabled: false,
+        namespacesEnabled: false,
+        seccompEnabled: false,
+        activeSandboxes: 0,
+        maxConcurrentSandboxes: 4,
+        languages: [
+          { language: "CPP", compilerVersion: "fallback", available: true },
+          { language: "CPP20", compilerVersion: "fallback", available: true },
+          { language: "C", compilerVersion: "fallback", available: true },
+          { language: "PYTHON", compilerVersion: "fallback", available: true },
+          { language: "JAVA", compilerVersion: "fallback", available: true },
+          { language: "JAVASCRIPT", compilerVersion: "fallback", available: true },
+        ],
+      };
+    }
+
     const headers = this.buildHeaders("");
     let response: Response;
     try {
@@ -133,7 +185,12 @@ export class RunnerIpcClient {
         signal: AbortSignal.timeout(3_000),
       });
     } catch (error) {
-      throw this.classifyFetchError(error);
+      const classified = this.classifyFetchError(error);
+      if (this.fallbackExecutor && classified.code === "RUNNER_UNREACHABLE") {
+        this.runnerDownUntilMs = Date.now() + 15_000;
+        return this.getHealth();
+      }
+      throw classified;
     }
 
     if (response.status === 401 || response.status === 403) {

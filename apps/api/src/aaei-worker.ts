@@ -16,7 +16,10 @@ import {
   AaeiWorkerProcessor,
   type WorkerPrismaPort,
 } from "./modules/execution/aaei-worker.service.js";
+import { FallbackRunnerService } from "./modules/execution/fallback-runner.service.js";
 import { RunnerIpcClient } from "./modules/execution/runner-ipc.client.js";
+
+process.env.AAEI_IS_WORKER_PROCESS = "true";
 
 dotenv.config({
   path: resolve(process.cwd(), "../../.env"),
@@ -45,7 +48,9 @@ const deadLetterQueue = new Queue<AaeiDeadLetterPayload>(
   },
 );
 
-const runnerClient = new RunnerIpcClient();
+const runnerClient = new RunnerIpcClient({
+  fallbackExecutor: new FallbackRunnerService(),
+});
 const maxConcurrency = Math.max(
   1,
   Math.min(16, Number(process.env.AAEI_WORKER_CONCURRENCY ?? 4) || 4),

@@ -7,8 +7,15 @@ import {
   type ExecutionMode,
   type ExecutionPhase,
   type ExecutionStatusEvent,
+  type PublicExecutionResult,
   type PublicExecutionStatusResponse,
 } from "@algoarenaai/execution-protocol";
+
+export type AcceptedExecutionWithOptionalResult =
+  AcceptedExecutionEnqueueResponse & {
+    cacheHit?: boolean;
+    result?: PublicExecutionResult;
+  };
 
 const API_BASE_URL = (
   process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:4000/api/v1"
@@ -203,23 +210,47 @@ export async function streamExecutionUntilTerminal(
   const deadline = Date.now() + maxWaitMs;
   const fetchFn = options.fetchFn ?? fetch;
 
-  // Attempt live SSE first when EventSource exists in the browser.
+  // Attempt live SSE + race-proof status polling backup so buffered/missed SSE events never hang.
   if (typeof EventSource !== "undefined" && !options.signal?.aborted) {
+    let polledTerminal: PublicExecutionStatusResponse | null = null;
     const sseResult = await new Promise<"DONE" | "FALLBACK">((resolve) => {
       let lastSeq = -1;
       let finished = false;
       const url = `${API_BASE_URL}/executions/${encodeURIComponent(executionId)}/events`;
       const es = new EventSource(url, { withCredentials: true });
+      let pollTimer: ReturnType<typeof setInterval> | null = null;
 
       const finish = (outcome: "DONE" | "FALLBACK") => {
         if (finished) return;
         finished = true;
+        if (pollTimer) {
+          clearInterval(pollTimer);
+          pollTimer = null;
+        }
+        options.signal?.removeEventListener("abort", abortHandler);
         es.close();
         resolve(outcome);
       };
 
       const abortHandler = () => finish("DONE");
       options.signal?.addEventListener("abort", abortHandler, { once: true });
+
+      const checkStatusOnce = async () => {
+        if (finished || options.signal?.aborted) return;
+        try {
+          const current = await getExecutionStatus(executionId, fetchFn);
+          if (!finished && isTerminalPhase(current.phase)) {
+            polledTerminal = current;
+            finish("DONE");
+          }
+        } catch {
+          // Ignore transient poll errors while SSE is active.
+        }
+      };
+
+      pollTimer = setInterval(() => {
+        void checkStatusOnce();
+      }, Math.max(450, pollIntervalMs));
 
       const handleMessage = (raw: MessageEvent) => {
         try {
@@ -259,6 +290,10 @@ export async function streamExecutionUntilTerminal(
       throw new Error("Execution monitoring aborted.");
     }
 
+    if (polledTerminal) {
+      return polledTerminal;
+    }
+
     if (sseResult === "DONE") {
       return getExecutionStatus(executionId, fetchFn);
     }
@@ -280,4 +315,40 @@ export async function streamExecutionUntilTerminal(
   }
 
   return status;
+}
+
+export async function resolveExecutionStatus(
+  accepted: AcceptedExecutionWithOptionalResult,
+  options: {
+    onEvent?: (event: ExecutionStatusEvent) => void;
+    signal?: AbortSignal;
+    pollIntervalMs?: number;
+    maxWaitMs?: number;
+    fetchFn?: typeof fetch;
+  } = {},
+): Promise<PublicExecutionStatusResponse> {
+  if (accepted.status === "COMPLETED" && accepted.result) {
+    return {
+      executionId: accepted.executionId,
+      jobId: accepted.jobId,
+      problemSlug: accepted.problemSlug,
+      mode: accepted.mode,
+      language: accepted.language,
+      status: "COMPLETED",
+      phase: "COMPLETED",
+      attempts: 1,
+      maxAttempts: 1,
+      result: accepted.result,
+      errorMessage: null,
+      createdAt: accepted.createdAt,
+      startedAt: accepted.createdAt,
+      completedAt: accepted.result.completedAt,
+      cancelledAt: null,
+      eventsUrl: accepted.eventsUrl,
+      cancelUrl: accepted.cancelUrl,
+      idempotentReplay: accepted.idempotentReplay,
+    };
+  }
+
+  return streamExecutionUntilTerminal(accepted.executionId, options);
 }
