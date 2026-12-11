@@ -536,629 +536,423 @@ export function HomeClient() {
       },
     ];
 
+  const acceptedSubmissions = progress?.totals?.acceptedSubmissions ?? 0;
+
+  const formatReadableContext = (raw: string) =>
+    raw
+      .replace(/\bCPP20\b/g, "C++20")
+      .replace(/\bCPP\b/g, "C++")
+      .replace(/\bPYTHON\b/g, "Python")
+      .replace(/\bJAVASCRIPT\b/g, "JavaScript")
+      .replace(/\bJAVA\b/g, "Java");
+
+  const topicBars = (progress?.analytics?.topicStatistics ?? [])
+    .slice()
+    .sort((a, b) => b.accuracyPercent - a.accuracyPercent)
+    .slice(0, 3);
+
   return (
-    <div className="mx-auto flex w-full max-w-7xl flex-col gap-5 px-4 py-6 pb-20 sm:px-6">
-      {/* Section 1: Workspace Header */}
-      <header className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-surface px-5 py-4">
-        <div className="flex items-center gap-3.5">
-          <div
-            aria-hidden="true"
-            className="grid size-10 shrink-0 place-items-center rounded-lg border border-border bg-surface-muted text-sm font-medium text-foreground"
-          >
-            {getInitials(user.displayName)}
-          </div>
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-lg font-semibold tracking-tight text-foreground sm:text-xl">
-                {greeting}, {user.displayName}
-              </h1>
-              <span className="font-mono text-xs text-muted">· {formattedDate}</span>
-            </div>
-            <p className="mt-0.5 font-mono text-xs text-muted tabular-nums">
-              {currentStreak > 0
-                ? `${currentStreak}-day active streak · ${solvedCount} problems solved`
-                : "Solve one problem today to start a streak"}
-            </p>
-          </div>
-        </div>
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-6 pb-16 sm:px-6">
+      {/* Greeting */}
+      <div>
+        <h1 className="text-2xl font-bold tracking-tight text-foreground">
+          {greeting}, {user.displayName}
+        </h1>
+        <p className="mt-1 text-sm text-muted">
+          {formattedDate} ·{" "}
+          {currentStreak > 0
+            ? `${currentStreak}-day active streak · ${solvedCount} problems solved`
+            : "Solve one problem today to start a streak."}
+        </p>
+      </div>
 
-        <div className="flex items-center gap-2">
-          <Link
-            href="/roadmap"
-            className="hidden items-center gap-1.5 rounded-lg border border-border bg-surface-muted px-3 py-2 text-xs font-medium text-foreground transition-colors hover:bg-background sm:inline-flex"
-          >
-            <Icon name="briefcase" size={14} />
-            <span>Roadmap</span>
-          </Link>
-          <Link
-            href="/problems"
-            aria-label="Search problems"
-            className="flex items-center gap-2 rounded-lg border border-border bg-surface-muted px-3 py-2 text-xs font-medium text-muted transition-colors hover:text-foreground"
-          >
-            <Icon name="search" size={14} />
-            <span className="hidden sm:inline">Search</span>
-          </Link>
-          <Link
-            href="/notifications"
-            aria-label={`Notifications (${unreadNotifications} unread)`}
-            className="relative grid size-9 place-items-center rounded-lg border border-border bg-surface-muted text-foreground transition-colors hover:bg-background"
-          >
-            <Icon name="bell" size={16} />
-            {unreadNotifications > 0 && (
-              <span className="absolute -right-1 -top-1 grid min-w-5 place-items-center rounded-full bg-accent px-1 font-mono text-xs font-medium text-accent-foreground tabular-nums">
-                {unreadNotifications > 9 ? "9+" : unreadNotifications}
-              </span>
-            )}
-          </Link>
-        </div>
-      </header>
+      {/* 1. STATS ROW (4 clean KPI cards) */}
+      <section aria-label="Progress statistics" className="grid grid-cols-2 gap-4 md:grid-cols-4">
+        <article className="flex flex-col gap-1 rounded-xl border border-border bg-surface p-4 shadow-xs">
+          <span className="text-xs font-medium text-muted">Problems Solved</span>
+          <div className="flex items-baseline gap-2">
+            <span className="text-2xl font-bold text-foreground tabular-nums">
+              {solvedCount}
+            </span>
+            <span className="font-mono text-xs text-emerald-600 dark:text-emerald-400 tabular-nums">
+              {weekDelta !== 0
+                ? `${weekDelta > 0 ? "+" : ""}${weekDelta} vs last week`
+                : `+${heatmap.solvedThisWeek} this week`}
+            </span>
+          </div>
+        </article>
 
-      {/* Section 2: Coding Statistics (6 compact KPI cards) */}
-      <section aria-label="Coding statistics">
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-          {kpiCards.map((card) => (
-            <div
-              key={card.label}
-              className="flex flex-col justify-between rounded-xl border border-border bg-surface p-4"
-            >
-              <div className="flex items-center justify-between text-muted">
-                <span className="text-xs font-medium">{card.label}</span>
-                <Icon name={card.icon} size={14} />
-              </div>
-              <p className="mt-2 font-mono text-xl font-semibold tracking-tight text-foreground tabular-nums">
-                {card.value}
-              </p>
-              <p className="mt-0.5 truncate text-xs text-muted tabular-nums">
-                {card.subtext}
-              </p>
-            </div>
-          ))}
-        </div>
+        <article className="flex flex-col gap-1 rounded-xl border border-border bg-surface p-4 shadow-xs">
+          <span className="text-xs font-medium text-muted">Acceptance Rate</span>
+          <div className="flex items-baseline gap-2">
+            <span className="text-2xl font-bold text-foreground tabular-nums">
+              {Math.round(accuracy)}%
+            </span>
+            <span className="font-mono text-xs text-muted tabular-nums">
+              {acceptedSubmissions} / {totalSubmissions} accepted
+            </span>
+          </div>
+        </article>
+
+        <article className="flex flex-col gap-1 rounded-xl border border-border bg-surface p-4 shadow-xs">
+          <span className="text-xs font-medium text-muted">Contest Rating</span>
+          <div className="flex items-baseline gap-2">
+            <span className="text-2xl font-bold text-foreground tabular-nums">
+              {rating !== null ? String(rating) : "Unrated"}
+            </span>
+            <span className="font-mono text-xs text-emerald-600 dark:text-emerald-400 tabular-nums">
+              {latestRatingDelta !== null
+                ? `${latestRatingDelta >= 0 ? "+" : ""}${latestRatingDelta} vs previous`
+                : "No rated contests yet"}
+            </span>
+          </div>
+        </article>
+
+        <article className="flex flex-col gap-1 rounded-xl border border-border bg-surface p-4 shadow-xs">
+          <span className="text-xs font-medium text-muted">Streak &amp; Weekly Goal</span>
+          <div className="flex items-baseline gap-2">
+            <span className="text-2xl font-bold text-foreground tabular-nums">
+              {currentStreak}d
+            </span>
+            <span className="font-mono text-xs text-accent tabular-nums">
+              {weeklyTarget
+                ? `${heatmap.solvedThisWeek} / ${weeklyTarget} goal`
+                : `${heatmap.solvedThisWeek} this week`}
+            </span>
+          </div>
+        </article>
       </section>
 
-      {/* Section 2b: Practice Arenas (Project Modules Quick Launch) */}
-      <section aria-label="Practice arenas">
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-          {PRACTICE_ARENAS.map((arena) => (
-            <Link
-              key={arena.href}
-              href={arena.href}
-              className="group flex items-center gap-3 rounded-xl border border-border bg-surface px-3.5 py-3 transition-colors hover:bg-surface-muted/60"
-            >
-              <span className="grid size-8 shrink-0 place-items-center rounded-lg border border-border bg-surface-muted text-muted transition-colors group-hover:text-foreground">
-                <Icon name={arena.icon} size={15} />
-              </span>
-              <div className="min-w-0">
-                <p className="truncate text-xs font-semibold text-foreground">
-                  {arena.title}
-                </p>
-                <p className="truncate text-xs text-muted">
-                  {arena.subtitle}
-                </p>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* Section 3 (Today's Challenge + 2 Recommendations) & Section 4 (AI Coach Insights) */}
-      <div className="grid gap-5 lg:grid-cols-12">
-        <section
-          aria-label="Today's Challenge"
-          className="flex flex-col justify-between gap-4 rounded-xl border border-border bg-surface p-5 lg:col-span-7"
-        >
-          <div>
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-medium text-foreground">
-                  Today&apos;s challenge
+      {/* 2. LARGE TODAY'S CHALLENGE WITH ONE PRIMARY CTA */}
+      <section
+        aria-label="Today's Challenge"
+        className="flex flex-col justify-between gap-4 rounded-xl border border-border bg-surface p-6 shadow-xs md:flex-row md:items-center"
+      >
+        {daily?.challenge ? (
+          <>
+            <div className="flex max-w-2xl flex-col gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs font-bold uppercase tracking-wider text-accent">
+                  Today&apos;s Challenge
                 </span>
-                {daily?.completed && (
-                  <span className="rounded border border-border bg-surface-muted px-2 py-0.5 text-xs font-medium text-success">
-                    Completed
+                {daily.challenge.difficulty && (
+                  <span
+                    className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${difficultyBadgeClass(
+                      daily.challenge.difficulty,
+                    )}`}
+                  >
+                    {formatDifficulty(daily.challenge.difficulty)}
                   </span>
                 )}
-              </div>
-              {daily?.challenge?.difficulty && (
-                <span
-                  className={`rounded border px-2 py-0.5 text-xs font-medium ${difficultyBadgeClass(
-                    daily.challenge.difficulty,
-                  )}`}
-                >
-                  {formatDifficulty(daily.challenge.difficulty)}
-                </span>
-              )}
-            </div>
-
-            {daily?.challenge ? (
-              <div className="mt-4">
-                <h2 className="text-lg font-semibold text-foreground">
-                  {daily.challenge.title}
-                </h2>
-                <p className="mt-1.5 text-sm leading-relaxed text-muted">
-                  {stripMarkdownExcerpt(daily.challenge.statement)}
-                </p>
-
-                <div className="mt-3 flex flex-wrap items-center gap-2">
-                  {(daily.challenge.topics && daily.challenge.topics.length > 0
-                    ? daily.challenge.topics
-                    : daily.challenge.topicName
-                      ? [
+                {(daily.challenge.topics && daily.challenge.topics.length > 0
+                  ? daily.challenge.topics
+                  : daily.challenge.topicName
+                    ? [
                         {
                           slug: daily.challenge.topicSlug || "topic",
                           name: daily.challenge.topicName,
                         },
                       ]
-                      : []
-                  ).map((topic) => (
+                    : []
+                )
+                  .slice(0, 2)
+                  .map((topic) => (
                     <span
                       key={topic.slug}
-                      className="rounded border border-border bg-surface-muted px-2 py-0.5 text-xs text-muted"
+                      className="rounded-full bg-surface-muted px-2.5 py-0.5 text-xs font-medium text-muted"
                     >
                       {topic.name}
                     </span>
                   ))}
-                  {typeof daily.challenge.estimatedMinutes === "number" && (
-                    <span className="font-mono text-xs text-muted tabular-nums">
-                      · {daily.challenge.estimatedMinutes} min
-                    </span>
-                  )}
-                  {typeof daily.challenge.acceptanceRatePercent === "number" && (
-                    <span className="font-mono text-xs text-muted tabular-nums">
-                      · {Math.round(daily.challenge.acceptanceRatePercent)}% acceptance
-                    </span>
-                  )}
-                </div>
-
-                <div className="mt-4 flex flex-wrap items-center gap-4">
-                  <Link
-                    href={`/problems/${daily.challenge.slug}`}
-                    className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-xs font-medium text-accent-foreground transition-colors hover:opacity-90"
-                  >
-                    <Icon name="play" size={14} />
-                    <span>{daily.completed ? "Review solution" : "Solve now"}</span>
-                  </Link>
-                  <Link
-                    href="/problems"
-                    className="text-xs font-medium text-muted transition-colors hover:text-foreground"
-                  >
-                    Explore all problems →
-                  </Link>
-                </div>
+                {daily.completed && (
+                  <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                    ✓ Completed
+                  </span>
+                )}
               </div>
-            ) : (
-              <p className="mt-4 text-sm text-muted">
-                Today&apos;s challenge is not available yet.{" "}
-                <Link href="/problems" className="text-accent hover:underline">
-                  Pick a problem to practice
-                </Link>
-                .
+              <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+                {daily.challenge.title}
+              </h2>
+              <p className="text-sm leading-relaxed text-muted">
+                {stripMarkdownExcerpt(daily.challenge.statement)}
               </p>
-            )}
-          </div>
+            </div>
 
-          <div className="border-t border-border pt-3.5">
-            <p className="text-xs font-medium text-muted">
-              Recommended for you
-            </p>
-            {recommendations.length === 0 ? (
-              <p className="mt-2 text-xs text-muted">
-                Solve a problem to see personalized recommendations.
-              </p>
-            ) : (
-              <div className="mt-2.5 grid gap-3 sm:grid-cols-2">
-                {recommendations.slice(0, 2).map((rec) => (
-                  <Link
-                    key={rec.problemId}
-                    href={`/problems/${rec.problemSlug}`}
-                    className="flex flex-col justify-between rounded-lg border border-border bg-surface-muted p-3 transition-colors hover:bg-background"
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <span className="line-clamp-1 text-xs font-medium text-foreground">
-                        {rec.problemTitle}
-                      </span>
-                      <span
-                        className={`shrink-0 rounded border px-2 py-0.5 text-xs font-medium ${difficultyBadgeClass(
-                          rec.difficulty,
-                        )}`}
-                      >
-                        {formatDifficulty(rec.difficulty)}
-                      </span>
-                    </div>
-                    <p className="mt-1 line-clamp-2 text-xs text-muted">
-                      {rec.reason}
-                    </p>
-                  </Link>
-                ))}
-              </div>
-            )}
-          </div>
-        </section>
-
-        {/* Section 4: AI Coach Insights */}
-        <section
-          aria-label="AI Coach Insights"
-          className="flex flex-col justify-between gap-4 rounded-xl border border-border bg-surface p-5 lg:col-span-5"
-        >
-          <div className="space-y-4">
-            <div className="flex items-center justify-between border-b border-border pb-3">
-              <div className="flex items-center gap-2.5">
-                <span className="grid size-8 place-items-center rounded-lg border border-border bg-surface-muted text-muted">
-                  <Icon name="bot" size={16} />
-                </span>
-                <div>
-                  <h2 className="text-sm font-semibold text-foreground">
-                    Coach insights
-                  </h2>
-                  <p className="text-xs text-muted">
-                    Submission and topic telemetry
-                  </p>
-                </div>
-              </div>
+            <div className="shrink-0">
               <Link
-                href="/skill-graph"
-                className="text-xs font-medium text-foreground transition-colors hover:text-accent"
+                href={`/problems/${daily.challenge.slug}`}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-accent-foreground transition hover:opacity-90 md:w-auto"
               >
-                Skill graph →
+                <Icon name="play" size={16} />
+                <span>{daily.completed ? "Review Solution" : "Solve Now"}</span>
               </Link>
             </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div className="rounded-lg border border-border bg-surface-muted p-3">
-                <p className="text-xs text-muted">Strongest topic</p>
-                <p className="mt-1 truncate text-sm font-medium text-success">
-                  {aiInsight.strongestTopic
-                    ? aiInsight.strongestTopic.name
-                    : "No attempts yet"}
-                </p>
-                <p className="mt-0.5 font-mono text-xs text-muted tabular-nums">
-                  {aiInsight.strongestTopic
-                    ? `${aiInsight.strongestTopic.accuracy}% accuracy (${aiInsight.strongestTopic.solved} solved)`
-                    : "Solve 1 problem to measure"}
-                </p>
-              </div>
-
-              <div className="rounded-lg border border-border bg-surface-muted p-3">
-                <p className="text-xs text-muted">Weakest topic</p>
-                <p className="mt-1 truncate text-sm font-medium text-warning">
-                  {aiInsight.weakestTopic
-                    ? aiInsight.weakestTopic.name
-                    : "Needs more data"}
-                </p>
-                <p className="mt-0.5 font-mono text-xs text-muted tabular-nums">
-                  {aiInsight.weakestTopic
-                    ? `${aiInsight.weakestTopic.accuracy}% accuracy (${aiInsight.weakestTopic.solved} solved)`
-                    : "Attempt 2+ topics"}
-                </p>
-              </div>
-            </div>
-
-            <div className="rounded-lg border border-border bg-surface-muted/60 p-3.5">
-              <p className="text-xs font-medium text-foreground">
-                Next focus
-              </p>
-              <p className="mt-1 text-xs leading-relaxed text-muted">
-                {aiInsight.suggestion}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center justify-between border-t border-border pt-3 text-xs">
-            <span className="truncate text-muted">
-              Next pick:{" "}
-              <span className="font-medium text-foreground">
-                {aiInsight.recommendation?.problemTitle ?? "Daily Challenge"}
+          </>
+        ) : (
+          <div className="flex w-full flex-wrap items-center justify-between gap-4">
+            <div>
+              <span className="text-xs font-bold uppercase tracking-wider text-accent">
+                Today&apos;s Challenge
               </span>
-            </span>
-            <Link
-              href={
-                aiInsight.recommendation
-                  ? `/problems/${aiInsight.recommendation.problemSlug}`
-                  : "/recommendations"
-              }
-              className="shrink-0 font-medium text-foreground transition-colors hover:text-accent"
-            >
-              Practice →
-            </Link>
-          </div>
-        </section>
-      </div>
-
-      {/* Section 5: Coding Activity Heatmap (90 Days) */}
-      <CodingHeatmap
-        days={heatmap.days}
-        activeDays={heatmap.activeDays}
-        currentStreak={currentStreak}
-        solvedThisWeek={heatmap.solvedThisWeek}
-      />
-
-      {/* Section 6: Weekly Performance Chart */}
-      <WeeklyPerformanceChart
-        points={weeklyPoints}
-        solvedThisWeek={heatmap.solvedThisWeek}
-        weeklyTarget={weeklyTarget}
-      />
-
-      {/* Section 7 (Upcoming Contests) & Section 8 (Recent Activity) */}
-      <div className="grid gap-5 lg:grid-cols-12">
-        <section
-          aria-label="Upcoming contests"
-          className="rounded-xl border border-border bg-surface p-5 lg:col-span-6"
-        >
-          <div className="flex items-center justify-between border-b border-border pb-3">
-            <h2 className="text-sm font-semibold text-foreground">
-              Upcoming Contests
-            </h2>
-            <Link
-              href="/contests"
-              className="text-xs font-medium text-accent hover:underline"
-            >
-              View All
-            </Link>
-          </div>
-
-          <div className="mt-4 space-y-2.5">
-            {upcomingContests.length === 0 ? (
-              <p className="text-sm text-muted">
-                No upcoming contests scheduled right now. Check past contests in the Contests arena.
-              </p>
-            ) : (
-              upcomingContests.map((contest) => (
-                <div
-                  key={contest.id}
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-surface-muted p-3.5"
-                >
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <p className="truncate text-sm font-semibold text-foreground">
-                        {contest.title}
-                      </p>
-                      <span className="rounded border border-border bg-surface px-1.5 py-0.5 text-[10px] font-medium text-muted">
-                        SkillDrillCode
-                      </span>
-                    </div>
-                    <p className="mt-1 text-xs text-muted">
-                      {new Date(contest.startsAt).toLocaleString()} •{" "}
-                      <span className="font-medium text-accent">
-                        {contest.state === "LIVE"
-                          ? "Live now"
-                          : formatCountdown(contest.startsAt)}
-                      </span>
-                      {typeof contest.registered === "boolean" && (
-                        <span>
-                          {" "}
-                          • {contest.registered ? "Registered" : "Not registered"}
-                        </span>
-                      )}
-                    </p>
-                  </div>
-                  <Link
-                    href={`/contests/${contest.slug}`}
-                    className="rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-medium text-foreground transition hover:border-accent"
-                  >
-                    View Contest
-                  </Link>
-                </div>
-              ))
-            )}
-          </div>
-        </section>
-
-        <section
-          aria-label="Recent activity"
-          className="rounded-xl border border-border bg-surface p-5 lg:col-span-6"
-        >
-          <div className="flex items-center justify-between border-b border-border pb-3">
-            <h2 className="text-sm font-semibold text-foreground">
-              Recent Activity
-            </h2>
-            <Link
-              href="/progress"
-              className="text-xs font-medium text-accent hover:underline"
-            >
-              Full History
-            </Link>
-          </div>
-
-          <div className="mt-4 space-y-2.5">
-            {recentActivities.length === 0 ? (
-              <p className="text-sm text-muted">
-                No recent coding activity yet. Submit a solution to see your timeline here.
-              </p>
-            ) : (
-              recentActivities.map((item) => (
-                <div
-                  key={item.id}
-                  className="flex items-center justify-between gap-3 rounded-lg border border-border bg-surface-muted px-3.5 py-2.5"
-                >
-                  <div className="min-w-0">
-                    {item.href ? (
-                      <Link
-                        href={item.href}
-                        className="block truncate text-xs font-semibold text-foreground hover:text-accent"
-                      >
-                        {item.title}
-                      </Link>
-                    ) : (
-                      <p className="truncate text-xs font-semibold text-foreground">
-                        {item.title}
-                      </p>
-                    )}
-                    <p className="mt-0.5 truncate text-[11px] text-muted">
-                      {item.context}
-                    </p>
-                  </div>
-                  <span className="shrink-0 text-[11px] text-muted">
-                    {new Date(item.timestamp).toLocaleDateString("en-US", {
-                      month: "short",
-                      day: "numeric",
-                    })}
-                  </span>
-                </div>
-              ))
-            )}
-          </div>
-        </section>
-      </div>
-
-      {/* Section 9: Community User Feedback & Public Practice Preview */}
-      <LazySection fallbackHeight="h-72">
-      <div className="grid gap-5 lg:grid-cols-12">
-        <section
-          aria-label="Community user feedback"
-          className="rounded-xl border border-border bg-surface p-5 shadow-[0_2px_0_#D8D1C3] lg:col-span-6"
-        >
-          <div className="flex items-center justify-between border-b border-dashed border-border pb-3">
-            <div>
-              <h2 className="font-mono text-sm font-semibold text-foreground">
-                Fig. 05 · Community User Feedback
-              </h2>
-              <p className="text-xs text-muted">
-                Real notes and approaches shared by coders
-              </p>
-            </div>
-            <Link
-              href="/community"
-              className="font-mono text-xs font-medium text-[#2563EB] hover:underline"
-            >
-              Open Community →
-            </Link>
-          </div>
-          <div className="mt-4 space-y-3">
-            {communityFeedback.length === 0 ? (
-              <div className="rounded-lg border border-border bg-surface-muted p-4 text-xs text-muted">
-                No community posts yet.{" "}
-                <Link href="/community" className="font-medium text-accent hover:underline">
-                  Share the first feedback
-                </Link>
-              </div>
-            ) : (
-              communityFeedback.map((post) => (
-                <Link
-                  key={post.id}
-                  href="/community"
-                  className="block rounded-lg border border-border bg-surface-muted/70 p-4 transition-colors hover:border-foreground/40"
-                >
-                  <div className="flex items-center justify-between gap-2 text-xs">
-                    <span className="font-semibold text-foreground">
-                      {post.authorName}
-                    </span>
-                    <span className="rounded border border-border bg-surface px-2 py-0.5 font-mono text-xs text-muted">
-                      {post.topicCategory}
-                    </span>
-                  </div>
-                  <p className="mt-1.5 text-sm font-semibold text-foreground">
-                    {post.title}
-                  </p>
-                  <p className="mt-1 text-xs leading-5 text-muted">
-                    {post.content}
-                  </p>
-                  <div className="mt-2.5 flex items-center gap-4 font-mono text-xs text-muted tabular-nums">
-                    <span>{post.likesCount} likes</span>
-                    <span>{post.commentsCount} comments</span>
-                  </div>
-                </Link>
-              ))
-            )}
-          </div>
-        </section>
-
-        <section
-          aria-label="Public practice preview"
-          className="rounded-xl border border-border bg-surface p-5 shadow-[0_2px_0_#D8D1C3] lg:col-span-6"
-        >
-          <div className="flex items-center justify-between border-b border-dashed border-border pb-3">
-            <div>
-              <h2 className="font-mono text-sm font-semibold text-foreground">
-                Fig. 06 · Public Practice Preview
-              </h2>
-              <p className="text-xs text-muted tabular-nums">
-                {totalPublishedProblems} published DSA problems ready to solve
+              <p className="mt-1 text-sm text-muted">
+                Explore the DSA problem bank to pick your next challenge.
               </p>
             </div>
             <Link
               href="/problems"
-              className="font-mono text-xs font-medium text-[#2563EB] hover:underline"
+              className="inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-accent-foreground"
             >
-              Browse All →
+              <Icon name="play" size={16} />
+              <span>Browse Problems</span>
             </Link>
           </div>
-          <div className="mt-4 space-y-2.5">
-            {publicProblems.length === 0 ? (
-              <p className="text-sm text-muted">
-                Explore curated DSA and competitive programming problems in the Problems workspace.
-              </p>
-            ) : (
-              publicProblems.map((prob) => (
-                <Link
-                  key={prob.id}
-                  href={`/problems/${prob.slug}`}
-                  className="flex items-center justify-between rounded-lg border border-border bg-surface-muted/70 px-4 py-3 transition-colors hover:border-foreground/40"
-                >
-                  <div>
-                    <p className="text-sm font-medium text-foreground">
-                      {prob.title}
-                    </p>
-                    <p className="mt-0.5 text-xs text-muted">
-                      {prob.topics?.map((t) => t.name).slice(0, 2).join(" · ") ||
-                        "Algorithms"}
-                    </p>
-                  </div>
-                  <span
-                    className={`rounded border px-2.5 py-0.5 font-mono text-xs font-medium ${difficultyBadgeClass(
-                      prob.difficulty,
-                    )}`}
-                  >
-                    {formatDifficulty(prob.difficulty)}
-                  </span>
-                </Link>
-              ))
-            )}
-          </div>
-        </section>
-      </div>
+        )}
+      </section>
 
-      {/* Section 10: Platform Capabilities */}
-      <section aria-label="Platform capabilities" className="space-y-4 pt-2">
-        <div className="max-w-2xl">
-          <p className="font-mono text-xs font-medium text-accent">
-            Platform Capabilities
-          </p>
-          <h2 className="mt-1 text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
-            Built for disciplined technical preparation
-          </h2>
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {PLATFORM_CAPABILITIES.map((feat) => (
-            <Link
-              key={feat.title}
-              href={feat.href}
-              className="group flex flex-col justify-between rounded-xl border border-border bg-surface p-5 shadow-[0_2px_0_#D8D1C3] transition-colors hover:border-foreground/40"
-            >
+      {/* 3. TWO COLUMNS: (Recommended + Recent Submissions) & (Coding Activity + Topic Mastery) */}
+      <section className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        {/* COLUMN 1: Recommended + Recent Submissions (6/12 cols) */}
+        <div className="flex flex-col gap-4 lg:col-span-6">
+          <article className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-5 shadow-xs">
+            <div className="flex items-center justify-between gap-2">
               <div>
-                <div className="flex items-center justify-between">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-surface-muted text-accent">
-                    <Icon name={feat.icon} size={16} />
-                  </span>
-                  <span className="rounded border border-border bg-surface-muted px-2 py-0.5 font-mono text-xs font-medium text-muted">
-                    {feat.category}
-                  </span>
-                </div>
-                <h3 className="mt-4 text-base font-semibold text-foreground">
-                  {feat.title}
-                </h3>
-                <p className="mt-2 text-xs leading-6 text-muted sm:text-sm">
-                  {feat.description}
+                <h3 className="text-base font-bold text-foreground">Recommended for You</h3>
+                <p className="text-xs text-muted">
+                  {aiInsight.weakestTopic
+                    ? `Focus on ${aiInsight.weakestTopic.name} to close your weakest topic gap.`
+                    : aiInsight.suggestion}
                 </p>
               </div>
-              <span className="mt-4 inline-flex items-center gap-1 font-mono text-xs font-medium text-accent">
-                Explore <span aria-hidden="true">→</span>
-              </span>
-            </Link>
-          ))}
+              <Link
+                href="/problems"
+                className="shrink-0 text-xs font-semibold text-accent hover:underline"
+              >
+                Browse {totalPublishedProblems || 606} →
+              </Link>
+            </div>
+
+            <div className="flex flex-col gap-2">
+              {recommendations.length === 0 ? (
+                <p className="rounded-lg border border-border bg-surface-muted/50 p-3 text-xs text-muted">
+                  Solve a problem to unlock personalized recommendations.
+                </p>
+              ) : (
+                recommendations.slice(0, 3).map((rec) => (
+                  <Link
+                    key={rec.problemId}
+                    href={`/problems/${rec.problemSlug}`}
+                    className="flex items-center justify-between gap-3 rounded-lg border border-border bg-surface-muted/50 p-3 transition hover:border-accent/50 hover:bg-surface-muted"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-foreground">
+                        {rec.problemTitle}
+                      </p>
+                      <p className="truncate text-xs text-muted">{rec.reason}</p>
+                    </div>
+                    <span
+                      className={`shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${difficultyBadgeClass(
+                        rec.difficulty,
+                      )}`}
+                    >
+                      {formatDifficulty(rec.difficulty)}
+                    </span>
+                  </Link>
+                ))
+              )}
+            </div>
+          </article>
+
+          <article className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-5 shadow-xs">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-base font-bold text-foreground">Recent Submissions</h3>
+              <Link
+                href="/progress"
+                className="text-xs font-semibold text-accent hover:underline"
+              >
+                Full History →
+              </Link>
+            </div>
+
+            <div className="flex flex-col gap-2">
+              {recentActivities.length === 0 ? (
+                <p className="rounded-lg border border-border bg-surface-muted/50 p-3 text-xs text-muted">
+                  No recent submissions yet. Submit a solution to see your history here.
+                </p>
+              ) : (
+                recentActivities.slice(0, 4).map((item) => {
+                  const isAc = /accepted/i.test(item.title);
+                  const isErr = /wrong|error|failed|exceeded/i.test(item.title);
+                  const card = (
+                    <div
+                      className={`flex items-center justify-between gap-3 rounded-lg border p-3 transition ${
+                        isAc
+                          ? "border-emerald-500/30 bg-emerald-500/10"
+                          : "border-border bg-surface-muted/50 hover:bg-surface-muted"
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <p
+                          className={`truncate text-sm font-semibold ${
+                            isAc
+                              ? "text-emerald-700 dark:text-emerald-300"
+                              : isErr
+                                ? "text-danger"
+                                : "text-foreground"
+                          }`}
+                        >
+                          {item.title}
+                        </p>
+                        <p className="truncate font-mono text-xs text-muted">
+                          {formatReadableContext(item.context)}
+                        </p>
+                      </div>
+                      <span className="shrink-0 font-mono text-xs text-muted">
+                        {new Date(item.timestamp).toLocaleDateString("en-US", {
+                          month: "short",
+                          day: "numeric",
+                        })}
+                      </span>
+                    </div>
+                  );
+
+                  return item.href ? (
+                    <Link key={item.id} href={item.href}>
+                      {card}
+                    </Link>
+                  ) : (
+                    <div key={item.id}>{card}</div>
+                  );
+                })
+              )}
+            </div>
+          </article>
+        </div>
+
+        {/* COLUMN 2: Coding Activity + Topic Mastery (6/12 cols) */}
+        <div className="flex flex-col gap-4 lg:col-span-6">
+          <CodingHeatmap
+            days={heatmap.days}
+            activeDays={heatmap.activeDays}
+            currentStreak={currentStreak}
+            solvedThisWeek={heatmap.solvedThisWeek}
+          />
+
+          <WeeklyPerformanceChart
+            points={weeklyPoints}
+            solvedThisWeek={heatmap.solvedThisWeek}
+            weeklyTarget={weeklyTarget}
+          />
+
+          <article className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-5 shadow-xs">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-base font-bold text-foreground">Topic Mastery</h3>
+              <Link
+                href="/skill-graph"
+                className="text-xs font-semibold text-accent hover:underline"
+              >
+                Skill Graph →
+              </Link>
+            </div>
+
+            {topicBars.length === 0 ? (
+              <p className="text-xs text-muted">
+                Solve problems across topics to see your mastery breakdown.
+              </p>
+            ) : (
+              <div className="flex flex-col gap-3">
+                {topicBars.map((topic, idx) => {
+                  const pct = Math.max(0, Math.min(100, Math.round(topic.accuracyPercent)));
+                  return (
+                    <div key={topic.topicSlug ?? topic.topicName} className="space-y-1.5">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-medium text-foreground">
+                          {topic.topicName}
+                          {idx === 0 ? " (Strongest)" : ""}
+                        </span>
+                        <span className="font-mono text-muted tabular-nums">{pct}%</span>
+                      </div>
+                      <div className="h-2 w-full overflow-hidden rounded-full bg-surface-muted">
+                        <div
+                          className={`h-full rounded-full ${
+                            pct >= 75
+                              ? "bg-emerald-500"
+                              : pct >= 35
+                                ? "bg-accent"
+                                : "bg-amber-500"
+                          }`}
+                          style={{ width: `${Math.max(3, pct)}%` }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </article>
         </div>
       </section>
+
+      {/* 4. MERGED COMMUNITY & CONTESTS (One compact card each) */}
+      <LazySection fallbackHeight="h-32">
+        <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <article className="flex flex-col gap-2 rounded-xl border border-border bg-surface p-5 shadow-xs">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-sm font-bold text-foreground">Community Highlights</h3>
+              <Link
+                href="/community"
+                className="text-xs font-semibold text-accent hover:underline"
+              >
+                Open Community →
+              </Link>
+            </div>
+            {communityFeedback[0] ? (
+              <p className="text-sm text-muted">
+                &ldquo;{communityFeedback[0].content.slice(0, 140)}
+                {communityFeedback[0].content.length > 140 ? "..." : ""}&rdquo; —{" "}
+                <span className="font-medium text-foreground">
+                  {communityFeedback[0].authorName}
+                </span>{" "}
+                ({communityFeedback[0].likesCount} likes)
+              </p>
+            ) : (
+              <p className="text-sm text-muted">
+                Share approaches, visual traces, and problem notes with other learners.
+              </p>
+            )}
+          </article>
+
+          <article className="flex flex-col gap-2 rounded-xl border border-border bg-surface p-5 shadow-xs">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-sm font-bold text-foreground">Upcoming Contests</h3>
+              <Link
+                href="/contests"
+                className="text-xs font-semibold text-accent hover:underline"
+              >
+                View Past Rounds →
+              </Link>
+            </div>
+            {upcomingContests[0] ? (
+              <p className="text-sm text-muted">
+                <Link
+                  href={`/contests/${upcomingContests[0].slug}`}
+                  className="font-semibold text-foreground hover:text-accent"
+                >
+                  {upcomingContests[0].title}
+                </Link>{" "}
+                ·{" "}
+                <span className="font-medium text-accent">
+                  {upcomingContests[0].state === "LIVE"
+                    ? "Live now"
+                    : formatCountdown(upcomingContests[0].startsAt)}
+                </span>
+              </p>
+            ) : (
+              <p className="text-sm text-muted">
+                No upcoming contests scheduled right now. Review past rated rounds in the Contests arena.
+              </p>
+            )}
+          </article>
+        </section>
       </LazySection>
     </div>
   );
