@@ -540,11 +540,19 @@ export function HomeClient() {
 
   const formatReadableContext = (raw: string) =>
     raw
+      .replace(/\bautomation\b/gi, (m) =>
+        m[0] === "A" ? "Automaton" : "automaton",
+      )
       .replace(/\bCPP20\b/g, "C++20")
       .replace(/\bCPP\b/g, "C++")
       .replace(/\bPYTHON\b/g, "Python")
       .replace(/\bJAVASCRIPT\b/g, "JavaScript")
-      .replace(/\bJAVA\b/g, "Java");
+      .replace(/\bJAVA\b/g, "Java")
+      .replace(/\bWRONG_ANSWER\b/g, "Wrong Answer")
+      .replace(/\bCOMPILATION_ERROR\b/g, "Compilation Error")
+      .replace(/\bTIME_LIMIT_EXCEEDED\b/g, "Time Limit Exceeded")
+      .replace(/\bRUNTIME_ERROR\b/g, "Runtime Error")
+      .replace(/\bACCEPTED\b/g, "Accepted");
 
   const topicBars = (progress?.analytics?.topicStatistics ?? [])
     .slice()
@@ -552,7 +560,7 @@ export function HomeClient() {
     .slice(0, 3);
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-6 pb-16 sm:px-6">
+    <div className="flex w-full flex-col gap-6 px-4 py-6 pb-16 sm:px-6 lg:px-8">
       {/* Greeting */}
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-foreground">
@@ -674,7 +682,9 @@ export function HomeClient() {
                 {daily.challenge.title}
               </h2>
               <p className="text-sm leading-relaxed text-muted">
-                {stripMarkdownExcerpt(daily.challenge.statement)}
+                {formatReadableContext(
+                  stripMarkdownExcerpt(daily.challenge.statement),
+                )}
               </p>
             </div>
 
