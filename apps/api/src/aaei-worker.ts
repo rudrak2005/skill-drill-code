@@ -16,6 +16,7 @@ import {
   AaeiWorkerProcessor,
   type WorkerPrismaPort,
 } from "./modules/execution/aaei-worker.service.js";
+import { ensureCppPchArgs } from "./modules/execution/cpp-pch.util.js";
 import { FallbackRunnerService } from "./modules/execution/fallback-runner.service.js";
 import { RunnerIpcClient } from "./modules/execution/runner-ipc.client.js";
 
@@ -115,6 +116,7 @@ const heartbeatTimer = setInterval(() => {
 }, 10_000);
 heartbeatTimer.unref();
 void processor.publishHeartbeat().catch(() => undefined);
+void ensureCppPchArgs("g++", "-std=c++17", "-O0").catch(() => undefined);
 
 console.log(
   `[AaeiWorker] Started (${processor.workerId}) listening on ${workQueues.map((q) => q.name).join(", ")}`,

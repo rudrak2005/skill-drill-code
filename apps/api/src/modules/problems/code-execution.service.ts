@@ -14,6 +14,7 @@ import {
 } from "@nestjs/common";
 
 import { getPrismaClient } from "@algoarenaai/database";
+import { ensureCppPchArgs } from "../execution/cpp-pch.util.js";
 
 import {
   SUPPORTED_CODE_LANGUAGES,
@@ -94,7 +95,7 @@ const POLL_INTERVAL_MS = 250;
 const RUN_TIMEOUT_MS = 30_000;
 const SUBMIT_TIMEOUT_MS = 120_000;
 const JUDGE0_REQUEST_TIMEOUT_MS = 10_000;
-const LOCAL_COMPILE_TIMEOUT_MS = 12_000;
+const LOCAL_COMPILE_TIMEOUT_MS = 25_000;
 const LOCAL_RUNNER_CACHE_DIR = join(tmpdir(), "algoarena-runner-cache");
 const MAX_LOCAL_CACHE_ENTRIES = 200;
 
@@ -920,9 +921,15 @@ export class CodeExecutionService {
       const exePath = join(workDir, exeName);
       await writeFile(srcPath, sourceCode, "utf8");
 
+      const pchArgs = await ensureCppPchArgs(
+        "g++",
+        "-std=c++17",
+        "-O2",
+        LOCAL_COMPILE_TIMEOUT_MS,
+      );
       const compile = await this.spawnProcess(
         "g++",
-        ["-O2", "-std=c++17", srcPath, "-o", exePath],
+        [...pchArgs, "-O2", "-std=c++17", "-pipe", srcPath, "-o", exePath],
         {
           cwd: workDir,
           stdin: "",

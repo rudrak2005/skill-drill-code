@@ -422,3 +422,84 @@ test("RunnerIpcClient falls back to FallbackRunnerService when remote runner is 
   assert.equal(submitRes.aggregate.passedTests, 2);
   assert.equal(submitRes.aggregate.totalTests, 2);
 });
+
+test("FallbackRunnerService compiles and executes C++ bits/stdc++.h removeElement with PCH without timeout", async () => {
+  const { spawnSync } = await import("node:child_process");
+  const probe = spawnSync("g++", ["--version"], { windowsHide: true });
+  if (probe.error || probe.status !== 0) {
+    return;
+  }
+
+  const fallback = new FallbackRunnerService();
+  const cppSource = `#include <bits/stdc++.h>
+using namespace std;
+
+int removeElement(vector<long long>& nums, long long val) {
+    int write = 0;
+    for (int read = 0; read < (int)nums.size(); ++read) {
+        if (nums[read] != val) {
+            nums[write++] = nums[read];
+        }
+    }
+    return write;
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    string line, fullInput;
+    while (getline(cin, line)) {
+        fullInput += line + " ";
+    }
+
+    size_t lbracket = fullInput.find('[');
+    size_t rbracket = fullInput.find(']');
+    if (lbracket == string::npos || rbracket == string::npos) return 0;
+
+    vector<long long> nums;
+    string arrayPart = fullInput.substr(lbracket + 1, rbracket - lbracket - 1);
+    stringstream ss(arrayPart);
+    string token;
+    while (getline(ss, token, ',')) {
+        if (!token.empty()) {
+            nums.push_back(stoll(token));
+        }
+    }
+
+    size_t valPos = fullInput.find("val", rbracket);
+    size_t eqPos = fullInput.find('=', valPos);
+    long long val = stoll(fullInput.substr(eqPos + 1));
+
+    int k = removeElement(nums, val);
+    cout << k << ", nums = [";
+    for (int i = 0; i < k; ++i) {
+        cout << nums[i] << (i + 1 < k ? "," : "");
+    }
+    cout << "]\\n";
+    return 0;
+}`;
+
+  const res = await fallback.execute({
+    protocolVersion: "aaei/v1",
+    executionId: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+    jobId: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+    mode: "QUICK_RUN",
+    language: "CPP",
+    sourceCode: cppSource,
+    stdin: "nums = [2,7,8,20,14,14], val = 14",
+    limits: {
+      timeLimitMs: 2000,
+      compileTimeoutMs: 10000,
+      memoryLimitMb: 256,
+      outputLimitBytes: 65536,
+      maxProcesses: 16,
+    },
+    testCases: [],
+    failFast: true,
+  });
+
+  assert.equal(res.status, "COMPLETED");
+  assert.equal(res.verdict, "ACCEPTED", res.compile.output || res.testResults?.[0]?.stderr);
+  assert.equal(res.testResults[0].stdout.trim(), "4, nums = [2,7,8,20]");
+});

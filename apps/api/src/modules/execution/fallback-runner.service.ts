@@ -16,6 +16,7 @@ import {
   type RunnerTestCaseSpec,
 } from "@algoarenaai/execution-protocol";
 
+import { ensureCppPchArgs } from "./cpp-pch.util.js";
 import { TestCaseEngineService } from "./test-case-engine.service.js";
 
 const FALLBACK_CACHE_DIR = join(tmpdir(), "algoarena-aaei-fallback");
@@ -54,6 +55,7 @@ export class FallbackRunnerService {
       request.language,
       request.sourceCode,
       request.limits.compileTimeoutMs,
+      isInteractiveRun ? "-O0" : "-O2",
     );
 
     if (artifact.spawnMissing) {
@@ -104,6 +106,9 @@ export class FallbackRunnerService {
       };
     }
 
+    const wantsRawBrackets =
+      request.sourceCode.includes("'['") || request.sourceCode.includes('"["');
+
     const casesToRun: RunnerTestCaseSpec[] =
       request.testCases.length > 0
         ? request.testCases
@@ -112,9 +117,11 @@ export class FallbackRunnerService {
               id: "run-stdin",
               sortOrder: 1,
               visibility: "SAMPLE",
-              input: this.testCaseEngine.normalizeCompetitiveStdin(
-                request.stdin ?? "",
-              ),
+              input: wantsRawBrackets
+                ? (request.stdin ?? "")
+                : this.testCaseEngine.normalizeCompetitiveStdin(
+                    request.stdin ?? "",
+                  ),
               expectedOutput: "",
               comparator: "WHITESPACE_NORMALIZED",
             },
@@ -234,9 +241,10 @@ export class FallbackRunnerService {
     language: ExecutionLanguage,
     sourceCode: string,
     compileTimeoutMs: number,
+    cppOptFlag: "-O0" | "-O2" = "-O0",
   ): Promise<CompiledArtifact> {
     const hash = createHash("sha256")
-      .update(`${language}:${sourceCode}`)
+      .update(`${language}:${cppOptFlag}:${sourceCode}`)
       .digest("hex");
 
     const existing = this.artifactCache.get(hash);
@@ -256,6 +264,7 @@ export class FallbackRunnerService {
       language,
       sourceCode,
       compileTimeoutMs,
+      cppOptFlag,
     ).then((artifact) => {
       if (artifact.spawnMissing) {
         this.artifactCache.delete(hash);
@@ -272,10 +281,11 @@ export class FallbackRunnerService {
     language: ExecutionLanguage,
     sourceCode: string,
     compileTimeoutMs: number,
+    cppOptFlag: "-O0" | "-O2" = "-O0",
   ): Promise<CompiledArtifact> {
     const workDir = join(FALLBACK_CACHE_DIR, hash);
     await mkdir(workDir, { recursive: true });
-    const clampedCompileMs = Math.max(2_000, Math.min(20_000, compileTimeoutMs));
+    const clampedCompileMs = Math.max(25_000, Math.min(45_000, compileTimeoutMs));
 
     if (language === "PYTHON") {
       const filePath = join(workDir, "main.py");
@@ -334,9 +344,12 @@ export class FallbackRunnerService {
       await writeFile(srcPath, sourceCode, "utf8");
 
       const cStart = performance.now();
+      const pchArgs = isC
+        ? []
+        : await ensureCppPchArgs("g++", stdFlag, cppOptFlag, clampedCompileMs);
       const compile = await this.spawnProcess(
         compiler,
-        ["-O2", stdFlag, srcPath, "-o", exePath],
+        [...pchArgs, cppOptFlag, stdFlag, "-pipe", srcPath, "-o", exePath],
         {
           cwd: workDir,
           stdin: "",
@@ -448,6 +461,9 @@ export class FallbackRunnerService {
       return null;
     }
 
+    const wantsRawBrackets =
+      request.sourceCode.includes("'['") || request.sourceCode.includes('"["');
+
     const casesToRun: RunnerTestCaseSpec[] =
       request.testCases.length > 0
         ? request.testCases
@@ -456,9 +472,11 @@ export class FallbackRunnerService {
               id: "run-stdin",
               sortOrder: 1,
               visibility: "SAMPLE",
-              input: this.testCaseEngine.normalizeCompetitiveStdin(
-                request.stdin ?? "",
-              ),
+              input: wantsRawBrackets
+                ? (request.stdin ?? "")
+                : this.testCaseEngine.normalizeCompetitiveStdin(
+                    request.stdin ?? "",
+                  ),
               expectedOutput: "",
               comparator: "WHITESPACE_NORMALIZED",
             },

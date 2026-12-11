@@ -10,11 +10,8 @@ import {
   type WorkerPrismaPort,
 } from "./aaei-worker.service.js";
 import { DriverCodeInjectorService } from "./driver-code-injector.service.js";
-import {
-  AAEI_QUEUE_NAMES,
-  type AaeiDeadLetterPayload,
-  type AaeiQueueJobPayload,
-} from "./execution-queue.topology.js";
+import { AAEI_QUEUE_NAMES, type AaeiDeadLetterPayload, type AaeiQueueJobPayload } from "./execution-queue.topology.js";
+import { ensureCppPchArgs } from "./cpp-pch.util.js";
 import { FallbackRunnerService } from "./fallback-runner.service.js";
 import { RunnerIpcClient } from "./runner-ipc.client.js";
 import { RunResultCacheService } from "./run-result-cache.service.js";
@@ -154,6 +151,7 @@ export class EmbeddedAaeiWorkerService
     }, 10_000);
     this.heartbeatTimer.unref();
     void proc.publishHeartbeat().catch(() => undefined);
+    void ensureCppPchArgs("g++", "-std=c++17", "-O0").catch(() => undefined);
   }
 
   async onModuleDestroy(): Promise<void> {
