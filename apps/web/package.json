@@ -3,10 +3,13 @@
     "version": "0.1.0",
     "private": true,
     "scripts": {
+        "predev": "pnpm --filter @algoarenaai/execution-protocol build",
         "dev": "next dev",
+        "prebuild": "pnpm --filter @algoarenaai/execution-protocol build",
         "build": "next build --webpack",
         "start": "next start",
         "lint": "eslint",
+        "pretypecheck": "pnpm --filter @algoarenaai/execution-protocol build",
         "typecheck": "tsc --noEmit",
         "clean": "rm -rf .next out",
         "test": "vitest run"
