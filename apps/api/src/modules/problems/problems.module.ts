@@ -19,6 +19,7 @@ import { GamificationService } from "./gamification.service.js";
 import { ExecutionJobsController } from "./execution-jobs.controller.js";
 import { ContestsController } from "../contests/contests.controller.js";
 import { ContestsService } from "../contests/contests.service.js";
+import { ContestLeaderboardRedisService } from "../contests/contest-leaderboard-redis.service.js";
 import { PermissionsGuard } from "../../common/guards/permissions.guard.js";
 import { ExecutionJobsService } from "./execution-jobs.service.js";
 import { ExecutionQueueService } from "./execution-queue.service.js";
@@ -48,10 +49,12 @@ import { DailyChallengeService } from "./daily-challenge.service.js";
     AuthOriginGuard,
     ExecutionRateLimitGuard,
     ExecutionJobsService,
+    ContestLeaderboardRedisService,
     ContestsService,
     PermissionsGuard,
     ExecutionQueueService,
     DailyChallengeService,
+    ContestLeaderboardRedisService,
   ],
   exports: [
     ProblemsService,
@@ -60,6 +63,7 @@ import { DailyChallengeService } from "./daily-challenge.service.js";
     ProblemProgressService,
     ExecutionQueueService,
     DailyChallengeService,
+    ContestLeaderboardRedisService,
   ],
 })
 export class ProblemsModule {}

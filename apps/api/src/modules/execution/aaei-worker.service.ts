@@ -29,6 +29,9 @@ import {
   RunnerCommunicationError,
   type RunnerIpcClient,
 } from "./runner-ipc.client.js";
+import { ContestLeaderboardRedisService } from "../contests/contest-leaderboard-redis.service.js";
+import { DriverCodeInjectorService } from "./driver-code-injector.service.js";
+import { RunResultCacheService } from "./run-result-cache.service.js";
 import { TestCaseEngineService } from "./test-case-engine.service.js";
 import { VerdictEngineService } from "./verdict-engine.service.js";
 
@@ -38,6 +41,8 @@ export interface WorkerExecutionRecord {
   problemId: string | null;
   problemVersionId: string | null;
   simulationProblemId: string | null;
+  problemSlug?: string | null;
+  contestSlug?: string | null;
   mode: string;
   language: string;
   status: string;
@@ -115,6 +120,9 @@ export class AaeiWorkerProcessor {
   private activeExecutions = new Set<string>();
   private readonly testCaseEngine: TestCaseEngineService;
   private readonly verdictEngine: VerdictEngineService;
+  private readonly driverInjector: DriverCodeInjectorService;
+  private readonly runCache: RunResultCacheService;
+  private readonly contestLeaderboard: ContestLeaderboardRedisService;
 
   constructor(
     private readonly deps: {
@@ -124,6 +132,9 @@ export class AaeiWorkerProcessor {
       deadLetter: WorkerDeadLetterPort;
       testCaseEngine?: TestCaseEngineService;
       verdictEngine?: VerdictEngineService;
+      driverInjector?: DriverCodeInjectorService;
+      runCache?: RunResultCacheService;
+      contestLeaderboard?: ContestLeaderboardRedisService;
       workerId?: string;
       maxConcurrency?: number;
     },
@@ -134,6 +145,11 @@ export class AaeiWorkerProcessor {
     this.maxConcurrency = Math.max(1, deps.maxConcurrency ?? 4);
     this.testCaseEngine = deps.testCaseEngine ?? new TestCaseEngineService();
     this.verdictEngine = deps.verdictEngine ?? new VerdictEngineService();
+    this.driverInjector = deps.driverInjector ?? new DriverCodeInjectorService();
+    this.runCache =
+      deps.runCache ?? new RunResultCacheService(deps.redis);
+    this.contestLeaderboard =
+      deps.contestLeaderboard ?? new ContestLeaderboardRedisService();
   }
 
   getActiveExecutionIds(): string[] {
@@ -246,13 +262,18 @@ export class AaeiWorkerProcessor {
           : "Running inside isolated sandbox...",
       );
 
+      const injected = this.driverInjector.injectIfNeeded(
+        record.language as ExecutionLanguage,
+        record.sourceCode,
+      );
+
       const runnerRequest: RunnerExecuteRequest = {
         protocolVersion: EXECUTION_PROTOCOL_VERSION,
         executionId: record.id,
         jobId: record.id,
         mode,
         language: record.language as ExecutionLanguage,
-        sourceCode: record.sourceCode,
+        sourceCode: injected.sourceCode,
         stdin: !isMultiTest ? record.stdin : undefined,
         limits,
         testCases,
@@ -337,6 +358,35 @@ export class AaeiWorkerProcessor {
           ...(submissionId ? { submissionId } : {}),
         },
       );
+
+      await this.runCache
+        .setCachedRun(
+          {
+            mode,
+            language: record.language as ExecutionLanguage,
+            problemSlug: record.problemSlug ?? null,
+            sourceCode: record.sourceCode,
+            stdin: record.stdin,
+          },
+          publicResult,
+        )
+        .catch(() => undefined);
+
+      if (
+        mode === "CONTEST_SUBMISSION" &&
+        record.contestSlug &&
+        record.problemSlug
+      ) {
+        await this.contestLeaderboard
+          .recordContestAttempt({
+            contestSlug: record.contestSlug,
+            userId: record.userId,
+            problemSlug: record.problemSlug,
+            verdict: publicResult.verdict,
+            submittedAt: completedAt,
+          })
+          .catch(() => undefined);
+      }
 
       await this.releaseUserActiveJob(record.userId, record.id);
       return publicResult;

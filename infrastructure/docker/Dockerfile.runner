@@ -18,7 +18,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     python3 \
     openjdk-17-jdk-headless \
     nodejs \
-    && rm -rf /var/lib/apt/lists/*
+    && rm -rf /var/lib/apt/lists/* \
+    && BITS_DIR="$(find /usr/include -path '*/bits/stdc++.h' -print -quit | xargs -r dirname)" \
+    && if [ -n "$BITS_DIR" ]; then \
+         mkdir -p "${BITS_DIR}/stdc++.h.gch"; \
+         g++ -std=c++17 -O2 -x c++-header "${BITS_DIR}/stdc++.h" -o "${BITS_DIR}/stdc++.h.gch/c++17.gch"; \
+         g++ -std=c++20 -O2 -x c++-header "${BITS_DIR}/stdc++.h" -o "${BITS_DIR}/stdc++.h.gch/c++20.gch"; \
+       fi \
+    && java -Xshare:dump >/dev/null 2>&1 || true
 
 COPY --from=builder /build/services/execution-runner/target/release/aaei-runner /usr/local/bin/aaei-runner
 

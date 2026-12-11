@@ -43,6 +43,7 @@ import {
   type ExecutionEventSubscription,
 } from "./execution-dispatch.port.js";
 import { ExecutionMetricsService } from "./execution-metrics.service.js";
+import { RunResultCacheService } from "./run-result-cache.service.js";
 
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -81,6 +82,9 @@ export class ExecutionApiService {
     @Optional()
     @Inject(ExecutionMetricsService)
     private readonly metrics?: ExecutionMetricsService,
+    @Optional()
+    @Inject(RunResultCacheService)
+    private readonly runCache?: RunResultCacheService,
   ) {}
 
   async run(
@@ -116,6 +120,48 @@ export class ExecutionApiService {
     const existing = await this.findByIdempotencyKey(userId, idempotencyKey);
     if (existing) {
       return this.handleExistingEnqueue(existing, requestHash);
+    }
+
+    if (this.runCache) {
+      const cached = await this.runCache.getCachedRun({
+        mode: req.mode,
+        language: req.language,
+        problemSlug: req.problemSlug ?? null,
+        sourceCode: req.sourceCode,
+        stdin: req.stdin,
+      });
+      if (cached) {
+        const cachedExecutionId = randomUUID();
+        const cachedResult: PublicExecutionResult = {
+          ...cached.result,
+          executionId: cachedExecutionId,
+          mode: req.mode,
+          completedAt: cached.cachedAt,
+        };
+        await this.runCache.storeCachedStatus(cachedExecutionId, userId, {
+          cachedAt: cached.cachedAt,
+          result: cachedResult,
+        });
+        return {
+          executionId: cachedExecutionId,
+          jobId: cachedExecutionId,
+          problemSlug: req.problemSlug ?? undefined,
+          mode: req.mode,
+          language: req.language,
+          status: "COMPLETED",
+          phase: "COMPLETED",
+          statusUrl: `/api/v1/executions/${cachedExecutionId}`,
+          eventsUrl: `/api/v1/executions/${cachedExecutionId}/events`,
+          cancelUrl: `/api/v1/executions/${cachedExecutionId}/cancel`,
+          idempotentReplay: false,
+          createdAt: cached.cachedAt,
+          cacheHit: true,
+          result: cachedResult,
+        } as AcceptedExecutionEnqueueResponse & {
+          cacheHit: boolean;
+          result: PublicExecutionResult;
+        };
+      }
     }
 
     const target = await this.resolveOptionalRunTarget(
@@ -225,6 +271,32 @@ export class ExecutionApiService {
     userId: string,
   ): Promise<PublicExecutionStatusResponse> {
     this.assertValidUuid(executionId, "executionId");
+
+    if (this.runCache) {
+      const cached = await this.runCache.getCachedStatus(executionId, userId);
+      if (cached) {
+        return {
+          executionId,
+          jobId: executionId,
+          problemSlug: undefined,
+          mode: cached.result.mode,
+          language: "PYTHON",
+          status: "COMPLETED",
+          phase: "COMPLETED",
+          attempts: 1,
+          maxAttempts: 1,
+          result: cached.result,
+          errorMessage: null,
+          createdAt: cached.cachedAt,
+          startedAt: cached.cachedAt,
+          completedAt: cached.cachedAt,
+          cancelledAt: null,
+          eventsUrl: `/api/v1/executions/${executionId}/events`,
+          cancelUrl: `/api/v1/executions/${executionId}/cancel`,
+          idempotentReplay: false,
+        };
+      }
+    }
 
     const row = (await this.prisma.execution.findFirst({
       where: {

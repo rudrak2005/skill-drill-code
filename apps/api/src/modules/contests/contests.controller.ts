@@ -68,6 +68,12 @@ export class ContestsController {
   getLeaderboard(@Param("slug") slug: string) {
     return this.contestsService.getLeaderboard(slug);
   }
+
+  @Get(":slug/live-leaderboard")
+  @Public()
+  getLiveLeaderboard(@Param("slug") slug: string) {
+    return this.contestsService.getLiveLeaderboard(slug);
+  }
   @Get(":slug")
   @Public()
   getPublicBySlug(@Param("slug") slug: string) {

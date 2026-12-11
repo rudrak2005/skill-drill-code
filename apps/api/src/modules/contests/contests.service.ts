@@ -6,11 +6,13 @@ import {
   Inject,
   Injectable,
   NotFoundException,
+  Optional,
 } from "@nestjs/common";
 
 import { getPrismaClient } from "@algoarenaai/database";
 import type { CreateExecutionJobBody } from "../problems/execution-jobs.service.js";
 import { ExecutionJobsService } from "../problems/execution-jobs.service.js";
+import { ContestLeaderboardRedisService } from "./contest-leaderboard-redis.service.js";
 
 export type CreateContestBody = {
   title?: unknown;
@@ -34,7 +36,26 @@ export class ContestsService {
   constructor(
     @Inject(ExecutionJobsService)
     private readonly executionJobsService: ExecutionJobsService,
+    @Optional()
+    @Inject(ContestLeaderboardRedisService)
+    private readonly liveLeaderboard?: ContestLeaderboardRedisService,
   ) {}
+
+  async getLiveLeaderboard(slug: string, limit = 100) {
+    if (this.liveLeaderboard) {
+      const live = await this.liveLeaderboard.getLiveLeaderboard(slug, limit);
+      if (live.entries.length > 0) {
+        return {
+          contest: { slug },
+          totalParticipants: live.totalParticipants,
+          source: live.source,
+          entries: live.entries,
+        };
+      }
+    }
+
+    return this.getLeaderboard(slug);
+  }
 
   async listPublic() {
     const now = new Date();

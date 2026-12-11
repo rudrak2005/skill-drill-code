@@ -14,6 +14,8 @@ import { ExecutionMetricsService } from "./execution-metrics.service.js";
 import { ExecutionQueueAdapterService } from "./execution-queue-adapter.service.js";
 import { RedisExecutionRateLimitGuard } from "./execution-rate-limit.guard.js";
 import { ExecutionSchedulerService } from "./execution-scheduler.service.js";
+import { DriverCodeInjectorService } from "./driver-code-injector.service.js";
+import { RunResultCacheService } from "./run-result-cache.service.js";
 import { TestCaseEngineService } from "./test-case-engine.service.js";
 import { VerdictEngineService } from "./verdict-engine.service.js";
 
@@ -28,6 +30,8 @@ import { VerdictEngineService } from "./verdict-engine.service.js";
     AuthOriginGuard,
     RedisExecutionRateLimitGuard,
     ExecutionSchedulerService,
+    DriverCodeInjectorService,
+    RunResultCacheService,
     TestCaseEngineService,
     VerdictEngineService,
     ExecutionMetricsService,
@@ -41,6 +45,8 @@ import { VerdictEngineService } from "./verdict-engine.service.js";
   exports: [
     ExecutionApiService,
     ExecutionSchedulerService,
+    DriverCodeInjectorService,
+    RunResultCacheService,
     TestCaseEngineService,
     VerdictEngineService,
     ExecutionMetricsService,
