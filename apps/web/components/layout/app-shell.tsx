@@ -877,30 +877,98 @@ export function AppShell({
         </div>
       )}
 
-      <main className="min-w-0 flex-1 px-4 pb-8 pt-5 sm:px-6 sm:pt-7 xl:px-8">
-        {isRestrictedRoute ? (
-          <div className="mx-auto max-w-lg rounded-2xl border border-border bg-surface-solid p-8 text-center">
-            <h1 className="text-lg font-semibold text-foreground">
-              {userLoading ? "Checking permissions..." : "Access restricted"}
-            </h1>
-            <p className="mt-2 text-sm text-muted">
-              {userLoading
-                ? "Verifying your account role."
-                : "This section is only available to authorized administrators."}
-            </p>
-            {!userLoading && (
-              <Link
-                href="/home"
-                className="mt-5 inline-flex rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground"
-              >
-                Back to Home
-              </Link>
-            )}
-          </div>
-        ) : (
-          children
+      <div className="flex flex-1">
+        {!/^\/problems\/[^/]+/.test(pathname) && (
+          <aside
+            aria-label="Workspace tools"
+            className="hidden lg:flex lg:w-14 shrink-0 flex-col items-center justify-between border-r border-border bg-surface py-3"
+          >
+            <nav className="flex flex-col items-center gap-1.5">
+              {(
+                [
+                  { href: "/home", label: "Home Dashboard", icon: "home" },
+                  { href: "/problems", label: "DSA Problems", icon: "code" },
+                  { href: "/sql-workspace", label: "SQL & DBMS Labs", icon: "database" },
+                  { href: "/system-design", label: "System Design", icon: "network" },
+                  { href: "/visualization", label: "Algorithm Visualizer", icon: "play" },
+                  { href: "/interview", label: "Mock Interview", icon: "users" },
+                ] as const
+              ).map((item) => {
+                const isActive =
+                  pathname === item.href ||
+                  (item.href !== "/home" && pathname.startsWith(`${item.href}/`));
+                return (
+                  <Tooltip key={item.href} label={item.label} side="right">
+                    <Link
+                      href={item.href}
+                      aria-label={item.label}
+                      className={`inline-flex size-9 items-center justify-center rounded-lg transition ${
+                        isActive
+                          ? "bg-accent/15 text-accent"
+                          : "text-muted hover:bg-surface-muted hover:text-foreground"
+                      }`}
+                    >
+                      <Icon name={item.icon} size={18} />
+                    </Link>
+                  </Tooltip>
+                );
+              })}
+            </nav>
+
+            <div className="flex flex-col items-center gap-1.5">
+              {(
+                [
+                  { href: "/skill-graph", label: "Skill Graph", icon: "chart" },
+                  { href: "/settings", label: "Settings", icon: "settings" },
+                ] as const
+              ).map((item) => {
+                const isActive =
+                  pathname === item.href || pathname.startsWith(`${item.href}/`);
+                return (
+                  <Tooltip key={item.href} label={item.label} side="right">
+                    <Link
+                      href={item.href}
+                      aria-label={item.label}
+                      className={`inline-flex size-9 items-center justify-center rounded-lg transition ${
+                        isActive
+                          ? "bg-accent/15 text-accent"
+                          : "text-muted hover:bg-surface-muted hover:text-foreground"
+                      }`}
+                    >
+                      <Icon name={item.icon} size={18} />
+                    </Link>
+                  </Tooltip>
+                );
+              })}
+            </div>
+          </aside>
         )}
-      </main>
+
+        <main className="min-w-0 flex-1 px-4 pb-8 pt-5 sm:px-6 sm:pt-7 xl:px-8">
+          {isRestrictedRoute ? (
+            <div className="mx-auto max-w-lg rounded-2xl border border-border bg-surface-solid p-8 text-center">
+              <h1 className="text-lg font-semibold text-foreground">
+                {userLoading ? "Checking permissions..." : "Access restricted"}
+              </h1>
+              <p className="mt-2 text-sm text-muted">
+                {userLoading
+                  ? "Verifying your account role."
+                  : "This section is only available to authorized administrators."}
+              </p>
+              {!userLoading && (
+                <Link
+                  href="/home"
+                  className="mt-5 inline-flex rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground"
+                >
+                  Back to Home
+                </Link>
+              )}
+            </div>
+          ) : (
+            children
+          )}
+        </main>
+      </div>
 
       <footer className="border-t border-border/70 bg-surface/50 px-4 py-4 text-xs text-muted sm:px-6 lg:px-7">
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3">
