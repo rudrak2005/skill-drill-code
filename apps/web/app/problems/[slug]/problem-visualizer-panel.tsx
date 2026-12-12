@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import type { PublicProblem } from "../../../lib/problems-api";
+import { Icon } from "../../../components/ui/icons";
+import { Tooltip } from "../../../components/ui/tooltip";
 import {
   buildProblemVisualization,
   VISUALIZER_GRAPH_EDGES,
@@ -30,6 +32,16 @@ export function ProblemVisualizerPanel({
   const [playing, setPlaying] = useState(false);
   const [speedMs, setSpeedMs] = useState(550);
   const [expanded, setExpanded] = useState(true);
+  const [largeSize, setLargeSize] = useState(false);
+
+  useEffect(() => {
+    if (!largeSize) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setLargeSize(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [largeSize]);
 
   useEffect(() => {
     const next = buildProblemVisualization(problem);
@@ -89,7 +101,21 @@ export function ProblemVisualizerPanel({
   };
 
   return (
-    <section className="min-w-0 overflow-hidden rounded-2xl border border-border bg-surface p-5 sm:p-6">
+    <>
+      {largeSize && (
+        <div
+          aria-hidden="true"
+          onClick={() => setLargeSize(false)}
+          className="fixed inset-0 z-40 bg-black/50 backdrop-blur-xs"
+        />
+      )}
+      <section
+        className={
+          largeSize
+            ? "fixed inset-4 z-50 flex flex-col overflow-y-auto rounded-2xl border border-border bg-surface p-6 shadow-2xl"
+            : "min-w-0 overflow-hidden rounded-2xl border border-border bg-surface p-5 sm:p-6"
+        }
+      >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
@@ -110,6 +136,19 @@ export function ProblemVisualizerPanel({
         </div>
 
         <div className="flex items-center gap-2">
+          <Tooltip label={largeSize ? "Exit Large Visualizer" : "Enlarge Visualizer"}>
+            <button
+              type="button"
+              aria-label={largeSize ? "Exit Large Visualizer" : "Enlarge Visualizer"}
+              onClick={() => {
+                setExpanded(true);
+                setLargeSize((prev) => !prev);
+              }}
+              className="inline-flex size-8 items-center justify-center rounded-xl border border-border bg-background text-muted transition hover:border-accent/50 hover:bg-surface-muted hover:text-foreground"
+            >
+              <Icon name={largeSize ? "minimize" : "maximize"} size={14} />
+            </button>
+          </Tooltip>
           <Link
             href={`/visualization?slug=${encodeURIComponent(problem.slug)}`}
             className="rounded-xl border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground transition hover:border-accent/50 hover:text-accent"
@@ -236,7 +275,7 @@ export function ProblemVisualizerPanel({
             <div className="lg:col-span-7">
               {isGraphMode && activeFrame ? (
                 <div className="overflow-hidden rounded-xl border border-border bg-neutral-950">
-                  <div className="h-[250px] w-full p-2">
+                  <div className={largeSize ? "h-[360px] w-full p-2" : "h-[250px] w-full p-2"}>
                     <svg viewBox="0 0 760 310" className="h-full w-full">
                       {VISUALIZER_GRAPH_EDGES.map((e) => {
                         const n1 = VISUALIZER_GRAPH_NODES.find((n) => n.id === e.u);
@@ -389,5 +428,6 @@ export function ProblemVisualizerPanel({
         </div>
       )}
     </section>
+    </>
   );
 }

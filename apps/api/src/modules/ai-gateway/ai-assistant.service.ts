@@ -268,10 +268,10 @@ export class AiAssistantService {
       try {
         const completion =
           preferred && preferred !== "auto"
-            ? await this.aiClient.completeForTask("default", systemPrompt, userPrompt, 512, {
+            ? await this.aiClient.completeForTask("default", systemPrompt, userPrompt, 768, {
                 excludeProviders,
               })
-            : await this.aiClient.complete(systemPrompt, userPrompt, 512);
+            : await this.aiClient.completeForTask("default", systemPrompt, userPrompt, 768);
 
         if (completion.output?.trim()) {
           const parsed = parseAssistantOutput(completion.output);

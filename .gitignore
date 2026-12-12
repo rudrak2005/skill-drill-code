@@ -74,3 +74,9 @@ day4-repair.sh
 text.txt
 *.bak
 **/*.bak
+
+# Generated launch video & Hyperframes artifacts
+brag-output/
+brag-output*/
+.hyperframes/
+**/.hyperframes/

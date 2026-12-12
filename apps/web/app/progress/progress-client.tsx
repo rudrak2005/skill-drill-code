@@ -112,6 +112,21 @@ function formatVerdict(verdict: string) {
     .join(" ");
 }
 
+function formatLanguage(language: string) {
+  const normalized = language.trim().toUpperCase();
+  if (normalized === "CPP" || normalized === "C++17" || normalized === "C++20") {
+    return "C++";
+  }
+  if (normalized === "JAVASCRIPT") return "JavaScript";
+  if (normalized === "TYPESCRIPT") return "TypeScript";
+  if (normalized === "PYTHON" || normalized === "PYTHON3") return "Python";
+  return language;
+}
+
+function formatDifficulty(value: string) {
+  return value.charAt(0) + value.slice(1).toLowerCase();
+}
+
 function formatDate(value: string) {
   const date = new Date(value);
 
@@ -287,54 +302,49 @@ export function ProgressClient() {
   }
 
   const { totals, solvedProblems, recentSubmissions, analytics } = progress;
+  const latestXp = gamification?.xpHistory[0] ?? null;
+  const latestRating = gamification?.ratingHistory[0] ?? null;
 
   const stats = [
     {
-      label: "Problems solved",
+      label: "Problems Solved",
       value: totals.solvedProblems,
-      description: "Unique accepted problems",
+      inline: `${analytics.accuracyPercent}% accuracy`,
       icon: "✓",
     },
     {
-      label: "Total submissions",
-      value: totals.submissions,
-      description: "All recorded attempts",
-      icon: "↗",
-    },
-    {
-      label: "Accepted submissions",
-      value: totals.acceptedSubmissions,
-      description: "Attempts with Accepted verdict",
-      icon: "◎",
-    },
-    {
-      label: "Acceptance rate",
+      label: "Acceptance Rate",
       value: `${totals.acceptanceRatePercent}%`,
-      description: "Accepted attempts / all attempts",
+      inline: `${totals.acceptedSubmissions} / ${totals.submissions} attempts`,
       icon: "%",
+    },
+    {
+      label: "Average Solve Time",
+      value: formatSolveDuration(analytics.averageSolveTimeSeconds),
+      inline: `${analytics.retryAttempts} retries`,
+      icon: "◷",
+    },
+    {
+      label: "Practice Rating",
+      value: gamification
+        ? gamification.summary.rating.toLocaleString("en-IN")
+        : "—",
+      inline: gamification
+        ? `${latestRating ? `+${latestRating.delta} · ` : ""}${gamification.summary.totalXp.toLocaleString("en-IN")} XP`
+        : `${totals.submissions} submissions`,
+      icon: "↗",
     },
   ];
 
   return (
-    <section className="mx-auto max-w-6xl space-y-8">
-      <div className="flex justify-end gap-3">
-        <Link href="/contests" className="inline-flex items-center justify-center rounded-xl border border-border px-4 py-2.5 text-sm font-semibold transition hover:bg-surface-muted">Contests</Link>
-        <Link href="/daily-challenge" className="inline-flex items-center justify-center rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-white transition hover:brightness-110">
-          Daily Challenge â†’
-        </Link>
-      </div>
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <section className="mx-auto max-w-6xl space-y-6 pb-8">
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
-            Learning analytics
-          </p>
-
-          <h1 className="mt-2 text-3xl font-bold tracking-tight">
+          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
             Your Progress
           </h1>
-
-          <p className="mt-2 text-sm leading-6 text-muted">
-            Track your coding attempts, solved problems, and recent activity.
+          <p className="mt-1 text-sm text-muted">
+            Track your coding accuracy, topic mastery, and recent submissions.
           </p>
         </div>
 
@@ -342,7 +352,7 @@ export function ProgressClient() {
           href="/problems"
           className="inline-flex w-fit items-center justify-center rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-white transition hover:brightness-110"
         >
-          Practice problems →
+          Practice Problems →
         </Link>
       </header>
 
@@ -352,352 +362,320 @@ export function ProgressClient() {
             key={stat.label}
             className="rounded-2xl border border-border bg-surface p-5 shadow-sm"
           >
-            <div className="flex items-start justify-between gap-3">
-              <p className="text-sm font-medium text-muted">{stat.label}</p>
-
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-medium text-muted">{stat.label}</p>
               <span
                 aria-hidden="true"
-                className="grid size-9 place-items-center rounded-xl bg-accent-soft text-lg font-semibold text-accent"
+                className="text-xs font-semibold text-muted"
               >
                 {stat.icon}
               </span>
             </div>
 
-            <p className="mt-4 text-3xl font-bold tabular-nums">
-              {stat.value}
-            </p>
-
-            <p className="mt-2 text-xs leading-5 text-muted">
-              {stat.description}
-            </p>
+            <div className="mt-2.5 flex flex-wrap items-baseline gap-2">
+              <p className="text-2xl font-bold tabular-nums text-foreground">
+                {stat.value}
+              </p>
+              <span className="text-xs text-muted">{stat.inline}</span>
+            </div>
           </article>
         ))}
       </div>
 
-      <section className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
-        <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h2 className="text-lg font-semibold">Progress analytics</h2>
-            <p className="mt-1 text-sm text-muted">Accuracy is solved unique public problems divided by attempted unique public problems.</p>
-          </div>
-          <p className="text-xs text-muted">Solve time tracked for {analytics.trackedSolveCount} unique problem{analytics.trackedSolveCount === 1 ? "" : "s"}</p>
-        </div>
-        <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          <article className="rounded-xl border border-border p-4">
-            <p className="text-xs font-medium text-muted">Problem accuracy</p>
-            <p className="mt-2 text-2xl font-bold tabular-nums">{analytics.accuracyPercent}%</p>
-            <p className="mt-1 text-xs text-muted">{analytics.solvedProblems} solved / {analytics.attemptedProblems} attempted</p>
-          </article>
-          <article className="rounded-xl border border-border p-4">
-            <p className="text-xs font-medium text-muted">Retry attempts</p>
-            <p className="mt-2 text-2xl font-bold tabular-nums">{analytics.retryAttempts}</p>
-            <p className="mt-1 text-xs text-muted">Attempts after each problem&apos;s first attempt</p>
-          </article>
-          <article className="rounded-xl border border-border p-4">
-            <p className="text-xs font-medium text-muted">Average solve time</p>
-            <p className="mt-2 text-2xl font-bold tabular-nums">{formatSolveDuration(analytics.averageSolveTimeSeconds)}</p>
-            <p className="mt-1 text-xs text-muted">Tracked until an Accepted submission</p>
-          </article>
-          <article className="rounded-xl border border-border p-4">
-            <p className="text-xs font-medium text-muted">Tracked solves</p>
-            <p className="mt-2 text-2xl font-bold tabular-nums">{analytics.trackedSolveCount}</p>
-            <p className="mt-1 text-xs text-muted">Older untracked solves are not estimated</p>
-          </article>
-        </div>
-      </section>
-
       <section className="grid gap-6 xl:grid-cols-2">
-        <article className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
+        <article className="rounded-2xl border border-border bg-surface p-5 shadow-sm sm:p-6">
           <div>
-            <h2 className="text-lg font-semibold">Topic performance</h2>
-            <p className="mt-1 text-sm text-muted">Solved problems, unique attempts and retry volume grouped by topic.</p>
+            <h2 className="text-base font-semibold text-foreground">
+              Topic Performance
+            </h2>
+            <p className="mt-1 text-xs text-muted">
+              Solved problems and retry volume grouped by topic.
+            </p>
           </div>
           {analytics.topicStatistics.length === 0 ? (
-            <p className="mt-6 rounded-xl bg-surface-muted p-4 text-sm text-muted">Topic insights will appear after you submit public problems that have topic tags.</p>
+            <p className="mt-5 rounded-xl bg-surface-muted p-4 text-sm text-muted">
+              Topic insights will appear after you submit public problems that have topic tags.
+            </p>
           ) : (
-            <div className="mt-5 space-y-5">
+            <div className="mt-5 max-h-[340px] space-y-4 overflow-y-auto pr-1">
               {analytics.topicStatistics.map((item) => (
-                <div key={item.topicSlug} className="space-y-2">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold">{item.topicName}</p>
-                      <p className="mt-1 text-xs text-muted">{item.solvedProblems}/{item.attemptedProblems} solved Â· {item.submissions} submissions Â· {item.retryAttempts} retries</p>
-                    </div>
-                    <span className="shrink-0 text-sm font-semibold tabular-nums">{item.accuracyPercent}%</span>
+                <div key={item.topicSlug} className="space-y-1.5">
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="truncate text-sm font-medium text-foreground">
+                      {item.topicName}
+                    </p>
+                    <span className="shrink-0 text-xs font-semibold tabular-nums text-accent">
+                      {item.accuracyPercent}%
+                    </span>
                   </div>
-                  <div role="progressbar" aria-label={`${item.topicName} accuracy`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={item.accuracyPercent} className="h-2 overflow-hidden rounded-full bg-surface-muted">
-                    <div className="h-full rounded-full bg-accent" style={{ width: `${item.accuracyPercent}%` }} />
+                  <div
+                    role="progressbar"
+                    aria-label={`${item.topicName} accuracy`}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={item.accuracyPercent}
+                    className="h-2 overflow-hidden rounded-full bg-surface-muted"
+                  >
+                    <div
+                      className="h-full rounded-full bg-accent transition-all duration-300"
+                      style={{ width: `${item.accuracyPercent}%` }}
+                    />
                   </div>
+                  <p className="text-xs text-muted">
+                    {item.solvedProblems}/{item.attemptedProblems} solved ·{" "}
+                    {item.submissions} submissions · {item.retryAttempts} retries
+                  </p>
                 </div>
               ))}
             </div>
           )}
         </article>
 
-        <article className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
+        <article className="rounded-2xl border border-border bg-surface p-5 shadow-sm sm:p-6">
           <div>
-            <h2 className="text-lg font-semibold">Difficulty performance</h2>
-            <p className="mt-1 text-sm text-muted">Product difficulty levels from Rookie to Mindbend.</p>
+            <h2 className="text-base font-semibold text-foreground">
+              Difficulty Performance
+            </h2>
+            <p className="mt-1 text-xs text-muted">
+              Solve distribution across Rookie to Mindbend levels.
+            </p>
           </div>
           {analytics.difficultyStatistics.length === 0 ? (
-            <p className="mt-6 rounded-xl bg-surface-muted p-4 text-sm text-muted">Difficulty insights will appear after your first public submission.</p>
+            <p className="mt-5 rounded-xl bg-surface-muted p-4 text-sm text-muted">
+              Difficulty insights will appear after your first public submission.
+            </p>
           ) : (
-            <div className="mt-5 space-y-4">
+            <div className="mt-5 max-h-[340px] space-y-4 overflow-y-auto pr-1">
               {analytics.difficultyStatistics.map((item) => (
-                <div key={item.difficulty} className="rounded-xl border border-border p-3">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <p className="text-sm font-semibold">{item.difficulty}</p>
-                      <p className="mt-1 text-xs text-muted">{item.solvedProblems}/{item.attemptedProblems} solved Â· {item.retryAttempts} retries</p>
-                    </div>
-                    <p className="text-sm font-semibold tabular-nums">{item.accuracyPercent}%</p>
+                <div key={item.difficulty} className="space-y-1.5">
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="text-sm font-medium text-foreground">
+                      {formatDifficulty(item.difficulty)}
+                    </p>
+                    <span className="text-xs font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">
+                      {item.accuracyPercent}%
+                    </span>
                   </div>
-                  <div role="progressbar" aria-label={`${item.difficulty} accuracy`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={item.accuracyPercent} className="mt-3 h-2 overflow-hidden rounded-full bg-surface-muted">
-                    <div className="h-full rounded-full bg-accent" style={{ width: `${item.accuracyPercent}%` }} />
+                  <div
+                    role="progressbar"
+                    aria-label={`${item.difficulty} accuracy`}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={item.accuracyPercent}
+                    className="h-2 overflow-hidden rounded-full bg-surface-muted"
+                  >
+                    <div
+                      className="h-full rounded-full bg-emerald-600 dark:bg-emerald-500 transition-all duration-300"
+                      style={{ width: `${item.accuracyPercent}%` }}
+                    />
                   </div>
-                  <p className="mt-2 text-xs text-muted">Average tracked solve time: {formatSolveDuration(item.averageSolveTimeSeconds)} Â· {item.trackedSolveCount} tracked</p>
+                  <p className="text-xs text-muted">
+                    {item.solvedProblems}/{item.attemptedProblems} solved · Avg
+                    solve time: {formatSolveDuration(item.averageSolveTimeSeconds)}
+                  </p>
                 </div>
               ))}
             </div>
           )}
         </article>
       </section>
+
       {gamification && (
         <section
           aria-labelledby="gamification-title"
-          className="space-y-5 rounded-2xl border border-border bg-surface p-5 sm:p-6"
+          className="rounded-2xl border border-border bg-surface p-5 shadow-sm sm:p-6"
         >
-          <header>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
-              Rewards
-            </p>
-            <h2 id="gamification-title" className="mt-1 text-xl font-bold">
-              XP & Rating
-            </h2>
-            <p className="mt-1 text-sm text-muted">
-              XP is earned once for each unique public problem solved.
-            </p>
-          </header>
-
-          <div className="grid gap-4 sm:grid-cols-3">
-            <article className="rounded-xl border border-border p-4">
-              <p className="text-sm text-muted">Total XP</p>
-              <p className="mt-2 text-3xl font-bold tabular-nums">
-                {gamification.summary.totalXp.toLocaleString("en-IN")}
-              </p>
-            </article>
-            <article className="rounded-xl border border-border p-4">
-              <p className="text-sm text-muted">Practice rating</p>
-              <p className="mt-2 text-3xl font-bold tabular-nums">
-                {gamification.summary.rating.toLocaleString("en-IN")}
-              </p>
-            </article>
-            <article className="rounded-xl border border-border p-4">
-              <p className="text-sm text-muted">Level {gamification.summary.level}</p>
-              <p className="mt-2 text-sm font-semibold">
-                {gamification.summary.xpIntoLevel} / 500 XP
-              </p>
-              <div
-                className="mt-3 h-2 overflow-hidden rounded-full bg-surface-muted"
-                role="progressbar"
-                aria-label="XP level progress"
-                aria-valuemin={0}
-                aria-valuemax={500}
-                aria-valuenow={gamification.summary.xpIntoLevel}
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2
+                id="gamification-title"
+                className="text-base font-semibold text-foreground"
               >
-                <div
-                  className="h-full rounded-full bg-accent"
-                  style={{ width: `${(gamification.summary.xpIntoLevel / 500) * 100}%` }}
-                />
-              </div>
-              <p className="mt-2 text-xs text-muted">
-                {gamification.summary.xpToNextLevel} XP to next level
+                Level {gamification.summary.level} Progress
+              </h2>
+              <p className="mt-1 text-xs text-muted">
+                {gamification.summary.xpToNextLevel} XP needed to reach Level{" "}
+                {gamification.summary.level + 1}.
               </p>
-            </article>
+            </div>
+            <span className="text-xs font-semibold tabular-nums text-accent">
+              {gamification.summary.xpIntoLevel} / 500 XP
+            </span>
           </div>
 
-          <div className="grid gap-5 lg:grid-cols-2">
-            <section>
-              <h3 className="font-semibold">Recent XP awards</h3>
-              {gamification.xpHistory.length === 0 ? (
-                <p className="mt-3 text-sm text-muted">No XP awards yet. Solve a public problem to earn your first reward.</p>
-              ) : (
-                <ul className="mt-3 divide-y divide-border">
-                  {gamification.xpHistory.slice(0, 5).map((event) => (
-                    <li key={event.id} className="flex items-center justify-between gap-3 py-3 text-sm">
-                      <Link href={`/problems/${encodeURIComponent(event.problemSlug)}`} className="min-w-0 truncate font-medium hover:text-accent">
-                        {event.problemTitle}
-                      </Link>
-                      <span className="shrink-0 font-semibold text-emerald-600">+{event.amount} XP</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
+          <div
+            className="mt-3 h-2 overflow-hidden rounded-full bg-surface-muted"
+            role="progressbar"
+            aria-label="XP level progress"
+            aria-valuemin={0}
+            aria-valuemax={500}
+            aria-valuenow={gamification.summary.xpIntoLevel}
+          >
+            <div
+              className="h-full rounded-full bg-accent transition-all duration-300"
+              style={{
+                width: `${Math.min(100, (gamification.summary.xpIntoLevel / 500) * 100)}%`,
+              }}
+            />
+          </div>
 
-            <section>
-              <h3 className="font-semibold">Rating history</h3>
-              {gamification.ratingHistory.length === 0 ? (
-                <p className="mt-3 text-sm text-muted">Your practice rating changes will appear here.</p>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
+            <p>
+              Latest reward:{" "}
+              {latestXp ? (
+                <Link
+                  href={`/problems/${encodeURIComponent(latestXp.problemSlug)}`}
+                  className="font-semibold text-foreground hover:text-accent"
+                >
+                  {latestXp.problemTitle}
+                </Link>
               ) : (
-                <ul className="mt-3 divide-y divide-border">
-                  {gamification.ratingHistory.slice(0, 5).map((event) => (
-                    <li key={event.id} className="flex items-center justify-between gap-3 py-3 text-sm">
-                      <div className="min-w-0">
-                        <Link href={`/problems/${encodeURIComponent(event.problemSlug)}`} className="block truncate font-medium hover:text-accent">
-                          {event.problemTitle}
-                        </Link>
-                        <p className="mt-1 text-xs text-muted">
-                          {event.ratingBefore} â†’ {event.ratingAfter}
-                        </p>
-                      </div>
-                      <span className="shrink-0 font-semibold text-emerald-600">+{event.delta}</span>
-                    </li>
-                  ))}
-                </ul>
+                <span className="font-medium text-foreground">
+                  Solve a public problem to earn XP
+                </span>
               )}
-            </section>
+            </p>
+            <p className="tabular-nums">
+              {latestXp ? (
+                <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+                  +{latestXp.amount} XP
+                </span>
+              ) : null}
+              {latestXp && latestRating ? " · " : ""}
+              {latestRating
+                ? `Rating ${latestRating.ratingBefore} → ${latestRating.ratingAfter}`
+                : `Rating ${gamification.summary.rating.toLocaleString("en-IN")}`}
+            </p>
           </div>
         </section>
       )}
-      <section className="overflow-hidden rounded-2xl border border-border bg-surface">
-        <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-4">
-          <div>
-            <h2 className="font-semibold">Recent submissions</h2>
-            <p className="mt-1 text-xs text-muted">
-              Your latest five attempts
+
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
+        <section className="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
+          <div className="border-b border-border px-5 py-4">
+            <h2 className="text-base font-semibold text-foreground">
+              Recent Submissions
+            </h2>
+            <p className="mt-0.5 text-xs text-muted">
+              Your latest five attempts across all problems.
             </p>
           </div>
-        </div>
 
-        {recentSubmissions.length === 0 ? (
-          <div className="px-5 py-12 text-center">
-            <p className="font-medium">No submissions yet</p>
-            <p className="mt-2 text-sm text-muted">
-              Solve your first problem to start tracking your progress.
-            </p>
+          {recentSubmissions.length === 0 ? (
+            <div className="px-5 py-12 text-center">
+              <p className="font-medium">No submissions yet</p>
+              <p className="mt-2 text-sm text-muted">
+                Solve your first problem to start tracking your progress.
+              </p>
+              <Link
+                href="/problems"
+                className="mt-4 inline-flex text-sm font-semibold text-accent hover:underline"
+              >
+                Explore problems →
+              </Link>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[560px] text-left text-sm">
+                <thead className="bg-surface-muted/50 text-xs text-muted">
+                  <tr>
+                    <th className="px-5 py-3 font-medium">Problem</th>
+                    <th className="px-4 py-3 font-medium">Language</th>
+                    <th className="px-4 py-3 font-medium">Verdict</th>
+                    <th className="px-4 py-3 font-medium">Tests</th>
+                    <th className="px-5 py-3 font-medium">Submitted</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {recentSubmissions.map((submission) => (
+                    <tr
+                      key={submission.submissionId}
+                      className="border-t border-border transition hover:bg-surface-muted/30"
+                    >
+                      <td className="px-5 py-3.5">
+                        <Link
+                          href={`/problems/${encodeURIComponent(submission.problemSlug)}`}
+                          className="font-semibold text-foreground hover:text-accent"
+                        >
+                          {submission.problemTitle}
+                        </Link>
+                      </td>
+
+                      <td className="px-4 py-3.5 text-xs text-muted">
+                        {formatLanguage(submission.language)}
+                      </td>
+
+                      <td className="px-4 py-3.5">
+                        <span
+                          className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${verdictClass(submission.verdict)}`}
+                        >
+                          {formatVerdict(submission.verdict)}
+                        </span>
+                      </td>
+
+                      <td className="px-4 py-3.5 text-xs tabular-nums text-foreground">
+                        {submission.passedTestCases}/
+                        {submission.totalTestCases}
+                      </td>
+
+                      <td className="px-5 py-3.5 text-xs text-muted">
+                        {formatDate(submission.submittedAt)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+
+        <section className="flex flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
+          <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-4">
+            <h2 className="text-base font-semibold text-foreground">
+              Solved Problems
+            </h2>
             <Link
               href="/problems"
-              className="mt-4 inline-flex text-sm font-semibold text-accent hover:underline"
+              className="text-xs font-semibold text-accent hover:underline"
             >
-              Explore problems →
+              View All →
             </Link>
           </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[720px] text-left text-sm">
-              <thead className="bg-surface-muted/50 text-xs text-muted">
-                <tr>
-                  <th className="px-5 py-3 font-medium">Problem</th>
-                  <th className="px-5 py-3 font-medium">Language</th>
-                  <th className="px-5 py-3 font-medium">Verdict</th>
-                  <th className="px-5 py-3 font-medium">Tests</th>
-                  <th className="px-5 py-3 font-medium">Submitted</th>
-                </tr>
-              </thead>
 
-              <tbody>
-                {recentSubmissions.map((submission) => (
-                  <tr
-                    key={submission.submissionId}
-                    className="border-t border-border"
-                  >
-                    <td className="px-5 py-4">
-                      <Link
-                        href={`/problems/${encodeURIComponent(submission.problemSlug)}`}
-                        className="font-semibold hover:text-accent"
-                      >
-                        {submission.problemTitle}
-                      </Link>
-                    </td>
-
-                    <td className="px-5 py-4 text-muted">
-                      {submission.language}
-                    </td>
-
-                    <td className="px-5 py-4">
-                      <span
-                        className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${verdictClass(submission.verdict)}`}
-                      >
-                        {formatVerdict(submission.verdict)}
-                      </span>
-                    </td>
-
-                    <td className="px-5 py-4 tabular-nums">
-                      {submission.passedTestCases}/
-                      {submission.totalTestCases}
-                    </td>
-
-                    <td className="px-5 py-4 text-xs text-muted">
-                      {formatDate(submission.submittedAt)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
-
-      <section className="overflow-hidden rounded-2xl border border-border bg-surface">
-        <div className="border-b border-border px-5 py-4">
-          <h2 className="font-semibold">Solved problems</h2>
-          <p className="mt-1 text-xs text-muted">
-            Problems with an accepted submission
-          </p>
-        </div>
-
-        {solvedProblems.length === 0 ? (
-          <div className="px-5 py-12 text-center">
-            <p className="font-medium">Your solved list is empty</p>
-            <p className="mt-2 text-sm text-muted">
-              An Accepted submission on a public problem will appear here.
-            </p>
-          </div>
-        ) : (
-          <div className="divide-y divide-border">
-            {solvedProblems.map((problem) => (
-              <Link
-                key={problem.slug}
-                href={`/problems/${encodeURIComponent(problem.slug)}`}
-                className="flex items-center justify-between gap-4 px-5 py-4 transition hover:bg-surface-muted/50"
-              >
-                <div className="flex min-w-0 items-center gap-3">
-                  <span
-                    aria-label="Solved"
-                    title="Solved"
-                    className="grid size-8 shrink-0 place-items-center rounded-full bg-emerald-500/10 font-semibold text-emerald-600 dark:text-emerald-300"
-                  >
-                    ✓
-                  </span>
-
-                  <span className="min-w-0">
-                    <span className="block truncate text-sm font-semibold">
+          {solvedProblems.length === 0 ? (
+            <div className="px-5 py-12 text-center">
+              <p className="font-medium">Your solved list is empty</p>
+              <p className="mt-2 text-sm text-muted">
+                An Accepted submission on a public problem will appear here.
+              </p>
+            </div>
+          ) : (
+            <div className="max-h-[360px] divide-y divide-border space-y-2 overflow-y-auto p-3">
+              {solvedProblems.map((problem) => (
+                <Link
+                  key={problem.slug}
+                  href={`/problems/${encodeURIComponent(problem.slug)}`}
+                  className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface-muted/30 px-4 py-3 transition hover:border-accent/40 hover:bg-surface-muted/60"
+                >
+                  <div className="min-w-0">
+                    <span className="block truncate text-sm font-semibold text-foreground">
                       {problem.title}
                     </span>
-                    <span className="mt-1 block text-xs text-muted">
+                    <span className="mt-0.5 block truncate text-xs text-muted">
                       {problem.slug}
                     </span>
+                  </div>
+
+                  <span className="shrink-0 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                    {formatDifficulty(problem.difficulty)}
                   </span>
-                </div>
-
-                <span className="shrink-0 rounded-full border border-border px-2.5 py-1 text-xs text-muted">
-                  {problem.difficulty}
-                </span>
-              </Link>
-            ))}
-          </div>
-        )}
-
-        <div className="border-t border-border px-5 py-4">
-          <Link
-            href="/problems"
-            className="text-sm font-semibold text-accent hover:underline"
-          >
-            View all problems →
-          </Link>
-        </div>
-      </section>
+                </Link>
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
     </section>
   );
 }

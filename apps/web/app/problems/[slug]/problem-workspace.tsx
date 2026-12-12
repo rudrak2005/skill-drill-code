@@ -390,6 +390,58 @@ export function ProblemWorkspace({
   const [monacoMounted, setMonacoMounted] = useState(false);
   const [monacoFailed, setMonacoFailed] = useState(false);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const studioContainerRef = useRef<HTMLElement | null>(null);
+  const [leftColPct, setLeftColPct] = useState(33);
+  const [rightColPct, setRightColPct] = useState(25);
+  const [editorHeightPx, setEditorHeightPx] = useState<number | null>(null);
+
+  function startHorizontalResize(side: "left" | "right", startEvent: React.MouseEvent) {
+    startEvent.preventDefault();
+    const container = studioContainerRef.current;
+    if (!container) return;
+    const rect = container.getBoundingClientRect();
+    const startX = startEvent.clientX;
+    const initLeft = leftColPct;
+    const initRight = rightColPct;
+
+    const onMove = (moveEvent: MouseEvent) => {
+      const deltaPct = ((moveEvent.clientX - startX) / Math.max(320, rect.width)) * 100;
+      if (side === "left") {
+        const nextLeft = Math.max(20, Math.min(55, initLeft + deltaPct));
+        if (100 - nextLeft - initRight >= 24) {
+          setLeftColPct(nextLeft);
+        }
+      } else {
+        const nextRight = Math.max(18, Math.min(45, initRight - deltaPct));
+        if (100 - initLeft - nextRight >= 24) {
+          setRightColPct(nextRight);
+        }
+      }
+    };
+
+    const onUp = () => {
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mouseup", onUp);
+    };
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onUp);
+  }
+
+  function startEditorHeightResize(startEvent: React.MouseEvent) {
+    startEvent.preventDefault();
+    const startY = startEvent.clientY;
+    const initHeight = editorHeightPx ?? 460;
+    const onMove = (moveEvent: MouseEvent) => {
+      const next = Math.max(240, Math.min(860, initHeight + (moveEvent.clientY - startY)));
+      setEditorHeightPx(next);
+    };
+    const onUp = () => {
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mouseup", onUp);
+    };
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onUp);
+  }
 
   useEffect(() => {
     setElapsedSeconds(0);
@@ -1043,7 +1095,7 @@ export function ProblemWorkspace({
         isEditorFullscreen
           ? "fixed inset-0 z-50 flex flex-col overflow-hidden bg-surface shadow-2xl"
           : studioLayout
-            ? "flex min-h-[420px] flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-xs lg:col-span-5 lg:min-h-0"
+            ? "flex min-h-[420px] min-w-0 flex-1 flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-xs lg:min-h-0"
             : "min-w-0 overflow-hidden rounded-2xl border border-border bg-surface shadow-sm"
       }
     >
@@ -1183,11 +1235,14 @@ export function ProblemWorkspace({
         Write your {LANGUAGE_LABELS[language]} solution
       </label>
       <div
+        style={!isEditorFullscreen && editorHeightPx ? { height: `${editorHeightPx}px`, flex: "0 0 auto" } : undefined}
         className={
           isEditorFullscreen
             ? "flex-1 bg-surface"
             : studioLayout
-              ? "min-h-[340px] flex-1 bg-surface"
+              ? editorHeightPx
+                ? "bg-surface"
+                : "min-h-[340px] flex-1 bg-surface"
               : "min-h-[540px] bg-surface"
         }
       >
@@ -1249,6 +1304,19 @@ export function ProblemWorkspace({
           />
         )}
       </div>
+
+      {!isEditorFullscreen && (
+        <div
+          role="separator"
+          aria-orientation="horizontal"
+          title="Drag to resize editor height (double-click to reset)"
+          onMouseDown={startEditorHeightResize}
+          onDoubleClick={() => setEditorHeightPx(null)}
+          className="group flex h-2 shrink-0 cursor-row-resize items-center justify-center border-t border-border bg-surface-muted/40 transition hover:bg-accent/15"
+        >
+          <span className="h-0.5 w-10 rounded-full bg-border-strong transition group-hover:bg-accent" />
+        </div>
+      )}
 
       {isEditorFullscreen && output.mode !== "idle" && (
         <div className="max-h-40 overflow-y-auto border-t border-border bg-surface-muted/60 px-4 py-3 text-xs">
@@ -1457,10 +1525,16 @@ export function ProblemWorkspace({
             </div>
           </header>
 
-          {/* 3-COLUMN FIXED-VIEWPORT BENTO STUDIO */}
-          <main className="grid min-h-0 flex-1 grid-cols-1 gap-2.5 p-2.5 lg:grid-cols-12 lg:overflow-hidden">
-            {/* COLUMN 1: Problem Brief / Tools / Live Trace (4/12 cols) */}
-            <section className="flex min-h-[380px] flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-xs lg:col-span-4 lg:min-h-0">
+          {/* 3-COLUMN FIXED-VIEWPORT BENTO STUDIO (LeetCode-style resizable splits) */}
+          <main
+            ref={studioContainerRef}
+            className="flex min-h-0 flex-1 flex-col gap-2.5 p-2.5 lg:flex-row lg:gap-0 lg:overflow-hidden"
+          >
+            {/* COLUMN 1: Problem Brief / Tools / Live Trace */}
+            <section
+              style={{ ["--pane-w" as string]: `${leftColPct}%` }}
+              className="flex min-h-[380px] shrink-0 flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-xs lg:min-h-0 lg:w-[var(--pane-w)]"
+            >
               {activeToolTab === "workspace" ? (
                 <>
                   <div className="shrink-0 border-b border-border bg-surface-muted/40 p-2">
@@ -1570,11 +1644,36 @@ export function ProblemWorkspace({
               )}
             </section>
 
-            {/* COLUMN 2: Full-Height Focused Code Editor (5/12 cols) */}
+            {/* RESIZE HANDLE 1 */}
+            <div
+              role="separator"
+              aria-orientation="vertical"
+              title="Drag to resize panel width"
+              onMouseDown={(e) => startHorizontalResize("left", e)}
+              className="group hidden w-2.5 shrink-0 cursor-col-resize items-center justify-center lg:flex"
+            >
+              <span className="h-12 w-1 rounded-full bg-border transition group-hover:bg-accent" />
+            </div>
+
+            {/* COLUMN 2: Full-Height Focused Code Editor */}
             {renderEditorSection(true)}
 
-            {/* COLUMN 3: Dedicated Judge, Custom Input & AI Coach Rail (3/12 cols) */}
-            <aside className="flex min-h-0 flex-col gap-2.5 lg:col-span-3 lg:overflow-y-auto">
+            {/* RESIZE HANDLE 2 */}
+            <div
+              role="separator"
+              aria-orientation="vertical"
+              title="Drag to resize panel width"
+              onMouseDown={(e) => startHorizontalResize("right", e)}
+              className="group hidden w-2.5 shrink-0 cursor-col-resize items-center justify-center lg:flex"
+            >
+              <span className="h-12 w-1 rounded-full bg-border transition group-hover:bg-accent" />
+            </div>
+
+            {/* COLUMN 3: Dedicated Judge, Custom Input & AI Coach Rail */}
+            <aside
+              style={{ ["--pane-w" as string]: `${rightColPct}%` }}
+              className="flex min-h-0 shrink-0 flex-col gap-2.5 lg:w-[var(--pane-w)] lg:overflow-y-auto"
+            >
               {renderJudgeCard()}
               {renderCustomInputCard()}
 
@@ -1934,7 +2033,20 @@ export function ProblemWorkspace({
               />
             )}
           </div>
-          {isEditorFullscreen && output.mode !== "idle" && (
+          {!isEditorFullscreen && (
+        <div
+          role="separator"
+          aria-orientation="horizontal"
+          title="Drag to resize editor height (double-click to reset)"
+          onMouseDown={startEditorHeightResize}
+          onDoubleClick={() => setEditorHeightPx(null)}
+          className="group flex h-2 shrink-0 cursor-row-resize items-center justify-center border-t border-border bg-surface-muted/40 transition hover:bg-accent/15"
+        >
+          <span className="h-0.5 w-10 rounded-full bg-border-strong transition group-hover:bg-accent" />
+        </div>
+      )}
+
+      {isEditorFullscreen && output.mode !== "idle" && (
             <div className="max-h-40 overflow-y-auto border-t border-border bg-surface-muted/60 px-4 py-3 text-xs">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-semibold text-foreground">

@@ -105,7 +105,8 @@ export class AiProviderClient {
     const provider = (process.env.AI_PROVIDER ?? "openai-compatible").trim().toLowerCase();
     const apiKey = (process.env.AI_API_KEY ?? "").trim();
     const model = (process.env.AI_MODEL ?? "").trim();
-    const configuredBaseUrl = (process.env.AI_BASE_URL ?? "https://api.openai.com/v1").trim();
+    const rawBaseUrl = (process.env.AI_BASE_URL ?? "").trim();
+    const configuredBaseUrl = rawBaseUrl || "https://api.openai.com/v1";
     const maxOutputTokensRaw = process.env.AI_MAX_OUTPUT_TOKENS ?? "1024";
     const parsedMaxOutputTokens = Number(maxOutputTokensRaw);
     const maxOutputTokens =
@@ -123,7 +124,19 @@ export class AiProviderClient {
       // An invalid URL results in an unconfigured gateway, without echoing the value.
     }
 
-    return { provider, apiKey, model, baseUrl, maxOutputTokens };
+    const looksMismatchedOpenAi =
+      !rawBaseUrl &&
+      baseUrl === "https://api.openai.com/v1" &&
+      Boolean(apiKey) &&
+      !apiKey.startsWith("sk-");
+
+    return {
+      provider,
+      apiKey: looksMismatchedOpenAi ? "" : apiKey,
+      model,
+      baseUrl,
+      maxOutputTokens,
+    };
   }
 
   getRuntimeMetadata(): {
@@ -337,11 +350,13 @@ export class AiProviderClient {
     safeUserPrompt: string;
     extraHeaders?: Record<string, string>;
   }): Promise<AiCompletion> {
-    const timeoutCandidate = Number(process.env.AI_PROVIDER_TIMEOUT_MS ?? "90000");
+    const timeoutCandidate = Number(process.env.AI_PROVIDER_TIMEOUT_MS ?? "25000");
     const timeoutMs =
       Number.isInteger(timeoutCandidate) && timeoutCandidate >= 5_000 && timeoutCandidate <= 180_000
         ? timeoutCandidate
-        : 90_000;
+        : 25_000;
+
+    const effectiveMaxTokens = Math.min(4096, Math.max(params.maxOutputTokens, 512));
 
     const endpoint = `${params.baseUrl}/chat/completions`;
     let response: Response;
@@ -363,7 +378,7 @@ export class AiProviderClient {
             { role: "system", content: applyAiSafetyPolicy(params.systemPrompt) },
             { role: "user", content: params.safeUserPrompt },
           ],
-          max_tokens: params.maxOutputTokens,
+          max_tokens: effectiveMaxTokens,
         }),
         signal: AbortSignal.timeout(timeoutMs),
       });
@@ -433,6 +448,13 @@ export class AiProviderClient {
     const firstChoice = payload.choices[0];
     const message = isRecord(firstChoice) && isRecord(firstChoice.message) ? firstChoice.message : null;
     const rawOutput = message && typeof message.content === "string" ? message.content : "";
+    if (!rawOutput.trim()) {
+      console.warn(
+        "[AiProvider] Provider returned empty content",
+        JSON.stringify({ provider: params.provider, model: params.model, status: response.status }),
+      );
+      throw new BadGatewayException("AI provider returned empty output.");
+    }
     let output: string;
     try {
       output = validateAiOutput(rawOutput);

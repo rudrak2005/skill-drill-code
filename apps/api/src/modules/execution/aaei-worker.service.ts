@@ -87,7 +87,9 @@ export interface WorkerPrismaPort {
       where: { id: string };
       select: Record<string, unknown>;
     }): Promise<{
-      sampleTestsJson: unknown;
+      sampleTestsJson?: unknown;
+      code?: string;
+      difficulty?: string;
     } | null>;
   };
   problemSubmission?: {
@@ -99,6 +101,19 @@ export interface WorkerPrismaPort {
   };
   simulationSubmission?: {
     create(args: { data: Record<string, unknown> }): Promise<{ id: string }>;
+    findFirst?(args: {
+      where: Record<string, unknown>;
+      select: Record<string, unknown>;
+    }): Promise<{ id: string } | null>;
+  };
+  user?: {
+    findUnique(args: {
+      where: { id: string };
+      select: Record<string, unknown>;
+    }): Promise<{ displayName?: string | null; name?: string | null } | null>;
+  };
+  simulationUserStat?: {
+    upsert(args: Record<string, unknown>): Promise<unknown>;
   };
 }
 
@@ -582,6 +597,17 @@ export class AaeiWorkerProcessor {
       record.simulationProblemId &&
       this.deps.prisma.simulationSubmission
     ) {
+      const alreadySolved = (await this.deps.prisma.simulationSubmission
+        .findFirst?.({
+          where: {
+            userId: record.userId,
+            problemId: record.simulationProblemId,
+            status: "ACCEPTED",
+          },
+          select: { id: true },
+        })
+        .catch(() => null)) ?? null;
+
       const created = await this.deps.prisma.simulationSubmission.create({
         data: {
           problemId: record.simulationProblemId,
@@ -594,6 +620,61 @@ export class AaeiWorkerProcessor {
           runtimeMs: result.executionTimeMs,
         },
       });
+
+      if (result.verdict === "ACCEPTED" && !alreadySolved && this.deps.prisma.simulationProblem) {
+        const simProblem = await this.deps.prisma.simulationProblem
+          .findUnique({
+            where: { id: record.simulationProblemId },
+            select: { code: true, difficulty: true },
+          })
+          .catch(() => null);
+        const user = (await this.deps.prisma.user
+          ?.findUnique({
+            where: { id: record.userId },
+            select: { displayName: true, name: true },
+          })
+          .catch(() => null)) ?? null;
+        if (simProblem) {
+          const ptsMap: Record<string, number> = {
+            ROOKIE: 10,
+            CORE: 20,
+            ELITE: 35,
+            APEX: 50,
+            QUANTUM: 75,
+            MINDBEND: 100,
+          };
+          const tierMap: Record<string, string> = {
+            ROOKIE: "rookieSolved",
+            CORE: "coreSolved",
+            ELITE: "eliteSolved",
+            APEX: "apexSolved",
+            QUANTUM: "quantumSolved",
+            MINDBEND: "mindbendSolved",
+          };
+          const diffKey = simProblem.difficulty ?? "CORE";
+          const pts = ptsMap[diffKey] ?? 20;
+          const tierField = tierMap[diffKey];
+          const displayName = user?.displayName || user?.name || "Coder";
+          await this.deps.prisma.simulationUserStat
+            ?.upsert({
+              where: { userId: record.userId },
+              update: {
+                displayName,
+                solvedCount: { increment: 1 },
+                totalScore: { increment: pts },
+                ...(tierField ? { [tierField]: { increment: 1 } } : {}),
+              },
+              create: {
+                userId: record.userId,
+                displayName,
+                solvedCount: 1,
+                totalScore: pts,
+                ...(tierField ? { [tierField]: 1 } : {}),
+              },
+            })
+            .catch(() => undefined);
+        }
+      }
       return created.id;
     }
 

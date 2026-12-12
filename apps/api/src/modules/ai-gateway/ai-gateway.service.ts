@@ -91,12 +91,11 @@ export class AiGatewayService {
     }
 
     const prompts = buildAiHintPrompts({ ...input, previousHints });
-    const hintModel = (process.env.AI_FALLBACK_MODEL ?? "").trim() || undefined;
-    const completion = await this.provider.complete(
+    const completion = await this.provider.completeForTask(
+      "default",
       prompts.systemPrompt,
       prompts.userPrompt,
       Math.min(prompts.maxOutputTokens, runtime.maxOutputTokens),
-      hintModel,
     );
 
     return {
@@ -122,12 +121,11 @@ export class AiGatewayService {
     }
 
     const prompts = buildAiExplanationPrompts(input);
-    const fallbackModel = process.env.AI_FALLBACK_MODEL?.trim() || undefined;
-    const completion = await this.provider.complete(
+    const completion = await this.provider.completeForTask(
+      "default",
       prompts.systemPrompt,
       prompts.userPrompt,
       Math.min(prompts.maxOutputTokens, runtime.maxOutputTokens),
-      fallbackModel,
     );
 
     return {
@@ -167,12 +165,11 @@ export class AiGatewayService {
 
     const prompts = buildAiTranslationPrompts(input);
     const safeUserPrompt = validateAiUserPrompt(prompts.userPrompt);
-    const fallbackModel = process.env.AI_FALLBACK_MODEL?.trim() || undefined;
-    const completion = await this.provider.complete(
+    const completion = await this.provider.completeForTask(
+      "default",
       prompts.systemPrompt,
       safeUserPrompt,
       Math.min(prompts.maxOutputTokens, runtime.maxOutputTokens),
-      fallbackModel,
     );
     const safeOutput = validateAiOutput(completion.output);
     const translation = restoreAiTranslationArtifacts(safeOutput, prompts.protectedArtifacts);
@@ -212,12 +209,11 @@ export class AiGatewayService {
 
     const prompts = buildAiCodeReviewPrompts({ ...input, currentCode });
     const safeUserPrompt = validateAiUserPrompt(prompts.userPrompt);
-    const fallbackModel = process.env.AI_FALLBACK_MODEL?.trim() || undefined;
-    const completion = await this.provider.complete(
+    const completion = await this.provider.completeForTask(
+      "default",
       prompts.systemPrompt,
       safeUserPrompt,
       Math.min(prompts.maxOutputTokens, runtime.maxOutputTokens),
-      fallbackModel,
     );
     const review = validateAiOutput(completion.output);
 
@@ -300,12 +296,11 @@ export class AiGatewayService {
 
     const prompts = buildAiOptimizationReviewPrompts({ ...input, currentCode });
     const safeUserPrompt = validateAiUserPrompt(prompts.userPrompt);
-    const fallbackModel = process.env.AI_FALLBACK_MODEL?.trim() || undefined;
-    const completion = await this.provider.complete(
+    const completion = await this.provider.completeForTask(
+      "default",
       prompts.systemPrompt,
       safeUserPrompt,
       Math.min(prompts.maxOutputTokens, runtime.maxOutputTokens),
-      fallbackModel,
     );
     const review = validateAiOutput(completion.output);
 

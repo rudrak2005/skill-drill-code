@@ -30,35 +30,34 @@ function getStrategyBadge(strategy: string) {
   switch (strategy) {
     case "WEAK_TOPIC":
       return {
-        label: "Weak Topic Reinforcement",
+        label: "Weak Topic Focus",
         classes: "border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400",
-        icon: "!",
       };
     case "SPACED_REVIEW":
       return {
-        label: "Spaced Repetition Review",
+        label: "Spaced Review",
         classes: "border-accent/30 bg-accent-soft text-accent",
-        icon: "↻",
       };
     case "DIFFICULTY_STEP_UP":
       return {
         label: "Difficulty Step-Up",
         classes: "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
-        icon: "▲",
       };
     case "PREREQUISITE_REINFORCE":
       return {
         label: "Prerequisite Foundation",
         classes: "border-accent/30 bg-accent-soft text-accent",
-        icon: "☊",
       };
     default:
       return {
         label: strategy.replace(/_/g, " "),
         classes: "border-border bg-surface-muted text-muted",
-        icon: "•",
       };
   }
+}
+
+function formatDifficulty(value: string) {
+  return value.charAt(0) + value.slice(1).toLowerCase();
 }
 
 export function RecommendationsClient() {
@@ -190,73 +189,69 @@ export function RecommendationsClient() {
   const { nextBestChallenge } = data;
 
   return (
-    <main className="mx-auto max-w-6xl space-y-8 px-4 py-8">
+    <main className="mx-auto max-w-6xl space-y-6 pb-8">
       {/* Header */}
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
-            Adaptive Placement Engine · Phase 4
-          </p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight">
+          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
             Personalized Recommendations
           </h1>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">
-            Algorithmically tailored problem recommendations based on weak-topic detection, spaced review intervals, and difficulty step-up readiness.
+          <p className="mt-1 max-w-2xl text-sm text-muted">
+            Tailored problems based on weak-topic detection, spaced review, and difficulty readiness.
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
           <Link
             href="/skill-graph"
-            className="inline-flex items-center justify-center rounded-xl border border-border px-4 py-2.5 text-sm font-semibold transition hover:bg-surface-muted"
+            className="inline-flex items-center justify-center rounded-xl border border-border bg-surface px-4 py-2 text-sm font-semibold text-foreground transition hover:bg-surface-muted"
           >
-            Skill Graph →
+            Skill Graph
           </Link>
           <button
             onClick={() => void loadRecommendations(true)}
             disabled={refreshing}
-            className="inline-flex items-center justify-center rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-white transition hover:brightness-110 disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-white transition hover:brightness-110 disabled:opacity-50"
           >
-            {refreshing ? "Re-generating…" : "Refresh"}
+            <span aria-hidden="true">↻</span>
+            {refreshing ? "Refreshing…" : "Refresh"}
           </button>
         </div>
       </header>
 
       {/* Featured: Next Best Challenge Banner */}
       {nextBestChallenge && (
-        <section className="rounded-2xl border border-border bg-surface p-6 shadow-sm">
+        <section className="rounded-2xl border border-border bg-surface p-5 shadow-sm sm:p-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="space-y-2">
-              <div className="flex items-center gap-2">
-                <span className="rounded-full border border-accent/30 bg-accent-soft px-2.5 py-0.5 text-xs font-bold text-accent">
-                  ★ Next Best Challenge
+            <div className="space-y-1.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-full border border-accent/30 bg-accent-soft px-2.5 py-0.5 text-xs font-semibold text-accent">
+                  Next Best Challenge
                 </span>
-                <span className="text-xs text-muted">Priority urgency: {nextBestChallenge.priorityScore}%</span>
+                <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                  {formatDifficulty(nextBestChallenge.difficulty)}
+                </span>
+                <span className="text-xs text-muted">
+                  {nextBestChallenge.targetTopicName
+                    ? `${nextBestChallenge.targetTopicName} · `
+                    : ""}
+                  Priority: {nextBestChallenge.priorityScore}%
+                </span>
               </div>
-              <h2 className="text-2xl font-bold tracking-tight text-foreground">
+              <h2 className="text-xl font-bold tracking-tight text-foreground">
                 {nextBestChallenge.problemTitle}
               </h2>
-              <p className="text-sm text-muted max-w-3xl">
+              <p className="max-w-3xl text-xs leading-5 text-muted sm:text-sm">
                 {nextBestChallenge.reason}
               </p>
-              <div className="flex flex-wrap items-center gap-2 pt-1">
-                <span className="rounded-md border border-border bg-surface-muted px-2.5 py-1 text-xs font-semibold text-muted">
-                  Difficulty: <b className="text-foreground">{nextBestChallenge.difficulty}</b>
-                </span>
-                {nextBestChallenge.targetTopicName && (
-                  <span className="rounded-md border border-border bg-surface-muted px-2.5 py-1 text-xs font-semibold text-muted">
-                    Topic: <b className="text-foreground">{nextBestChallenge.targetTopicName}</b>
-                  </span>
-                )}
-              </div>
             </div>
 
-            <div className="flex shrink-0 items-center gap-3">
+            <div className="flex shrink-0 items-center">
               <Link
                 href={`/problems/${encodeURIComponent(nextBestChallenge.problemSlug)}`}
-                className="inline-flex items-center justify-center rounded-xl bg-accent px-5 py-3 text-sm font-bold text-white transition hover:brightness-110 shadow-sm"
+                className="inline-flex items-center justify-center rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:brightness-110"
               >
-                Solve challenge →
+                Solve Challenge →
               </Link>
             </div>
           </div>
@@ -265,18 +260,22 @@ export function RecommendationsClient() {
 
       {/* Strategy Filter Tabs */}
       <section className="space-y-4">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="text-xl font-bold tracking-tight">Recommendation Queue</h2>
-            <p className="text-xs text-muted">Ranked by adaptive priority scoring</p>
+            <h2 className="text-base font-semibold tracking-tight text-foreground">
+              Recommendation Queue
+            </h2>
+            <p className="text-xs text-muted">
+              Ranked by adaptive priority scoring.
+            </p>
           </div>
 
-          <div className="flex flex-wrap gap-1.5 rounded-xl border border-border bg-surface-muted p-1 text-xs">
+          <div className="flex flex-wrap gap-1 rounded-xl border border-border bg-surface-muted p-1 text-xs">
             {[
               { id: "ALL", label: "All Strategies" },
               { id: "WEAK_TOPIC", label: "Weak Topics" },
               { id: "SPACED_REVIEW", label: "Spaced Review" },
-              { id: "DIFFICULTY_STEP_UP", label: "Difficulty Step-Up" },
+              { id: "DIFFICULTY_STEP_UP", label: "Step-Up" },
               { id: "PREREQUISITE_REINFORCE", label: "Prerequisites" },
             ].map((tab) => (
               <button
@@ -299,7 +298,7 @@ export function RecommendationsClient() {
             No recommendations currently in this category. Solve more problems or refresh to update recommendations.
           </div>
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid max-h-[560px] gap-4 overflow-y-auto pr-1 md:grid-cols-2">
             {filteredItems.map((item) => {
               const badge = getStrategyBadge(item.strategy);
               return (
@@ -307,53 +306,53 @@ export function RecommendationsClient() {
                   key={`${item.problemId}-${item.strategy}`}
                   className="flex flex-col justify-between rounded-2xl border border-border bg-surface p-5 shadow-sm transition hover:border-border-strong"
                 >
-                  <div className="space-y-3">
-                    <div className="flex items-start justify-between gap-2">
-                      <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${badge.classes}`}>
-                        <span>{badge.icon}</span>
-                        <span>{badge.label}</span>
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${badge.classes}`}
+                      >
+                        {badge.label}
                       </span>
-                      <span className="text-xs font-mono font-semibold text-muted">
-                        {item.priorityScore}%
+                      <span className="text-xs font-medium text-muted">
+                        {item.priorityScore}% match
                       </span>
                     </div>
 
-                    <div>
-                      <h3 className="text-base font-bold text-foreground">
-                        {item.problemTitle}
-                      </h3>
-                      <p className="font-mono text-xs text-muted mt-0.5">{item.problemSlug}</p>
-                    </div>
+                    <h3 className="text-base font-bold text-foreground">
+                      {item.problemTitle}
+                    </h3>
 
                     <p className="text-xs leading-5 text-muted">
                       {item.reason}
                     </p>
+                  </div>
 
-                    <div className="flex flex-wrap items-center gap-1.5 pt-1 text-[11px]">
-                      <span className="rounded-md border border-border bg-surface-muted px-2 py-0.5 font-semibold text-muted">
-                        {item.difficulty}
+                  <div className="mt-4 flex items-center justify-between gap-3 pt-3">
+                    <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                      <span className="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-semibold text-emerald-700 dark:text-emerald-300">
+                        {formatDifficulty(item.difficulty)}
                       </span>
                       {item.targetTopicName && (
-                        <span className="rounded-md border border-border bg-surface-muted px-2 py-0.5 font-semibold text-muted">
+                        <span className="rounded-md border border-border bg-surface-muted px-2 py-0.5 font-medium text-muted">
                           {item.targetTopicName}
                         </span>
                       )}
                     </div>
-                  </div>
 
-                  <div className="mt-5 flex items-center justify-between border-t border-border pt-3">
-                    <button
-                      onClick={() => void handleDismiss(item.problemId, item.strategy)}
-                      className="text-xs font-medium text-muted hover:text-foreground"
-                    >
-                      Dismiss
-                    </button>
-                    <Link
-                      href={`/problems/${encodeURIComponent(item.problemSlug)}`}
-                      className="inline-flex items-center justify-center rounded-xl bg-accent px-3.5 py-1.5 text-xs font-semibold text-white transition hover:brightness-110"
-                    >
-                      Solve problem →
-                    </Link>
+                    <div className="flex items-center gap-3">
+                      <button
+                        onClick={() => void handleDismiss(item.problemId, item.strategy)}
+                        className="text-xs font-medium text-muted hover:text-foreground"
+                      >
+                        Dismiss
+                      </button>
+                      <Link
+                        href={`/problems/${encodeURIComponent(item.problemSlug)}`}
+                        className="inline-flex items-center justify-center rounded-lg bg-accent px-3.5 py-1.5 text-xs font-semibold text-white transition hover:brightness-110"
+                      >
+                        Solve
+                      </Link>
+                    </div>
                   </div>
                 </article>
               );

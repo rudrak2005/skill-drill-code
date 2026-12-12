@@ -139,7 +139,8 @@ export class FallbackRunnerService {
             artifact,
             tc,
             request,
-            isInteractiveRun && request.testCases.length === 0,
+            request.testCases.length === 0 &&
+              (isInteractiveRun || request.mode === "SIMULATION_SUBMISSION"),
           ),
         ),
       );

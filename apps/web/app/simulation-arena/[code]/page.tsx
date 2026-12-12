@@ -31,6 +31,9 @@ import {
   FormatDocumentButton,
   type MonacoEditorActionHost,
 } from "../../../components/ui/format-document-button";
+import { CopyButton } from "../../../components/ui/copy-button";
+import { Icon } from "../../../components/ui/icons";
+import { Tooltip } from "../../../components/ui/tooltip";
 import { readDailyDraft, writeDailyDraft } from "../../../lib/daily-draft";
 
 const MonacoEditor = dynamic(() => import("@monaco-editor/react"), { ssr: false });
@@ -69,6 +72,45 @@ export default function SimulationProblemDetailPage() {
   }
   const [showApproach, setShowApproach] = useState(false);
   const [isEditorFullscreen, setIsEditorFullscreen] = useState(false);
+  const [editorFontSize, setEditorFontSize] = useState(14);
+  const [confirmReset, setConfirmReset] = useState(false);
+  const splitContainerRef = useRef<HTMLDivElement | null>(null);
+  const [leftPanePct, setLeftPanePct] = useState(42);
+  const [editorHeightPx, setEditorHeightPx] = useState(540);
+
+  function startHorizontalResize(startEvent: React.MouseEvent) {
+    startEvent.preventDefault();
+    const container = splitContainerRef.current;
+    if (!container) return;
+    const rect = container.getBoundingClientRect();
+    const startX = startEvent.clientX;
+    const initPct = leftPanePct;
+    const onMove = (moveEvent: MouseEvent) => {
+      const deltaPct = ((moveEvent.clientX - startX) / Math.max(320, rect.width)) * 100;
+      setLeftPanePct(Math.max(25, Math.min(65, initPct + deltaPct)));
+    };
+    const onUp = () => {
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mouseup", onUp);
+    };
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onUp);
+  }
+
+  function startEditorHeightResize(startEvent: React.MouseEvent) {
+    startEvent.preventDefault();
+    const startY = startEvent.clientY;
+    const initH = editorHeightPx;
+    const onMove = (moveEvent: MouseEvent) => {
+      setEditorHeightPx(Math.max(260, Math.min(860, initH + (moveEvent.clientY - startY))));
+    };
+    const onUp = () => {
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mouseup", onUp);
+    };
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onUp);
+  }
   const [stdin, setStdin] = useState("");
   const [copiedInput, setCopiedInput] = useState(false);
   const [copiedOutput, setCopiedOutput] = useState(false);
@@ -189,15 +231,21 @@ export default function SimulationProblemDetailPage() {
   }
 
   async function handleSubmit() {
-    if (!problem) return;
+    if (!problem || running || submitting) return;
     setSubmitting(true);
     setError(null);
     setVerdictMsg(null);
     try {
       const res = await submitSimulationSolution(problem.code, { language, code });
-      setVerdictMsg(
-        `Submission ${res.status}! Rank & contest standings updated.`,
-      );
+      if (res.status === "ACCEPTED") {
+        setVerdictMsg(
+          `Accepted! (${res.passedCount}/${Math.max(1, res.totalCount)} passed) — Rank & contest standings updated.`,
+        );
+      } else {
+        setError(
+          `Submission verdict: ${res.status} (${res.passedCount}/${Math.max(1, res.totalCount)} passed). Check your logic or run custom input.`,
+        );
+      }
       const refreshed = await getSimulationProblem(problem.code);
       setProblem(refreshed);
     } catch (err) {
@@ -308,9 +356,15 @@ export default function SimulationProblemDetailPage() {
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-12">
+      <div
+        ref={splitContainerRef}
+        className="flex flex-col gap-5 lg:flex-row lg:items-start lg:gap-0"
+      >
         {/* Left: Statement, Diagram & Constraints */}
-        <section className="space-y-4 rounded-2xl border border-border bg-surface-solid p-5 lg:col-span-5">
+        <section
+          style={{ ["--sim-left-w" as string]: `${leftPanePct}%` }}
+          className="space-y-4 rounded-2xl border border-border bg-surface-solid p-5 lg:w-[var(--sim-left-w)] lg:shrink-0"
+        >
           <div>
             <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
               <span className="rounded-md bg-accent-soft px-2 py-0.5 text-accent">
@@ -444,12 +498,23 @@ export default function SimulationProblemDetailPage() {
           </div>
         </section>
 
+        {/* LeetCode-style Horizontal Resizer */}
+        <div
+          role="separator"
+          aria-orientation="vertical"
+          title="Drag to resize panel width"
+          onMouseDown={startHorizontalResize}
+          className="group hidden w-3 shrink-0 cursor-col-resize items-center justify-center self-stretch lg:flex"
+        >
+          <span className="h-16 w-1 rounded-full bg-border transition group-hover:bg-accent" />
+        </div>
+
         {/* Right: Code Editor & Submit */}
         <section
           className={
             isEditorFullscreen
               ? "fixed inset-0 z-50 flex min-w-0 flex-col bg-surface p-5 shadow-lg"
-              : "flex min-w-0 flex-col rounded-2xl border border-border bg-surface p-5 lg:col-span-7"
+              : "flex min-w-0 flex-1 flex-col rounded-2xl border border-border bg-surface p-5"
           }
         >
           <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
@@ -466,21 +531,98 @@ export default function SimulationProblemDetailPage() {
             </select>
 
             <div className="flex flex-wrap items-center gap-2">
+              <div className="inline-flex items-center rounded-md border border-border bg-surface-solid text-[11px]">
+                <Tooltip label="Decrease font size">
+                  <button
+                    type="button"
+                    aria-label="Decrease editor font size"
+                    onClick={() => setEditorFontSize((s) => Math.max(12, s - 1))}
+                    className="px-1.5 py-1 text-muted transition hover:bg-surface-muted hover:text-foreground"
+                  >
+                    A-
+                  </button>
+                </Tooltip>
+                <span className="border-x border-border px-1.5 py-1 font-mono text-muted tabular-nums">
+                  {editorFontSize}px
+                </span>
+                <Tooltip label="Increase font size">
+                  <button
+                    type="button"
+                    aria-label="Increase editor font size"
+                    onClick={() => setEditorFontSize((s) => Math.min(20, s + 1))}
+                    className="px-1.5 py-1 text-muted transition hover:bg-surface-muted hover:text-foreground"
+                  >
+                    A+
+                  </button>
+                </Tooltip>
+              </div>
+
               <FormatDocumentButton
                 value={code}
                 language={language}
                 onFormat={(formatted) => setCode(formatted)}
                 editorRef={editorInstanceRef}
                 disabled={running || submitting}
-                size="md"
+                size="sm"
               />
-              <button
-                type="button"
-                onClick={() => setIsEditorFullscreen((v) => !v)}
-                className="rounded-xl border border-border bg-background px-3.5 py-2 text-xs font-semibold text-foreground hover:bg-surface-muted"
-              >
-                {isEditorFullscreen ? "Exit Full Page" : "Full Page"}
-              </button>
+              <CopyButton value={code} ariaLabel="Copy code" size="sm" />
+              <Tooltip label={isEditorFullscreen ? "Exit Full Page" : "Full Page"}>
+                <button
+                  type="button"
+                  aria-label={isEditorFullscreen ? "Exit Full Page" : "Full Page"}
+                  onClick={() => setIsEditorFullscreen((v) => !v)}
+                  className="inline-flex size-7 items-center justify-center rounded-lg border border-border bg-surface-solid text-muted transition hover:border-border-strong hover:bg-surface-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                >
+                  <Icon name={isEditorFullscreen ? "minimize" : "maximize"} size={13} />
+                </button>
+              </Tooltip>
+              {confirmReset ? (
+                <div className="inline-flex items-center gap-1 rounded-md border border-danger/30 bg-danger/10 px-2 py-0.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const starter = SIMULATION_TEMPLATES[language] ?? "";
+                      codeByLangRef.current[language] = starter;
+                      setCode(starter);
+                      setRunResult(null);
+                      setError(null);
+                      setVerdictMsg(null);
+                      setConfirmReset(false);
+                    }}
+                    disabled={running || submitting}
+                    className="text-[11px] font-semibold text-danger hover:underline"
+                  >
+                    Confirm
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmReset(false)}
+                    className="text-[11px] text-muted hover:text-foreground"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              ) : (
+                <Tooltip label="Reset code">
+                  <button
+                    type="button"
+                    aria-label="Reset code"
+                    onClick={() => {
+                      const starter = SIMULATION_TEMPLATES[language] ?? "";
+                      if (code !== starter) {
+                        setConfirmReset(true);
+                      } else {
+                        codeByLangRef.current[language] = starter;
+                        setCode(starter);
+                      }
+                    }}
+                    disabled={running || submitting}
+                    className="inline-flex size-7 items-center justify-center rounded-lg border border-border bg-surface-solid text-muted transition hover:border-border-strong hover:bg-surface-muted hover:text-foreground disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  >
+                    <Icon name="refresh" size={13} />
+                  </button>
+                </Tooltip>
+              )}
               <button
                 type="button"
                 disabled={running || submitting}
@@ -512,14 +654,15 @@ export default function SimulationProblemDetailPage() {
           )}
 
           <div
+            style={!isEditorFullscreen ? { height: `${editorHeightPx}px` } : undefined}
             className={
               isEditorFullscreen
                 ? "min-w-0 flex-1 overflow-hidden rounded-xl border border-border bg-background"
-                : "min-h-[540px] min-w-0 flex-1 overflow-hidden rounded-xl border border-border bg-background"
+                : "min-w-0 overflow-hidden rounded-xl border border-border bg-background"
             }
           >
             <MonacoEditor
-              height={isEditorFullscreen ? "calc(100vh - 120px)" : "540px"}
+              height={isEditorFullscreen ? "calc(100vh - 120px)" : `${editorHeightPx}px`}
               language={language === "cpp" ? "cpp" : language}
               value={code}
               onChange={(v) => setCode(v ?? "")}
@@ -536,7 +679,7 @@ export default function SimulationProblemDetailPage() {
               theme={isDarkTheme ? ANTIGRAVITY_DARK_THEME_NAME : ANTIGRAVITY_LIGHT_THEME_NAME}
               options={{
                 minimap: { enabled: false },
-                fontSize: 14,
+                fontSize: editorFontSize,
                 lineHeight: 22,
                 wordWrap: "on",
                 wrappingIndent: "indent",
@@ -547,6 +690,19 @@ export default function SimulationProblemDetailPage() {
               }}
             />
           </div>
+
+          {!isEditorFullscreen && (
+            <div
+              role="separator"
+              aria-orientation="horizontal"
+              title="Drag to resize editor height (double-click to reset)"
+              onMouseDown={startEditorHeightResize}
+              onDoubleClick={() => setEditorHeightPx(540)}
+              className="group mt-1.5 flex h-2.5 cursor-row-resize items-center justify-center rounded-md transition hover:bg-accent/10"
+            >
+              <span className="h-0.5 w-12 rounded-full bg-border-strong transition group-hover:bg-accent" />
+            </div>
+          )}
 
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             <div className="flex flex-col gap-1.5">

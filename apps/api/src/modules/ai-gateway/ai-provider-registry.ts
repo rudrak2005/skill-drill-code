@@ -29,15 +29,15 @@ export type ProviderEndpointConfig = {
 };
 
 export const TASK_PROVIDER_ROUTING: Record<AiTaskType, AiProviderKey[]> = {
-  research_extraction: ["gemini", "groq", "openrouter", "primary", "mistral"],
-  variant_generation: ["gemini", "mistral", "openrouter", "primary", "groq"],
-  difficulty_classification: ["groq", "gemini", "openrouter", "cloudflare", "primary"],
-  subject_classification: ["groq", "cloudflare", "gemini", "openrouter", "primary"],
-  duplicate_detection: ["voyage", "cloudflare", "gemini", "groq", "primary"],
-  sql_generation: ["gemini", "mistral", "openrouter", "groq", "primary"],
-  engineering_lab: ["gemini", "openrouter", "mistral", "primary", "groq"],
-  editorial_review: ["gemini", "mistral", "openrouter", "primary"],
-  default: ["primary", "openrouter", "mistral", "groq", "cloudflare", "gemini"],
+  research_extraction: ["groq", "openrouter", "gemini", "primary", "mistral"],
+  variant_generation: ["groq", "openrouter", "gemini", "mistral", "primary"],
+  difficulty_classification: ["groq", "openrouter", "gemini", "cloudflare", "primary"],
+  subject_classification: ["groq", "openrouter", "cloudflare", "gemini", "primary"],
+  duplicate_detection: ["voyage", "groq", "openrouter", "cloudflare", "gemini", "primary"],
+  sql_generation: ["groq", "openrouter", "gemini", "mistral", "primary"],
+  engineering_lab: ["groq", "openrouter", "gemini", "mistral", "primary"],
+  editorial_review: ["groq", "openrouter", "gemini", "mistral", "primary"],
+  default: ["groq", "openrouter", "gemini", "mistral", "cloudflare", "primary"],
 };
 
 function sanitizeBaseUrl(raw: string): string {
@@ -63,7 +63,13 @@ export function readAllProviderConfigs(): ProviderEndpointConfig[] {
   const primarySupported = ["openai", "openai-compatible", "gemini", "groq", "openrouter", "mistral"].includes(primaryProvider);
   const primaryKey = (process.env.AI_API_KEY ?? "").trim();
   const primaryModel = (process.env.AI_MODEL ?? "").trim();
-  const primaryBaseUrl = sanitizeBaseUrl(process.env.AI_BASE_URL ?? "https://api.openai.com/v1");
+  const rawPrimaryBaseUrl = (process.env.AI_BASE_URL ?? "").trim();
+  const primaryBaseUrl = sanitizeBaseUrl(rawPrimaryBaseUrl || "https://api.openai.com/v1");
+  const primaryLooksMismatchedOpenAi =
+    !rawPrimaryBaseUrl &&
+    primaryBaseUrl === "https://api.openai.com/v1" &&
+    Boolean(primaryKey) &&
+    !primaryKey.startsWith("sk-");
 
   const geminiKey = (process.env.GEMINI_API_KEY ?? "").trim();
   const groqKey = (process.env.GROQ_API_KEY ?? "").trim();
@@ -92,7 +98,7 @@ export function readAllProviderConfigs(): ProviderEndpointConfig[] {
       providerKey: "groq",
       displayName: "GroqCloud",
       apiKey: groqKey,
-      model: (process.env.GROQ_MODEL ?? "llama-3.3-70b-versatile").trim(),
+      model: (process.env.GROQ_MODEL ?? "openai/gpt-oss-20b").trim(),
       baseUrl: sanitizeBaseUrl(process.env.GROQ_BASE_URL ?? "https://api.groq.com/openai/v1"),
       configured: Boolean(groqKey),
     },
@@ -100,7 +106,7 @@ export function readAllProviderConfigs(): ProviderEndpointConfig[] {
       providerKey: "openrouter",
       displayName: "OpenRouter",
       apiKey: openrouterKey,
-      model: (process.env.OPENROUTER_MODEL ?? "meta-llama/llama-3.3-70b-instruct:free").trim(),
+      model: (process.env.OPENROUTER_MODEL ?? "openrouter/free").trim(),
       baseUrl: sanitizeBaseUrl(process.env.OPENROUTER_BASE_URL ?? "https://openrouter.ai/api/v1"),
       configured: Boolean(openrouterKey),
       extraHeaders: {
@@ -138,7 +144,13 @@ export function readAllProviderConfigs(): ProviderEndpointConfig[] {
       apiKey: primaryKey,
       model: primaryModel,
       baseUrl: primaryBaseUrl,
-      configured: Boolean(primarySupported && primaryKey && primaryModel && primaryBaseUrl),
+      configured: Boolean(
+        primarySupported &&
+          primaryKey &&
+          primaryModel &&
+          primaryBaseUrl &&
+          !primaryLooksMismatchedOpenAi,
+      ),
     },
   ];
 }

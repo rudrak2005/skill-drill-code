@@ -179,127 +179,174 @@ export function DailyChallengeClient() {
   }
 
   return (
-    <section className="mx-auto max-w-6xl space-y-7">
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <section className="mx-auto max-w-6xl space-y-6 pb-8">
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">Daily practice</p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight">Daily Challenge</h1>
-          <p className="mt-2 text-sm leading-6 text-muted">
-            One focused problem a day. Build consistency across topics and difficulty levels.
+          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+            Daily Challenge
+          </h1>
+          <p className="mt-1 text-sm text-muted">
+            {dateLabel(today.date)} (UTC) · One focused problem a day to build consistency.
           </p>
-          <p className="mt-2 text-sm font-medium">Challenge date: {dateLabel(today.date)} (UTC)</p>
         </div>
-        <Link href="/problems" className="inline-flex w-fit items-center justify-center rounded-xl border border-border bg-surface px-4 py-2.5 text-sm font-semibold transition hover:bg-surface-muted">
-          Browse all problems <span aria-hidden="true" className="ml-2">→</span>
+        <Link
+          href="/problems"
+          className="inline-flex w-fit items-center justify-center rounded-xl border border-border bg-surface px-4 py-2 text-sm font-semibold text-foreground transition hover:bg-surface-muted"
+        >
+          Browse All Problems <span aria-hidden="true" className="ml-1.5">→</span>
         </Link>
       </header>
 
       <div className="grid gap-4 sm:grid-cols-3">
         <article className="rounded-2xl border border-border bg-surface p-5 shadow-sm">
-          <p className="text-sm font-medium text-muted">Current streak</p>
-          <p className="mt-2 text-3xl font-bold tabular-nums">{today.streak.current}</p>
-          <p className="mt-1 text-xs text-muted">Consecutive completed challenge days</p>
+          <p className="text-xs font-medium text-muted">Current Streak</p>
+          <div className="mt-2 flex items-baseline gap-2">
+            <p className="text-2xl font-bold tabular-nums text-foreground">
+              {today.streak.current}d
+            </p>
+            <span className="text-xs text-muted">Consecutive days</span>
+          </div>
         </article>
         <article className="rounded-2xl border border-border bg-surface p-5 shadow-sm">
-          <p className="text-sm font-medium text-muted">Longest streak</p>
-          <p className="mt-2 text-3xl font-bold tabular-nums">{today.streak.longest}</p>
-          <p className="mt-1 text-xs text-muted">Your personal best</p>
+          <p className="text-xs font-medium text-muted">Longest Streak</p>
+          <div className="mt-2 flex items-baseline gap-2">
+            <p className="text-2xl font-bold tabular-nums text-foreground">
+              {today.streak.longest}d
+            </p>
+            <span className="text-xs text-muted">Personal best</span>
+          </div>
         </article>
         <article className="rounded-2xl border border-border bg-surface p-5 shadow-sm">
-          <p className="text-sm font-medium text-muted">Today&apos;s status</p>
-          <p className={`mt-2 text-xl font-bold ${today.completed ? "text-emerald-600 dark:text-emerald-300" : "text-muted"}`}>
-            {today.completed ? "Completed" : "Not completed yet"}
+          <p className="text-xs font-medium text-muted">Today&apos;s Status</p>
+          <p
+            className={`mt-2 text-lg font-bold ${today.completed ? "text-emerald-600 dark:text-emerald-400" : "text-foreground"}`}
+          >
+            {today.completed ? "Completed" : "Not Completed"}
           </p>
-          <p className="mt-1 text-xs text-muted">Only an Accepted submission counts.</p>
         </article>
       </div>
 
-      <article className="overflow-hidden rounded-3xl border border-border bg-surface shadow-sm">
-        <div className="border-b border-border bg-surface-muted/50 p-5 sm:p-7">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full bg-accent-soft px-3 py-1 text-xs font-semibold text-accent">
-              {difficultyLabel(today.challenge.difficulty)}
-            </span>
-            {today.challenge.topicName && (
-              <span className="rounded-full border border-border px-3 py-1 text-xs font-medium text-muted">
-                {today.challenge.topicName}
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.7fr)_minmax(280px,1fr)]">
+        <article className="flex flex-col justify-between overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
+          <div className="p-5 sm:p-6">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="rounded-full border border-red-500/30 bg-red-500/10 px-2.5 py-0.5 text-xs font-semibold text-red-700 dark:text-red-300">
+                {difficultyLabel(today.challenge.difficulty)}
               </span>
+              {today.challenge.topicName && (
+                <span className="rounded-full border border-border bg-surface-muted px-2.5 py-0.5 text-xs font-medium text-muted">
+                  {today.challenge.topicName}
+                </span>
+              )}
+              <span
+                className={`ml-auto rounded-full px-2.5 py-0.5 text-xs font-semibold ${today.completed ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300" : "bg-amber-500/10 text-amber-700 dark:text-amber-300"}`}
+              >
+                {today.completed ? "✓ Completed" : "In Progress"}
+              </span>
+            </div>
+
+            <h2 className="mt-4 text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+              {today.challenge.title}
+            </h2>
+
+            <div className="mt-3 text-sm text-muted">
+              <ProblemStatementRenderer
+                content={
+                  today.challenge.statement.length > 900
+                    ? `${today.challenge.statement.slice(0, 900).trimEnd()}…`
+                    : today.challenge.statement
+                }
+              />
+            </div>
+
+            {today.challenge.topics.length > 0 && (
+              <div className="mt-4 flex flex-wrap gap-1.5" role="region" aria-label="Problem topics">
+                {today.challenge.topics.map((topic) => (
+                  <span
+                    key={topic.slug}
+                    className="rounded-lg border border-border bg-surface-muted px-2.5 py-0.5 text-xs text-muted"
+                  >
+                    {topic.name}
+                  </span>
+                ))}
+              </div>
             )}
-            <span className={`ml-auto rounded-full px-3 py-1 text-xs font-semibold ${today.completed ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300" : "bg-amber-500/10 text-amber-700 dark:text-amber-300"}`}>
-              {today.completed ? "✓ Completed" : "In progress"}
+          </div>
+
+          <div className="flex flex-col gap-3 border-t border-border bg-surface-muted/30 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+            <p className="text-xs text-muted">
+              Plan your approach and constraints before writing code.
+            </p>
+            <Link
+              href={`/problems/${encodeURIComponent(today.challenge.slug)}`}
+              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-white transition hover:brightness-110"
+            >
+              <span aria-hidden="true">▶</span>
+              {today.completed ? "Review Solution" : "Solve Challenge"}
+            </Link>
+          </div>
+        </article>
+
+        <section
+          className="flex flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-sm"
+          aria-labelledby="challenge-history-heading"
+        >
+          <div className="flex items-center justify-between gap-2 border-b border-border px-5 py-4">
+            <h2 id="challenge-history-heading" className="text-base font-semibold text-foreground">
+              Recent History
+            </h2>
+            <span className="text-xs text-muted">
+              Showing 7 of {history?.data.length ?? 0} days
             </span>
           </div>
-          <h2 className="mt-4 text-2xl font-bold tracking-tight">{today.challenge.title}</h2>
-          <div className="mt-3 text-muted">
-            <ProblemStatementRenderer
-              content={
-                today.challenge.statement.length > 900
-                  ? `${today.challenge.statement.slice(0, 900).trimEnd()}…`
-                  : today.challenge.statement
-              }
-            />
-          </div>
-          {today.challenge.topics.length > 0 && (
-            <div className="mt-4 flex flex-wrap gap-2" role="region" aria-label="Problem topics">
-              {today.challenge.topics.map((topic) => (
-                <span key={topic.slug} className="rounded-lg border border-border px-2.5 py-1 text-xs text-muted">
-                  {topic.name}
-                </span>
+
+          {historyError ? (
+            <p role="status" className="p-5 text-sm text-muted">
+              History is temporarily unavailable: {historyError}
+            </p>
+          ) : history && history.data.length > 0 ? (
+            <div className="max-h-[410px] divide-y divide-border overflow-y-auto">
+              {history.data.map((entry, idx) => (
+                <div
+                  key={entry.date}
+                  className="flex items-center justify-between gap-3 px-5 py-3.5 transition hover:bg-surface-muted/30"
+                >
+                  <div className="min-w-0">
+                    <Link
+                      href={`/problems/${encodeURIComponent(entry.problem.slug)}`}
+                      className="block truncate text-sm font-semibold text-foreground hover:text-accent"
+                    >
+                      {entry.problem.title}
+                    </Link>
+                    <p className="mt-0.5 text-xs text-muted">
+                      {dateLabel(entry.date)} · {difficultyLabel(entry.problem.difficulty)}
+                    </p>
+                  </div>
+                  <span
+                    className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                      entry.completed
+                        ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                        : idx === 0 && entry.date.slice(0, 10) === today.date.slice(0, 10)
+                          ? "bg-amber-500/10 text-amber-700 dark:text-amber-300"
+                          : "bg-surface-muted text-muted"
+                    }`}
+                  >
+                    {entry.completed
+                      ? "✓ Completed"
+                      : idx === 0 && entry.date.slice(0, 10) === today.date.slice(0, 10)
+                        ? "Today"
+                        : "Missed"}
+                  </span>
+                </div>
               ))}
             </div>
+          ) : (
+            <div className="p-6 text-sm text-muted">
+              Your allocated challenge history will appear here as daily challenges are created.
+            </div>
           )}
-        </div>
-        <div className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-7">
-          <p className="max-w-xl text-sm leading-6 text-muted">
-            Try to understand the constraints and plan the approach before writing code. The challenge stays the same for everyone for this date.
-          </p>
-          <Link href={`/problems/${encodeURIComponent(today.challenge.slug)}`} className="inline-flex shrink-0 items-center justify-center rounded-xl bg-accent px-5 py-3 text-sm font-semibold text-white transition hover:brightness-110">
-            {today.completed ? "Review solution" : "Solve challenge"} <span aria-hidden="true" className="ml-2">→</span>
-          </Link>
-        </div>
-      </article>
-
-      <section className="space-y-4" aria-labelledby="challenge-history-heading">
-        <header className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">Consistency</p>
-            <h2 id="challenge-history-heading" className="mt-1 text-xl font-bold">Challenge history</h2>
-          </div>
-          <p className="text-sm text-muted">Latest {history?.data.length ?? 0} allocated days</p>
-        </header>
-
-        {historyError ? (
-          <p role="status" className="rounded-xl border border-border bg-surface p-4 text-sm text-muted">History is temporarily unavailable: {historyError}</p>
-        ) : history && history.data.length > 0 ? (
-          <div className="overflow-hidden rounded-2xl border border-border bg-surface">
-            {history.data.map((entry) => (
-              <div key={entry.date} className="flex flex-col gap-3 border-b border-border p-4 last:border-b-0 sm:flex-row sm:items-center">
-                <div className="min-w-28">
-                  <p className="text-sm font-semibold">{dateLabel(entry.date)}</p>
-                  <p className="mt-1 text-xs text-muted">{entry.problem.topicName ?? difficultyLabel(entry.problem.difficulty)}</p>
-                </div>
-                <div className="min-w-0 flex-1">
-                  <Link href={`/problems/${encodeURIComponent(entry.problem.slug)}`} className="font-medium hover:text-accent">
-                    {entry.problem.title}
-                  </Link>
-                  <p className="mt-1 text-xs text-muted">{difficultyLabel(entry.problem.difficulty)}</p>
-                </div>
-                <span className={`w-fit rounded-full px-3 py-1 text-xs font-semibold ${entry.completed ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300" : "bg-surface-muted text-muted"}`}>
-                  {entry.completed ? "✓ Completed" : "Not completed"}
-                </span>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className="rounded-2xl border border-border bg-surface p-6 text-sm text-muted">
-            Your allocated challenge history will appear here as daily challenges are created.
-          </div>
-        )}
-      </section>
-
-      <p className="text-xs leading-5 text-muted">
-        Daily allocation and streak dates use UTC. Completion is recorded once per user and challenge date, based on an Accepted submission for that day&apos;s assigned problem.
-      </p>
+        </section>
+      </div>
     </section>
   );
 }

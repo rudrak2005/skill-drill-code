@@ -367,33 +367,28 @@ export function ProblemsClient({
   }
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-7 pb-12">
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className="mx-auto w-full max-w-6xl space-y-6 pb-10">
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
-            Practice
-          </p>
-
-          <h1 className="mt-3 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
             Problem Library
           </h1>
 
-          <p className="mt-3 max-w-2xl text-sm leading-6 text-muted sm:text-base">
-            Explore coding challenges, practise your problem-solving
-            skills, and build consistency one problem at a time.
+          <p className="mt-1 max-w-2xl text-sm text-muted">
+            Explore coding challenges, practice your problem-solving skills, and build consistency.
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
-          <div className="rounded-xl border border-border bg-surface px-4 py-3">
+        <div className="flex items-center gap-2.5">
+          <div className="rounded-xl border border-border bg-surface px-4 py-2.5 shadow-sm">
             <p className="text-xs text-muted">Solved</p>
-            <p className="mt-1 text-2xl font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">
+            <p className="mt-0.5 text-xl font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
               {loading ? "—" : solvedSlugs.size}
             </p>
           </div>
-          <div className="rounded-xl border border-border bg-surface px-4 py-3">
+          <div className="rounded-xl border border-border bg-surface px-4 py-2.5 shadow-sm">
             <p className="text-xs text-muted">Published</p>
-            <p className="mt-1 text-2xl font-semibold tabular-nums">
+            <p className="mt-0.5 text-xl font-bold tabular-nums text-foreground">
               {loading ? "—" : pagination.total.toLocaleString()}
             </p>
           </div>
