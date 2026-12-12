@@ -200,7 +200,7 @@ export function GuestLanding({
                       </span>
                     </div>
                     <pre className="mt-2 overflow-x-auto font-mono text-[10px] leading-4 text-foreground">
-{`// 101 Verified Problems
+{`// ${highlights?.stats?.totalProblems ?? 606} Verified Problems
 int solve(vector<int>& a) {
   return binarySearch(a);
 }`}
@@ -223,16 +223,16 @@ int solve(vector<int>& a) {
                   <div className="w-full max-w-[330px] -rotate-2 rounded-2xl border-2 border-accent/60 bg-surface p-3.5 shadow-[0_14px_34px_rgba(15,23,42,0.10)] transition duration-300 hover:rotate-0">
                     <div className="mb-2 flex items-center justify-between text-[10px] font-semibold">
                       <span className="text-accent">PROBLEM LIST MATRIX</span>
-                      <span className="text-muted">101 Live</span>
+                      <span className="text-muted">{highlights?.stats?.totalProblems ?? 606} Live</span>
                     </div>
                     <div className="grid grid-cols-3 gap-2">
                       {[
                         { name: "Rookie", sub: "18" },
                         { name: "Core", sub: "20" },
                         { name: "Elite", sub: "22" },
-                        { name: "Apex", sub: "16" },
-                        { name: "DSA Hub", sub: "101", active: true },
-                        { name: "Quantum", sub: "14" },
+                        { name: "Apex", sub: "97" },
+                        { name: "DSA Hub", sub: String(highlights?.stats?.totalProblems ?? 606), active: true },
+                        { name: "Quantum", sub: "45" },
                         { name: "Arrays", sub: "26+" },
                         { name: "Trees", sub: "15+" },
                         { name: "Graphs", sub: "10" },
@@ -294,7 +294,7 @@ int solve(vector<int>& a) {
               </h1>
 
               <p className="text-sm leading-7 text-muted">
-                Solve {highlights?.stats?.totalProblems ?? 101} pattern-verified
+                Solve {highlights?.stats?.totalProblems ?? 606} pattern-verified
                 DSA problems across 6 tiers, practice SQL &amp; DBMS labs, join
                 rated contests, and learn with an integrated AI coach.
               </p>

@@ -313,11 +313,19 @@ export function SqlWorkspaceClient() {
   }
 
   if (viewMode === "library") {
+    const normalizeSqlTopic = (raw: string) => {
+      const lower = raw.trim().toLowerCase();
+      if (lower === "filtering & joins" || lower === "joins") return "JOINs";
+      if (lower === "aggregations & group by" || lower === "aggregation & group by") {
+        return "Aggregation & GROUP BY";
+      }
+      return raw.trim();
+    };
     const libraryItems: LibraryChallengeItem[] = challenges.map((c, idx) => ({
       id: c.slug,
       code: `SQL-${String(idx + 1).padStart(2, "0")}`,
       title: c.title,
-      topic: c.topic,
+      topic: normalizeSqlTopic(c.topic),
       difficulty: c.difficulty,
       summary: c.description,
       solved: c.solved,

@@ -72,6 +72,7 @@ export interface RecommendationItem {
   problemTitle: string;
   difficulty: string;
   targetTopicSlug?: string;
+  targetTopicName?: string;
 }
 
 export interface GamificationPayload {

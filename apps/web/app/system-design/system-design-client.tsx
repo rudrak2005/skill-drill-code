@@ -209,7 +209,7 @@ export function SystemDesignClient() {
     width: 1400,
     height: 820,
   });
-  const [zoomPercent, setZoomPercent] = useState<number>(100);
+  const [zoomPercent, setZoomPercent] = useState<number>(85);
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const [connectSourceId, setConnectSourceId] = useState<string | null>(null);
   const [draggingNodeId, setDraggingNodeId] = useState<string | null>(null);
@@ -1152,11 +1152,12 @@ export function SystemDesignClient() {
                     <button
                       key={item.type}
                       type="button"
+                      title={item.label}
                       onClick={() => addComponent(item)}
-                      className="flex items-center justify-between rounded-xl border border-border bg-background/40 px-2.5 py-2 text-left text-xs font-medium text-foreground transition hover:border-accent/50 hover:bg-surface-muted"
+                      className="flex items-center justify-between gap-1 rounded-xl border border-border bg-background/40 px-2.5 py-2 text-left text-xs font-medium text-foreground transition hover:border-accent/50 hover:bg-surface-muted"
                     >
-                      <span className="truncate">{item.label}</span>
-                      <span className="ml-1 shrink-0 text-[10px] text-muted">+</span>
+                      <span className="leading-tight break-words">{item.label}</span>
+                      <span className="shrink-0 text-[10px] text-muted">+</span>
                     </button>
                   ))}
                 </div>

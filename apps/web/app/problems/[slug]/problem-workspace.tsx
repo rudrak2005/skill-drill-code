@@ -799,15 +799,23 @@ export function ProblemWorkspace({
       }
 
       const successful = result.verdict === "ACCEPTED";
+      const hasStdout = Boolean((result.stdout ?? "").trim());
       setOutput({
         mode: successful ? "success" : "error",
         operation,
-        title: formatVerdict(result.verdict),
+        title:
+          operation === "run" && successful
+            ? hasStdout
+              ? "Executed"
+              : "Finished (No Output)"
+            : formatVerdict(result.verdict),
         verdict: result.verdict,
         detail:
           operation === "run"
             ? successful
-              ? "Execution completed."
+              ? hasStdout
+                ? "Execution completed."
+                : "Program exited with 0 and produced no output."
               : formatVerdict(result.verdict)
             : "Submission evaluation complete.",
         stdout: result.stdout ?? "",
@@ -909,11 +917,11 @@ export function ProblemWorkspace({
       aria-labelledby="workspace-output-heading"
       className="flex flex-col gap-2.5 rounded-xl border border-border bg-surface p-3.5 shadow-xs"
     >
-      <div className="flex items-center justify-between gap-2">
-        <span id="workspace-output-heading" className="text-sm font-semibold text-foreground">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span id="workspace-output-heading" className="min-w-0 text-sm font-semibold text-foreground">
           {output.operation === "submit" ? "Judge Verdict" : "Run Output"}
         </span>
-        <div className="flex items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-1.5">
           {busy !== null && activeExecutionId && (
             <button
               type="button"
@@ -924,7 +932,7 @@ export function ProblemWorkspace({
               {cancelling ? "Cancelling..." : "Cancel"}
             </button>
           )}
-          <span className={`max-w-[160px] truncate rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${badgeClass}`}>
+          <span className={`shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${badgeClass}`}>
             {badgeText}
           </span>
         </div>
@@ -1444,16 +1452,6 @@ export function ProblemWorkspace({
             >
               {formattedTimer}
             </div>
-            <Tooltip label={isDarkTheme ? "Light mode" : "Dark mode"}>
-              <button
-                type="button"
-                onClick={toggleTheme}
-                aria-label="Toggle dark mode"
-                className="inline-flex size-8 items-center justify-center rounded-lg text-muted transition hover:bg-surface-muted hover:text-foreground"
-              >
-                <Icon name={isDarkTheme ? "sun" : "moon"} size={16} />
-              </button>
-            </Tooltip>
           </div>
         </aside>
 

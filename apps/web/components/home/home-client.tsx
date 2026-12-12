@@ -725,9 +725,11 @@ export function HomeClient() {
               <div className="min-w-0">
                 <h3 className="text-sm font-bold text-foreground">Recommended for You</h3>
                 <p className="truncate text-xs text-muted">
-                  {aiInsight.weakestTopic
-                    ? `Focus on ${aiInsight.weakestTopic.name} to close your weakest topic gap.`
-                    : aiInsight.suggestion}
+                  {recommendations[0]?.targetTopicName
+                    ? `Focus on ${recommendations[0].targetTopicName} to close your topic gap.`
+                    : aiInsight.weakestTopic
+                      ? `Focus on ${aiInsight.weakestTopic.name} to close your weakest topic gap.`
+                      : aiInsight.suggestion}
                 </p>
               </div>
               <Link
@@ -750,11 +752,11 @@ export function HomeClient() {
                     href={`/problems/${rec.problemSlug}`}
                     className="flex items-center justify-between gap-2 rounded-lg border border-border bg-surface-muted/50 px-3 py-1.5 transition hover:border-accent/50 hover:bg-surface-muted"
                   >
-                    <div className="min-w-0">
-                      <p className="truncate text-[13px] font-semibold text-foreground">
+                    <div className="min-w-0 py-0.5">
+                      <p className="truncate text-[13px] font-semibold leading-snug text-foreground">
                         {rec.problemTitle}
                       </p>
-                      <p className="truncate text-xs text-muted">{rec.reason}</p>
+                      <p className="truncate text-xs leading-snug text-muted">{rec.reason}</p>
                     </div>
                     <span
                       className={`shrink-0 rounded-full border px-2 py-0.5 text-xs font-semibold ${difficultyBadgeClass(
@@ -797,9 +799,9 @@ export function HomeClient() {
                           : "border-border bg-surface-muted/50 hover:bg-surface-muted"
                       }`}
                     >
-                      <div className="min-w-0">
+                      <div className="min-w-0 py-0.5">
                         <p
-                          className={`truncate text-[13px] font-semibold ${
+                          className={`truncate text-[13px] font-semibold leading-snug ${
                             isAc
                               ? "text-emerald-700 dark:text-emerald-300"
                               : isErr

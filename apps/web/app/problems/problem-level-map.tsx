@@ -155,7 +155,9 @@ export function ProblemLevelMap({
                       isSelected ? "text-accent-foreground/90" : "text-muted"
                     }`}
                   >
-                    {tierCounts?.[node.id] ?? node.count} Qs
+                    {tierCounts?.[node.id] !== undefined
+                      ? `${tierCounts[node.id]} Qs`
+                      : "—"}
                   </span>
                 </div>
 

@@ -27,10 +27,10 @@ export function Tooltip({
     let placement: "left" | "right" | "bottom" = "left";
     if (side !== "auto") {
       placement = side;
+    } else if (rect.top < 80) {
+      placement = "bottom";
     } else if (rect.left < 180) {
       placement = "right";
-    } else if (rect.top < 80) {
-      placement = "left";
     } else {
       placement = "left";
     }
@@ -68,6 +68,8 @@ export function Tooltip({
       onMouseLeave={hideTooltip}
       onFocus={showTooltip}
       onBlur={hideTooltip}
+      onPointerDown={hideTooltip}
+      onClick={hideTooltip}
     >
       <span aria-describedby={id} className="inline-flex">
         {children}

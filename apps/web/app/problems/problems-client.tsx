@@ -305,6 +305,9 @@ export function ProblemsClient({
   const [cachedTierCounts, setCachedTierCounts] = useState<
     Partial<Record<ProblemDifficulty, number>>
   >({});
+  const [totalPublishedCount, setTotalPublishedCount] = useState<number | null>(
+    null,
+  );
 
   useEffect(() => {
     if (!response || request.search || request.difficulty || request.tag) {
@@ -315,6 +318,7 @@ export function ProblemsClient({
       counts[item.difficulty] = (counts[item.difficulty] ?? 0) + 1;
     }
     setCachedTierCounts(counts);
+    setTotalPublishedCount(response.data.length);
   }, [response, request.search, request.difficulty, request.tag]);
 
   const pagination = response?.pagination ?? {
@@ -387,9 +391,17 @@ export function ProblemsClient({
             </p>
           </div>
           <div className="rounded-xl border border-border bg-surface px-4 py-2.5 shadow-sm">
-            <p className="text-xs text-muted">Published</p>
+            <p className="text-xs text-muted">
+              {request.search || request.difficulty || request.tag
+                ? "Matching"
+                : "Published"}
+            </p>
             <p className="mt-0.5 text-xl font-bold tabular-nums text-foreground">
-              {loading ? "—" : pagination.total.toLocaleString()}
+              {loading
+                ? "—"
+                : request.search || request.difficulty || request.tag
+                  ? `${problems.length.toLocaleString()}${totalPublishedCount ? ` / ${totalPublishedCount.toLocaleString()}` : ""}`
+                  : (totalPublishedCount ?? pagination.total).toLocaleString()}
             </p>
           </div>
         </div>

@@ -522,17 +522,17 @@ export function ProfileClient({ username }: { username?: string }) {
 
       {/* 8 Coding Statistics Overview */}
       <section aria-label="Coding statistics overview">
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {kpis.map((item) => (
             <div
               key={item.label}
-              className="rounded-xl border border-border bg-surface p-3"
+              className="rounded-xl border border-border bg-surface p-3.5"
             >
-              <div className="flex items-center justify-between text-muted">
-                <span className="text-[11px] font-medium truncate">
+              <div className="flex items-center justify-between gap-2 text-muted">
+                <span className="text-xs font-medium leading-tight">
                   {item.label}
                 </span>
-                <Icon name={item.icon} size={13} />
+                <Icon name={item.icon} size={13} className="shrink-0" />
               </div>
               <p className="mt-1.5 text-lg font-bold text-foreground">
                 {item.value}

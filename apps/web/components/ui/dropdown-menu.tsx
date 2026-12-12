@@ -120,9 +120,10 @@ export function DropdownMenu({
               type="button"
               role="menuitem"
               disabled={item.disabled}
+              onMouseDown={(e) => e.preventDefault()}
               onClick={() => {
-                item.onSelect();
                 setOpen(false);
+                item.onSelect();
               }}
               className={cn(
                 "flex min-h-9 w-full items-center rounded-lg px-3 text-left text-sm",

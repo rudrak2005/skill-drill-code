@@ -231,14 +231,14 @@ export function ProblemSubmissionHistory({
                 </div>
 
                 <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                  <div className="rounded-xl bg-surface-muted/60 p-3">
+                  <div className="min-w-0 rounded-xl bg-surface-muted/60 px-3.5 py-3">
                     <p className="text-xs text-muted">Language</p>
-                    <p className="mt-1 text-sm font-semibold">
+                    <p className="mt-1 truncate text-sm font-semibold">
                       {submission.language}
                     </p>
                   </div>
 
-                  <div className="rounded-xl bg-surface-muted/60 p-3">
+                  <div className="min-w-0 rounded-xl bg-surface-muted/60 px-3.5 py-3">
                     <p className="text-xs text-muted">Tests passed</p>
                     <p className="mt-1 text-sm font-semibold tabular-nums">
                       {submission.passedTestCases}/

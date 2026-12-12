@@ -288,6 +288,7 @@ export function AppShell({
   const [currentUser, setCurrentUser] =
     useState<AuthUser | null>(null);
   const [userLoaded, setUserLoaded] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   const userLoading = !userLoaded;
 
   const isAuthRoute = AUTH_ROUTES.includes(pathname);
@@ -385,7 +386,9 @@ export function AppShell({
       router.push("/login");
       return;
     }
+    if (signingOut) return;
 
+    setSigningOut(true);
     try {
       await signOut();
 
@@ -398,6 +401,8 @@ export function AppShell({
       notify("Unable to sign out. Please try again.", {
         variant: "error",
       });
+    } finally {
+      setSigningOut(false);
     }
   }
 
@@ -661,14 +666,14 @@ export function AppShell({
           </nav>
         </div>
 
-        <div className="min-w-[140px] flex-1">
+        <div className="min-w-[180px] flex-1">
           <form
             role="search"
             onSubmit={(event) => {
               event.preventDefault();
               handleSearch();
             }}
-            className="relative mx-auto max-w-[300px] xl:max-w-[400px]"
+            className="relative mx-auto w-full max-w-[340px] xl:max-w-[420px]"
           >
             <Icon
               name="search"
@@ -683,7 +688,7 @@ export function AppShell({
                 setSearchQuery(event.target.value)
               }
               placeholder="Search problems, topics..."
-              className="h-9 rounded-full bg-surface/80 pl-9 pr-3 text-xs shadow-2xs sm:pr-14"
+              className="h-9 w-full rounded-full bg-surface/80 pl-9 pr-14 text-xs shadow-2xs"
             />
 
             <span className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded-md border border-border bg-surface-muted px-1.5 py-0.5 text-[10px] text-muted sm:inline-block">
@@ -754,11 +759,15 @@ export function AppShell({
 
                   <span className="hidden text-left md:block">
                     <span className="block text-xs font-semibold leading-4">
-                      {currentUser?.username
-                        ? `@${currentUser.username}`
-                        : currentUser
-                          ? accountName
-                          : "Sign in"}
+                      {signingOut
+                        ? "Signing out..."
+                        : userLoading
+                          ? "Account..."
+                          : currentUser?.username
+                            ? `@${currentUser.username}`
+                            : currentUser
+                              ? accountName
+                              : "Sign in"}
                     </span>
                   </span>
 
@@ -773,7 +782,12 @@ export function AppShell({
                   },
                 },
                 {
-                  label: currentUser ? "Sign out" : "Sign in",
+                  label: signingOut
+                    ? "Signing out..."
+                    : currentUser
+                      ? "Sign out"
+                      : "Sign in",
+                  disabled: signingOut,
                   onSelect: () => {
                     void handleAccountAction();
                   },
@@ -980,7 +994,7 @@ export function AppShell({
       </div>
 
       {!isHomeDashboard && (
-        <footer className="border-t border-border/70 bg-surface/50 px-4 py-4 text-xs text-muted sm:px-6 lg:px-7">
+        <footer className="border-t border-border/70 bg-surface/50 px-4 py-4 pb-20 text-xs text-muted sm:px-6 lg:px-7">
           <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3">
             <span>© {new Date().getFullYear()} SkillDrillCode · Drill · Code · Grow</span>
             <nav aria-label="Footer navigation" className="flex flex-wrap items-center gap-4">
