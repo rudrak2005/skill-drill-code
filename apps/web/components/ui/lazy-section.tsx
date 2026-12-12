@@ -20,6 +20,12 @@ export function LazySection({
       return;
     }
 
+    const rect = node.getBoundingClientRect();
+    if (rect.top < window.innerHeight + 450) {
+      setVisible(true);
+      return;
+    }
+
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries.some((e) => e.isIntersecting)) {
@@ -27,10 +33,20 @@ export function LazySection({
           observer.disconnect();
         }
       },
-      { rootMargin: "250px 0px" },
+      { rootMargin: "450px 0px" },
     );
     observer.observe(node);
-    return () => observer.disconnect();
+
+    // Safety fallback so nested scroll containers never leave content stuck on skeleton.
+    const safetyTimer = window.setTimeout(() => {
+      setVisible(true);
+      observer.disconnect();
+    }, 900);
+
+    return () => {
+      window.clearTimeout(safetyTimer);
+      observer.disconnect();
+    };
   }, [visible]);
 
   return (

@@ -117,6 +117,7 @@ export default function SimulationProblemDetailPage() {
   const [running, setRunning] = useState(false);
   const [runResult, setRunResult] = useState<SimulationRunResult | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [phaseLabel, setPhaseLabel] = useState<string>("");
   const [verdictMsg, setVerdictMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -210,13 +211,20 @@ export default function SimulationProblemDetailPage() {
   async function handleRun() {
     if (!problem || running || submitting) return;
     setRunning(true);
+    setPhaseLabel("Starting...");
     setError(null);
+    setVerdictMsg(null);
     setRunResult(null);
     try {
+      const effectiveStdin = stdin.trim() ? stdin : parsedExample.sampleInput || "";
+      if (!stdin.trim() && effectiveStdin) {
+        setStdin(effectiveStdin);
+      }
       const res = await runSimulationCode(problem.code, {
         language,
         code,
-        stdin,
+        stdin: effectiveStdin,
+        onPhase: (label) => setPhaseLabel(label),
       });
       setRunResult(res);
     } catch (err) {
@@ -227,23 +235,44 @@ export default function SimulationProblemDetailPage() {
       );
     } finally {
       setRunning(false);
+      setPhaseLabel("");
     }
   }
 
   async function handleSubmit() {
     if (!problem || running || submitting) return;
     setSubmitting(true);
+    setPhaseLabel("Submitting...");
     setError(null);
     setVerdictMsg(null);
     try {
-      const res = await submitSimulationSolution(problem.code, { language, code });
+      const res = await submitSimulationSolution(problem.code, {
+        language,
+        code,
+        onPhase: (label) => setPhaseLabel(label),
+      });
+      setRunResult({
+        language,
+        verdict: res.status,
+        status: res.status,
+        output: res.output,
+        stderr: res.stderr,
+        compileOutput: res.compileOutput,
+        message:
+          res.status === "ACCEPTED"
+            ? "Accepted"
+            : `Verdict: ${res.status}`,
+        executionTimeMs: res.executionTimeMs,
+        memoryKb: null,
+        executed: true,
+      });
       if (res.status === "ACCEPTED") {
         setVerdictMsg(
-          `Accepted! (${res.passedCount}/${Math.max(1, res.totalCount)} passed) — Rank & contest standings updated.`,
+          `Accepted! (${res.passedCount}/${Math.max(1, res.totalCount)} passed · ${res.executionTimeMs} ms) — Rank & standings updated.`,
         );
       } else {
         setError(
-          `Submission verdict: ${res.status} (${res.passedCount}/${Math.max(1, res.totalCount)} passed). Check your logic or run custom input.`,
+          `Submission verdict: ${res.status} (${res.passedCount}/${Math.max(1, res.totalCount)} passed). Check Output below.`,
         );
       }
       const refreshed = await getSimulationProblem(problem.code);
@@ -256,6 +285,7 @@ export default function SimulationProblemDetailPage() {
       );
     } finally {
       setSubmitting(false);
+      setPhaseLabel("");
     }
   }
 
@@ -629,7 +659,7 @@ export default function SimulationProblemDetailPage() {
                 onClick={() => void handleRun()}
                 className="rounded-xl border border-border-strong bg-surface-muted px-4 py-2 text-xs font-semibold text-foreground transition hover:bg-border disabled:opacity-50"
               >
-                {running ? "Running..." : "Run Code"}
+                {running ? (phaseLabel || "Running...") : "Run Code"}
               </button>
               <button
                 type="button"
@@ -637,7 +667,7 @@ export default function SimulationProblemDetailPage() {
                 onClick={() => void handleSubmit()}
                 className="rounded-xl bg-accent px-5 py-2 text-xs font-semibold text-accent-foreground disabled:opacity-50"
               >
-                {submitting ? "Submitting..." : "Submit Solution"}
+                {submitting ? (phaseLabel || "Submitting...") : "Submit Solution"}
               </button>
             </div>
           </div>
@@ -733,8 +763,11 @@ export default function SimulationProblemDetailPage() {
                 )}
               </div>
               <div className="min-h-[92px] flex-1 overflow-auto rounded-xl border border-border bg-background p-2.5 font-mono text-xs text-foreground">
-                {running ? (
-                  <span className="text-muted">Running code...</span>
+                {running || submitting ? (
+                  <span className="inline-flex items-center gap-2 text-accent">
+                    <span className="size-2 animate-pulse rounded-full bg-accent" />
+                    {phaseLabel || (submitting ? "Evaluating submission..." : "Running code...")}
+                  </span>
                 ) : !runResult ? (
                   <span className="text-muted">
                     Click &quot;Run Code&quot; to test your solution against custom input.

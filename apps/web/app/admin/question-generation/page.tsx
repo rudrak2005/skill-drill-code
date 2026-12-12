@@ -439,7 +439,7 @@ export default function AdminQuestionGenerationPage() {
               <div>
                 <div className="flex flex-wrap gap-2 text-[11px] font-semibold">
                   <span className="rounded-md bg-accent-soft px-2 py-0.5 text-accent">
-                    AlgoArenaAI Original Variant
+                    SkillDrillCode Original Variant
                   </span>
                   <span className="rounded-md border border-border px-2 py-0.5 text-foreground">
                     {preview.primarySubject} · {preview.finalDifficulty}

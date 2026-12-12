@@ -38,7 +38,7 @@ export default function GeneratedQuestionsPage() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <span className="rounded-full bg-accent-soft px-3 py-1 text-[11px] font-bold text-accent">
-              AlgoArenaAI Original Variants
+              SkillDrillCode Original Variants
             </span>
             <h1 className="mt-2 text-2xl font-bold text-foreground">
               Autonomous Practice Question Bank
@@ -99,7 +99,7 @@ export default function GeneratedQuestionsPage() {
               <div>
                 <div className="flex flex-wrap items-center gap-2 text-[10px] font-semibold">
                   <span className="rounded-md bg-accent-soft px-2 py-0.5 text-accent">
-                    AlgoArenaAI Original Variant
+                    SkillDrillCode Original Variant
                   </span>
                   <span className="rounded-md border border-border px-2 py-0.5 text-foreground">
                     {q.primarySubject}

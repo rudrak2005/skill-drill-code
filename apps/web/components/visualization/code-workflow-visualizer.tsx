@@ -1,6 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { Icon } from "../ui/icons";
+import { Tooltip } from "../ui/tooltip";
 
 type FlowchartStage = "start" | "init" | "compare" | "branch" | "end";
 
@@ -138,6 +141,16 @@ export function CodeWorkflowVisualizer({
   const [sampleInput, setSampleInput] = useState(initialInput);
   const [stepIdx, setStepIdx] = useState(0);
   const [playing, setPlaying] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  useEffect(() => {
+    if (!isFullscreen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsFullscreen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isFullscreen]);
 
   const steps = useMemo(() => buildTraceSteps(customCode), [customCode]);
   const arrayPreview = useMemo(() => parseInputNumbers(sampleInput), [sampleInput]);
@@ -169,7 +182,21 @@ export function CodeWorkflowVisualizer({
   const maxVal = Math.max(1, ...arrayPreview.map((v) => Math.abs(v)));
 
   return (
-    <section className="space-y-4 rounded-2xl border border-border bg-surface p-4 sm:p-5">
+    <>
+      {isFullscreen && (
+        <div
+          aria-hidden="true"
+          onClick={() => setIsFullscreen(false)}
+          className="fixed inset-0 z-40 bg-black/50 backdrop-blur-xs"
+        />
+      )}
+      <section
+        className={
+          isFullscreen
+            ? "fixed inset-4 z-50 flex flex-col space-y-4 overflow-y-auto rounded-2xl border border-border bg-surface p-6 shadow-2xl"
+            : "space-y-4 rounded-2xl border border-border bg-surface p-4 sm:p-5"
+        }
+      >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="text-sm font-semibold text-foreground">{title}</h3>
@@ -179,6 +206,22 @@ export function CodeWorkflowVisualizer({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/visualization"
+            className="rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-semibold text-foreground transition hover:border-accent/50 hover:text-accent"
+          >
+            Launch Visual ↗
+          </Link>
+          <Tooltip label={isFullscreen ? "Exit Fullscreen" : "Fullscreen Visualizer"}>
+            <button
+              type="button"
+              aria-label={isFullscreen ? "Exit Fullscreen" : "Fullscreen Visualizer"}
+              onClick={() => setIsFullscreen((prev) => !prev)}
+              className="inline-flex size-8 items-center justify-center rounded-lg border border-border bg-background text-muted transition hover:border-accent/50 hover:bg-surface-muted hover:text-foreground"
+            >
+              <Icon name={isFullscreen ? "minimize" : "maximize"} size={14} />
+            </button>
+          </Tooltip>
           {onSyncFromEditor && (
             <button
               type="button"
@@ -580,5 +623,6 @@ export function CodeWorkflowVisualizer({
         </div>
       </div>
     </section>
+    </>
   );
 }

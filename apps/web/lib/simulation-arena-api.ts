@@ -1,6 +1,7 @@
-import type { ExecutionLanguage } from "@algoarenaai/execution-protocol";
+import type { ExecutionLanguage, ExecutionStatusEvent } from "@algoarenaai/execution-protocol";
 import { authRequest } from "./auth-api";
 import {
+  formatExecutionPhaseLabel,
   resolveExecutionStatus,
   startRunExecution,
   startSubmitExecution,
@@ -148,8 +149,14 @@ function toExecutionLanguage(raw: string): ExecutionLanguage {
 
 export async function runSimulationCode(
   codeOrSlug: string,
-  payload: { language: string; code: string; stdin?: string },
+  payload: {
+    language: string;
+    code: string;
+    stdin?: string;
+    onPhase?: (label: string) => void;
+  },
 ): Promise<SimulationRunResult> {
+  payload.onPhase?.("Queued...");
   const accepted = await startRunExecution({
     problemSlug: codeOrSlug.toLowerCase(),
     mode: "SIMULATION_RUN",
@@ -157,7 +164,11 @@ export async function runSimulationCode(
     sourceCode: payload.code,
     stdin: payload.stdin ?? "",
   });
-  const finalStatus = await resolveExecutionStatus(accepted);
+  const finalStatus = await resolveExecutionStatus(accepted, {
+    onEvent: (ev: ExecutionStatusEvent) => {
+      payload.onPhase?.(formatExecutionPhaseLabel(ev.phase));
+    },
+  });
   const res = finalStatus.result;
   return {
     language: payload.language,
@@ -178,13 +189,18 @@ export async function runSimulationCode(
 
 export async function submitSimulationSolution(
   codeOrSlug: string,
-  payload: { language: string; code: string },
+  payload: {
+    language: string;
+    code: string;
+    onPhase?: (label: string) => void;
+  },
 ) {
   const idempotencyKey =
     typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
       ? crypto.randomUUID()
       : `sim-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 
+  payload.onPhase?.("Queued...");
   const accepted = await startSubmitExecution(
     {
       problemSlug: codeOrSlug.toLowerCase(),
@@ -194,13 +210,21 @@ export async function submitSimulationSolution(
     },
     idempotencyKey,
   );
-  const finalStatus = await resolveExecutionStatus(accepted);
+  const finalStatus = await resolveExecutionStatus(accepted, {
+    onEvent: (ev: ExecutionStatusEvent) => {
+      payload.onPhase?.(formatExecutionPhaseLabel(ev.phase));
+    },
+  });
   const res = finalStatus.result;
   return {
     id: res?.submissionId ?? finalStatus.executionId,
     status: res?.verdict ?? finalStatus.status,
     passedCount: res?.passedTests ?? 0,
     totalCount: res?.totalTests ?? 0,
+    executionTimeMs: res?.executionTimeMs ?? 0,
+    compileOutput: res?.compileOutput ?? "",
+    stderr: res?.stderr ?? finalStatus.errorMessage ?? "",
+    output: res?.stdout ?? "",
   };
 }
 
