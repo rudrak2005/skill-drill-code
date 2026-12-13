@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { MarkdownRenderer } from "../../../components/markdown-renderer";
 import type { PublicProblem } from "../../../lib/problems-api";
 
 type TranslationTarget = "ENGLISH" | "HINDI" | "HINGLISH";
@@ -145,7 +146,7 @@ export function AiTranslationPanel({ problem }: { problem: PublicProblem }) {
             <h3 className="text-sm font-semibold">{shown.targetLabel} translation</h3>
             <span className="text-xs text-muted">{shown.promptVersion} · {shown.cache.hit ? `Cache hit (${shown.cache.ttlSeconds / 60} min TTL)` : "Fresh translation"}</span>
           </div>
-          <div className="mt-3 whitespace-pre-wrap break-words text-sm leading-6 text-foreground">{shown.translation}</div>
+          <MarkdownRenderer content={shown.translation} className="mt-3 space-y-3 text-sm leading-6 text-foreground" />
         </div>
       )}
 

@@ -120,6 +120,44 @@ export default function SimulationProblemDetailPage() {
   const [phaseLabel, setPhaseLabel] = useState<string>("");
   const [verdictMsg, setVerdictMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [aiBusy, setAiBusy] = useState<string | null>(null);
+  const [aiReply, setAiReply] = useState<string | null>(null);
+  const [aiError, setAiError] = useState<string | null>(null);
+
+  async function askSimulationAi(mode: "explain" | "hint" | "review") {
+    if (!problem || aiBusy) return;
+    setAiBusy(mode);
+    setAiError(null);
+    const promptByMode = {
+      explain: `Explain the Simulation Arena problem "${problem.title}" (${problem.code}): ${problem.statement.slice(0, 700)}`,
+      hint: `Give a progressive hint (no full solution) for Simulation Arena problem "${problem.title}" (${problem.code}). Input: ${problem.inputFormat}. Complexity target: ${problem.complexity}.`,
+      review: `Review my ${language} code for Simulation Arena problem "${problem.title}" and point out bugs or edge cases:\n\n${code.slice(0, 1500)}`,
+    };
+    try {
+      const res = await fetch("/api/v1/ai/assistant/chat", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: promptByMode[mode],
+          page: `/simulation-arena/${problem.code}`,
+        }),
+      });
+      if (!res.ok) {
+        if (res.status === 401) {
+          throw new Error("Please log in to use the AI Coach.");
+        }
+        throw new Error(`AI Coach failed (${res.status}).`);
+      }
+      const raw = await res.json();
+      const payload = raw?.data ?? raw;
+      setAiReply(payload?.reply || "No response generated.");
+    } catch (err) {
+      setAiError(err instanceof Error ? err.message : "AI Coach is temporarily unavailable.");
+    } finally {
+      setAiBusy(null);
+    }
+  }
 
   useEffect(() => {
     monacoRef.current?.editor.setTheme(
@@ -775,9 +813,31 @@ export default function SimulationProblemDetailPage() {
                 ) : (
                   <div className="space-y-2 whitespace-pre-wrap break-words">
                     {runResult.compileOutput && (
-                      <div className="text-danger">
-                        <div className="font-semibold">Compilation Error:</div>
-                        <pre className="mt-0.5 whitespace-pre-wrap">{runResult.compileOutput}</pre>
+                      <div className="rounded-lg border border-danger/30 bg-danger/10 p-2 text-danger">
+                        <div className="flex items-center gap-1.5 font-semibold">
+                          <Icon name="alert" size={13} />
+                          <span>Compilation Error</span>
+                        </div>
+                        <pre className="mt-1 whitespace-pre-wrap">{runResult.compileOutput}</pre>
+                      </div>
+                    )}
+                    {runResult.verdict === "TIME_LIMIT_EXCEEDED" && (
+                      <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-2 text-amber-800 dark:text-amber-300">
+                        <div className="flex items-center gap-1.5 font-semibold">
+                          <Icon name="clock" size={13} />
+                          <span>Time Limit Exceeded (TLE)</span>
+                        </div>
+                        <p className="mt-1 text-[11px]">
+                          Your simulation took too long. Check for infinite loops or optimize the time complexity.
+                        </p>
+                      </div>
+                    )}
+                    {runResult.verdict === "RUNTIME_ERROR" && (
+                      <div className="rounded-lg border border-danger/30 bg-danger/10 p-2 text-danger">
+                        <div className="flex items-center gap-1.5 font-semibold">
+                          <Icon name="alert" size={13} />
+                          <span>Runtime Error (RE)</span>
+                        </div>
                       </div>
                     )}
                     {runResult.stderr && (
@@ -795,6 +855,56 @@ export default function SimulationProblemDetailPage() {
                 )}
               </div>
             </div>
+          </div>
+
+          {/* Simulation Arena AI Coach */}
+          <div className="mt-4 rounded-xl border border-border bg-background/70 p-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5">
+                <Icon name="sparkles" size={14} className="text-accent" />
+                <span className="text-xs font-semibold text-foreground">AI Coach</span>
+                <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[10px] font-semibold text-accent">
+                  Simulation Assist
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  disabled={Boolean(aiBusy)}
+                  onClick={() => void askSimulationAi("explain")}
+                  className="inline-flex items-center gap-1 rounded-lg border border-border bg-surface px-2.5 py-1 text-[11px] font-semibold text-foreground transition hover:border-accent/50 hover:text-accent disabled:opacity-50"
+                >
+                  <Icon name="book-open" size={12} />
+                  <span>{aiBusy === "explain" ? "Explaining..." : "Explain"}</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={Boolean(aiBusy)}
+                  onClick={() => void askSimulationAi("hint")}
+                  className="inline-flex items-center gap-1 rounded-lg border border-border bg-surface px-2.5 py-1 text-[11px] font-semibold text-foreground transition hover:border-accent/50 hover:text-accent disabled:opacity-50"
+                >
+                  <Icon name="sparkles" size={12} />
+                  <span>{aiBusy === "hint" ? "Thinking..." : "Get Hint"}</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={Boolean(aiBusy)}
+                  onClick={() => void askSimulationAi("review")}
+                  className="inline-flex items-center gap-1 rounded-lg border border-border bg-surface px-2.5 py-1 text-[11px] font-semibold text-foreground transition hover:border-accent/50 hover:text-accent disabled:opacity-50"
+                >
+                  <Icon name="code" size={12} />
+                  <span>{aiBusy === "review" ? "Reviewing..." : "Review Code"}</span>
+                </button>
+              </div>
+            </div>
+            {aiError && (
+              <p className="mt-2 text-xs text-danger">{aiError}</p>
+            )}
+            {aiReply && (
+              <div className="mt-2.5 max-h-48 overflow-y-auto whitespace-pre-wrap rounded-lg border border-border bg-surface p-2.5 text-xs leading-relaxed text-foreground">
+                {aiReply}
+              </div>
+            )}
           </div>
         </section>
       </div>

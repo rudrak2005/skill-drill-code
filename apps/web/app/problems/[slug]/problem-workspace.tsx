@@ -49,7 +49,7 @@ import {
 } from "../../../lib/execution-client";
 import type { PublicProblem } from "../../../lib/problems-api";
 import { CopyButton } from "../../../components/ui/copy-button";
-import { Icon } from "../../../components/ui/icons";
+import { Icon, type IconName } from "../../../components/ui/icons";
 import { Tooltip } from "../../../components/ui/tooltip";
 import {
   clearDailyDraft,
@@ -902,13 +902,55 @@ export function ProblemWorkspace({
   const activeFileName = FILE_EXT_MAP[language] ?? "main.cpp";
   const isStudioMode = Boolean(briefContent);
 
-  const aiToolList = [
-    ["hints", "AI Hints"],
-    ["explain", "AI Explain"],
-    ["review", "Code Review"],
-    ["optimize", "Optimize"],
-    ["translate", "Translate"],
-  ] as const;
+  const aiToolList: ReadonlyArray<readonly [typeof activeToolTab, string, IconName]> = [
+    ["hints", "AI Hints", "sparkles"],
+    ["explain", "AI Explain", "book-open"],
+    ["review", "Code Review", "code"],
+    ["optimize", "Optimize", "wand"],
+    ["translate", "Translate", "globe"],
+  ];
+
+  const getVerdictGuidance = (verdict?: string) => {
+    switch (verdict) {
+      case "TIME_LIMIT_EXCEEDED":
+        return {
+          icon: "clock" as IconName,
+          title: "Time Limit Exceeded (TLE)",
+          tip: "Your code took longer than the allowed time limit. Check for infinite loops or optimize your time complexity.",
+          tone: "border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-300",
+        };
+      case "MEMORY_LIMIT_EXCEEDED":
+        return {
+          icon: "alert" as IconName,
+          title: "Memory Limit Exceeded (MLE)",
+          tip: "Your solution exceeded the memory cap. Reduce auxiliary allocations or reuse arrays.",
+          tone: "border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-300",
+        };
+      case "RUNTIME_ERROR":
+        return {
+          icon: "alert" as IconName,
+          title: "Runtime Error (RE)",
+          tip: "Program crashed during execution (e.g. out-of-bounds index, division by zero, or unhandled exception).",
+          tone: "border-red-500/40 bg-red-500/10 text-red-700 dark:text-red-300",
+        };
+      case "COMPILATION_ERROR":
+        return {
+          icon: "alert" as IconName,
+          title: "Compilation Error (CE)",
+          tip: "Fix the syntax or type errors shown below before running.",
+          tone: "border-red-500/40 bg-red-500/10 text-red-700 dark:text-red-300",
+        };
+      case "WRONG_ANSWER":
+        return {
+          icon: "alert" as IconName,
+          title: "Wrong Answer (WA)",
+          tip: "Output did not match expected test case results. Test edge cases in Custom Input.",
+          tone: "border-red-500/40 bg-red-500/10 text-red-700 dark:text-red-300",
+        };
+      default:
+        return null;
+    }
+  };
 
   const isAiToolActive = aiToolList.some(([id]) => id === activeToolTab);
 
@@ -948,6 +990,19 @@ export function ProblemWorkspace({
           </div>
         ) : (
           <>
+            {(() => {
+              const diag = getVerdictGuidance(output.verdict);
+              if (!diag) return null;
+              return (
+                <div className={`rounded-lg border p-2.5 ${diag.tone}`}>
+                  <div className="flex items-center gap-1.5 font-semibold">
+                    <Icon name={diag.icon} size={13} />
+                    <span>{diag.title}</span>
+                  </div>
+                  <p className="mt-1 text-[11px] leading-4 opacity-90">{diag.tip}</p>
+                </div>
+              );
+            })()}
             {output.operation === "submit" &&
               output.passedTestCases !== undefined &&
               output.totalTestCases !== undefined && (
@@ -1595,18 +1650,19 @@ export function ProblemWorkspace({
                       <span>Brief</span>
                     </button>
                     <div className="flex flex-wrap gap-1">
-                      {aiToolList.map(([tabId, label]) => (
+                      {aiToolList.map(([tabId, label, iconName]) => (
                         <button
                           key={tabId}
                           type="button"
                           onClick={() => setActiveToolTab(tabId)}
-                          className={`rounded-md px-2 py-1 text-[11px] font-semibold transition ${
+                          className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold transition ${
                             activeToolTab === tabId
                               ? "bg-accent text-accent-foreground"
                               : "text-muted hover:bg-surface-muted hover:text-foreground"
                           }`}
                         >
-                          {label}
+                          <Icon name={iconName} size={12} />
+                          <span>{label}</span>
                         </button>
                       ))}
                     </div>
@@ -1777,7 +1833,10 @@ export function ProblemWorkspace({
                       : "text-muted hover:bg-surface-muted hover:text-foreground"
                   }`}
                 >
-                  <span>{activeAi ? `AI Tools: ${activeAi[1]}` : "AI Tools"}</span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <Icon name="sparkles" size={13} />
+                    <span>{activeAi ? `AI Tools: ${activeAi[1]}` : "AI Tools"}</span>
+                  </span>
                   <span aria-hidden="true" className="text-[10px]">
                     {aiMenuOpen ? "▲" : "▼"}
                   </span>

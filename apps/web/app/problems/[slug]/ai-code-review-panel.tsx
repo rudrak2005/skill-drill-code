@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { MarkdownRenderer } from "../../../components/markdown-renderer";
 import type { PublicProblem } from "../../../lib/problems-api";
 
 type ReviewLanguage = "CPP" | "PYTHON" | "JAVASCRIPT" | "JAVA";
@@ -178,7 +179,7 @@ export function AiCodeReviewPanel({
             </div>
             {review.totalTokens !== null && <span className="text-xs text-muted">{review.totalTokens} tokens</span>}
           </div>
-          <div className="whitespace-pre-wrap break-words text-sm leading-6 text-foreground">{review.review}</div>
+          <MarkdownRenderer content={review.review} />
         </article>
       )}
 

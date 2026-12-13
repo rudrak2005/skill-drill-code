@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { MarkdownRenderer } from "../../../components/markdown-renderer";
 import type { PublicProblem } from "../../../lib/problems-api";
 
 type ExplanationMode = "INTUITION" | "EXAMPLE_WALKTHROUGH" | "CONSTRAINTS" | "PATTERN_COMPLEXITY";
@@ -150,7 +151,7 @@ export function AiExplanationPanel({
       {explanations[mode] && (
         <div className="rounded-xl border border-border bg-surface-muted/40 p-4">
           <h3 className="text-sm font-semibold">{MODES.find((item) => item.value === mode)?.label}</h3>
-          <div className="mt-3 whitespace-pre-wrap break-words text-sm leading-6 text-foreground">{explanations[mode]}</div>
+          <MarkdownRenderer content={explanations[mode] ?? ""} className="mt-3 space-y-3 text-sm leading-6 text-foreground" />
         </div>
       )}
 

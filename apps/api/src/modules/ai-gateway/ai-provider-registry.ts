@@ -98,7 +98,7 @@ export function readAllProviderConfigs(): ProviderEndpointConfig[] {
       providerKey: "groq",
       displayName: "GroqCloud",
       apiKey: groqKey,
-      model: (process.env.GROQ_MODEL ?? "openai/gpt-oss-20b").trim(),
+      model: (process.env.GROQ_MODEL ?? "qwen/qwen3.8-27b").trim(),
       baseUrl: sanitizeBaseUrl(process.env.GROQ_BASE_URL ?? "https://api.groq.com/openai/v1"),
       configured: Boolean(groqKey),
     },

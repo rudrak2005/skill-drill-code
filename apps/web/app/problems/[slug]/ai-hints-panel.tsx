@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { MarkdownRenderer } from "../../../components/markdown-renderer";
 import type { PublicProblem } from "../../../lib/problems-api";
 
 type HintStage = "DIRECTION" | "OBSERVATION" | "ALGORITHM" | "PSEUDOCODE";
@@ -181,9 +182,7 @@ export function AiHintsPanel({
                   </div>
                   <p className="mt-1 text-xs leading-5 text-muted">{step.description}</p>
                   {hint && (
-                    <div className="mt-3 whitespace-pre-wrap break-words text-sm leading-6 text-foreground">
-                      {hint}
-                    </div>
+                    <MarkdownRenderer content={hint} className="mt-3 space-y-3 text-sm leading-6 text-foreground" />
                   )}
                 </div>
               </div>

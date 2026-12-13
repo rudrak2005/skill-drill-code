@@ -65,6 +65,7 @@ const ALLOWED_NAV_PATHS = [
 function buildDeterministicFallbackReply(
   message: string,
   page?: string,
+  pageContext?: AssistantPageContext,
 ): { reply: string; proposedActions: AssistantProposedAction[] } {
   const q = message.toLowerCase();
   const actions: AssistantProposedAction[] = [];
@@ -140,9 +141,51 @@ function buildDeterministicFallbackReply(
     };
   }
 
+  const currentPath = pageContext?.path || page || "/home";
+  const pageHeading = pageContext?.heading || pageContext?.title || currentPath;
+
+  if (/^(hi|hello|hey|namaste|hlo)\b/.test(q.trim())) {
+    return {
+      reply: `Hi! You're on **${pageHeading}** (\`${currentPath}\`). Ask me anything about this page, DSA, SQL, System Design, or tell me to open any section (like Simulation Arena, Skill Graph, or Problems).`,
+      proposedActions: [],
+    };
+  }
+
+  if (
+    q.includes("kya kya") ||
+    q.includes("what can you do") ||
+    q.includes("help") ||
+    q.includes("capabilities") ||
+    q.includes("features")
+  ) {
+    return {
+      reply: [
+        `I can help you across all of SkillDrillCode:`,
+        `• **Explain any page** you're currently on (\`${currentPath}\`)`,
+        `• **Solve doubts** in DSA, Simulation Arena, SQL/DBMS, OOP, and System Design`,
+        `• **Navigate & control the site** (e.g. "Open Simulation Arena", "Search binary search", "Switch to dark mode") with your permission.`,
+      ].join("\n"),
+      proposedActions: [],
+    };
+  }
+
+  if (
+    q.includes("this page") ||
+    q.includes("is page") ||
+    q.includes("yaha kya") ||
+    q.includes("explain what")
+  ) {
+    const excerpt = pageContext?.excerpt?.slice(0, 220);
+    return {
+      reply: excerpt
+        ? `You're viewing **${pageHeading}** (\`${currentPath}\`). Summary from this page: ${excerpt}...`
+        : `You're currently on **${pageHeading}** (\`${currentPath}\`). Tell me what you want to explore or open next!`,
+      proposedActions: [],
+    };
+  }
+
   return {
-    reply:
-      "I am your SkillDrillCode AI Assistant. I can read the current page you are viewing, help with DSA/SQL/System Design, and take website actions (with your permission).",
+    reply: `You're on **${pageHeading}** (\`${currentPath}\`). Ask me about DSA/SQL/System Design concepts, what's on this page, or say "Open <page>" (e.g. Problems, Simulation Arena, Skill Graph, Daily Challenge) to navigate.`,
     proposedActions: [],
   };
 }
@@ -241,8 +284,9 @@ export class AiAssistantService {
       .join("\n");
 
     const systemPrompt = [
-      "You are the SkillDrillCode Website AI Assistant with full awareness of the user's current page.",
-      "Help concisely with DSA, SQL, DBMS, System Design, Simulation Arena, or navigating the platform (under 180 words).",
+      "You are the SkillDrillCode Website AI Assistant with full awareness of the user's current page and the entire SkillDrillCode platform.",
+      "Reply in the same language/style as the user (English or Hinglish) clearly and concisely (under 180 words).",
+      "Answer directly about what the current page does, what SkillDrillCode offers (DSA Problem Library, Simulation Arena, SQL & DBMS Labs, OOP, System Design, Engineering Lab, Daily Challenge, Skill Graph, Recommendations, Progress, Contests, Community), and coding/algorithm questions.",
       "If the user asks you to perform a website action (open a page, search problems, switch light/dark theme, or scroll), append <<<ACTIONS>>> followed by a JSON array of up to 2 actions.",
       `Allowed routes for navigate: ${ALLOWED_NAV_PATHS.join(", ")}.`,
       'Action schemas: {"type":"navigate","path":"/problems","label":"Open Problems"}, {"type":"search","query":"dp","label":"Search DP"}, {"type":"set_theme","theme":"dark","label":"Switch to dark mode"}, {"type":"scroll","target":"top","label":"Scroll to top"}.',
@@ -306,11 +350,15 @@ export class AiAssistantService {
       }
     }
 
-    const fallback = buildDeterministicFallbackReply(message, input.page);
+    const fallback = buildDeterministicFallbackReply(
+      message,
+      input.page,
+      input.pageContext,
+    );
     return {
       reply: fallback.reply,
       proposedActions: fallback.proposedActions,
-      provider: "algoarena-assistant-fallback",
+      provider: "skilldrill-assistant-smart",
     };
   }
 }

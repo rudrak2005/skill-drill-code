@@ -2,6 +2,7 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
+import { MarkdownRenderer } from "../markdown-renderer";
 import { Icon } from "../ui/icons";
 
 type PreferredProvider = "auto" | "openrouter" | "groq" | "gemini" | "mistral";
@@ -332,13 +333,17 @@ export function AssistantWidget({
                 }`}
               >
                 <div
-                  className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 leading-relaxed whitespace-pre-wrap ${
+                  className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 leading-relaxed ${
                     msg.role === "user"
-                      ? "bg-accent text-white"
+                      ? "whitespace-pre-wrap bg-accent text-white"
                       : "border border-border bg-surface-muted text-foreground"
                   }`}
                 >
-                  {msg.content}
+                  {msg.role === "user" ? (
+                    msg.content
+                  ) : (
+                    <MarkdownRenderer content={msg.content} className="space-y-2 text-xs leading-relaxed text-foreground" />
+                  )}
 
                   {msg.proposedActions && msg.proposedActions.length > 0 && (
                     <div className="mt-2.5 space-y-1.5 border-t border-border/70 pt-2">
