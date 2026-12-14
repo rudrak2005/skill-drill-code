@@ -13,12 +13,12 @@ type Block =
   | { type: "paragraph"; text: string };
 
 const HR_RE = /^([-*_])(?:\s*\1){2,}\s*$/;
-const HEADING_RE = /^(#{1,4})\s+(.+)$/;
+const HEADING_RE = /^(#{1,6})\s+(.+)$/;
 const UL_RE = /^[-*+]\s+/;
 const OL_RE = /^\d+\.\s+/;
 const TABLE_SEP_RE = /^\|?\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)+\|?$/;
 const INLINE_TOKEN_RE =
-  /(`[^`]+`|\*\*[^*]+\*\*|__[^_]+__|\*[^*\n]+\*|\[[^\]]+\]\(https?:\/\/[^\s)]+\))/g;
+  /(`[^`]+`|\*\*[^*]+\*\*|__[^_]+__|~~[^~]+~~|\*[^*\n]+\*|\[[^\]]+\]\((?:https?:\/\/|\/)[^\s)]+\))/g;
 
 function splitTableRow(line: string): string[] {
   const trimmed = line.trim().replace(/^\|/, "").replace(/\|$/, "");
@@ -172,6 +172,14 @@ function renderInline(text: string): ReactNode[] {
       );
     }
 
+    if (part.startsWith("~~") && part.endsWith("~~") && part.length > 4) {
+      return (
+        <del key={idx} className="text-muted line-through">
+          {renderInline(part.slice(2, -2))}
+        </del>
+      );
+    }
+
     if (part.startsWith("*") && part.endsWith("*") && part.length > 2) {
       return (
         <em key={idx} className="italic text-foreground">
@@ -180,7 +188,7 @@ function renderInline(text: string): ReactNode[] {
       );
     }
 
-    const linkMatch = part.match(/^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/);
+    const linkMatch = part.match(/^\[([^\]]+)\]\(((?:https?:\/\/|\/)[^\s)]+)\)$/);
     if (linkMatch) {
       return (
         <a

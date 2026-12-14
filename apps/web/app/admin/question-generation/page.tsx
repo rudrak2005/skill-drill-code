@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { MarkdownRenderer } from "../../../components/markdown-renderer";
 import {
   generateSingleCandidate,
   getGenerationDashboardStatus,
@@ -460,7 +461,10 @@ export default function AdminQuestionGenerationPage() {
             </div>
 
             <div className="mt-4 space-y-4 text-xs leading-relaxed">
-              <p className="whitespace-pre-wrap text-foreground">{preview.statement}</p>
+              <MarkdownRenderer
+                content={preview.statement}
+                className="space-y-2 text-xs leading-relaxed text-foreground"
+              />
 
               <div className="rounded-xl border border-border bg-background p-3">
                 <div>
@@ -478,7 +482,10 @@ export default function AdminQuestionGenerationPage() {
               {preview.editorial && (
                 <div className="rounded-xl border border-border bg-background p-3">
                   <strong className="text-foreground">Editorial:</strong>
-                  <p className="mt-1 whitespace-pre-wrap text-muted">{preview.editorial}</p>
+                  <MarkdownRenderer
+                    content={preview.editorial}
+                    className="mt-1 space-y-2 text-xs leading-relaxed text-muted"
+                  />
                 </div>
               )}
 

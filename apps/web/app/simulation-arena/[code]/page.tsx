@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { MarkdownRenderer } from "../../../components/markdown-renderer";
 import { SimulationDiagram } from "../../../components/simulation-arena/simulation-diagram";
 import { formatPowersOfTen } from "../../../lib/format-math";
 import {
@@ -901,8 +902,11 @@ export default function SimulationProblemDetailPage() {
               <p className="mt-2 text-xs text-danger">{aiError}</p>
             )}
             {aiReply && (
-              <div className="mt-2.5 max-h-48 overflow-y-auto whitespace-pre-wrap rounded-lg border border-border bg-surface p-2.5 text-xs leading-relaxed text-foreground">
-                {aiReply}
+              <div className="mt-2.5 max-h-56 overflow-y-auto rounded-lg border border-border bg-surface p-2.5">
+                <MarkdownRenderer
+                  content={aiReply}
+                  className="space-y-2 text-xs leading-relaxed text-foreground"
+                />
               </div>
             )}
           </div>

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { MarkdownRenderer } from "../../components/markdown-renderer";
 import { VideoCallPanel } from "../../components/video/video-call-panel";
 
 const API_BASE_URL = (
@@ -498,9 +499,16 @@ export function InterviewClient() {
                             </span>
                           </div>
                         </div>
-                        <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground">
-                          {msg.content}
-                        </p>
+                        {isInterviewer ? (
+                          <MarkdownRenderer
+                            content={msg.content}
+                            className="space-y-2 text-sm leading-relaxed text-foreground"
+                          />
+                        ) : (
+                          <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground">
+                            {msg.content}
+                          </p>
+                        )}
                       </div>
                     );
                   })}

@@ -49,4 +49,16 @@ let count = 0;
     expect(screen.getByRole("table")).toBeInTheDocument();
     expect(screen.getByText("O(n)")).toBeInTheDocument();
   });
+
+  it("renders h5/h6 headings, strikethrough, and relative links", () => {
+    const sample = `##### Edge Case
+Avoid ~~brute force~~ and check [Two Sum](/problems/two-sum).`;
+
+    const { container } = render(<MarkdownRenderer content={sample} />);
+
+    expect(screen.getByRole("heading", { name: "Edge Case" })).toBeInTheDocument();
+    expect(screen.getByText("brute force").tagName).toBe("DEL");
+    expect(screen.getByRole("link", { name: "Two Sum" })).toHaveAttribute("href", "/problems/two-sum");
+    expect(container.textContent).not.toContain("~~");
+  });
 });
