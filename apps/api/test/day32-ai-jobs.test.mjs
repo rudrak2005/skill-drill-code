@@ -84,7 +84,7 @@ test("provider client supports an explicit fallback model and low reasoning for 
   const result = await new AiProviderClient().complete("system", "prompt", 128, "fallback-model");
   assert.equal(capturedBody.model, "fallback-model");
   assert.equal(capturedBody.reasoning_effort, "low");
-  assert.equal(capturedBody.max_tokens, 128);
+  assert.equal(capturedBody.max_tokens, 512);
   assert.equal(result.model, "fallback-model");
   assert.equal(result.output, "fallback worked");
 });

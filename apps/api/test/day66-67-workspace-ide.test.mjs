@@ -18,7 +18,7 @@ test("Day 66/67: executeWorkspaceBuildAndRun resolves multi-file imports and cap
   const htmlTpl = WORKSPACE_TEMPLATES[1];
   const htmlRes = executeWorkspaceBuildAndRun(htmlTpl.files, "index.html");
   assert.equal(htmlRes.status, "SUCCESS");
-  assert.ok(htmlRes.previewHtml.includes("AlgoArena Live Preview"));
+  assert.ok(htmlRes.previewHtml.includes("SkillDrillCode Live Preview"));
 });
 
 test("Day 66/67: executeTerminalCommand runs ls, npm test, and node commands", () => {

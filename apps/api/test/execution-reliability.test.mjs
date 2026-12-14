@@ -38,6 +38,8 @@ function createBareService() {
   Object.assign(service, {
     prisma: {},
     inFlightSubmissions: new Map(),
+    localArtifactCache: new Map(),
+    executeLocal: async () => null,
   });
 
   return service;

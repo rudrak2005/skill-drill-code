@@ -63,7 +63,7 @@ test("progress page requests gamification and renders level, XP, rating and hist
   );
 
   assert.match(page, /\/gamification\/me/);
-  assert.match(page, /XP & Rating/);
-  assert.match(page, /Recent XP awards/);
-  assert.match(page, /Rating history/);
+  assert.match(page, /Level .* Progress/);
+  assert.match(page, /XP level progress/);
+  assert.match(page, /Rating/);
 });

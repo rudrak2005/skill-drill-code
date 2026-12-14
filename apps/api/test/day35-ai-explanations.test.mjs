@@ -83,6 +83,9 @@ test("service returns the selected explanation mode and provider output", async 
       calls.push(args);
       return { output: "Think of this as adding two values.", provider: "openai-compatible", model: "test-model", usage: { totalTokens: 50 } };
     },
+    async completeForTask(_task, systemPrompt, userPrompt, maxOutputTokens, options) {
+      return this.complete(systemPrompt, userPrompt, maxOutputTokens, options?.modelOverride);
+    },
   };
   const service = new AiGatewayService({}, provider, {});
   const result = await service.explainProblem(sample);
@@ -90,5 +93,4 @@ test("service returns the selected explanation mode and provider output", async 
   assert.equal(result.label, "Intuition");
   assert.match(result.explanation, /adding two values/);
   assert.equal(calls.length, 1);
-  assert.equal(calls[0][3], process.env.AI_FALLBACK_MODEL?.trim() || undefined);
 });

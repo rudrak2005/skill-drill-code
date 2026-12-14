@@ -95,11 +95,11 @@ describe("DailyChallengeClient", () => {
     installSuccessfulFetch();
     render(<DailyChallengeClient />);
 
-    expect(await screen.findByText("Current streak")).toBeInTheDocument();
-    expect(screen.getByText("Longest streak")).toBeInTheDocument();
+    expect(await screen.findByText("Current Streak")).toBeInTheDocument();
+    expect(screen.getByText("Longest Streak")).toBeInTheDocument();
     expect(screen.getByText("Completed", { selector: "p" })).toBeInTheDocument();
     expect(await screen.findByRole("link", { name: "Valid Parentheses" })).toBeInTheDocument();
-    expect(screen.getByText("Not completed")).toBeInTheDocument();
+    expect(screen.getByText("Missed")).toBeInTheDocument();
   });
 
   it("provides a login link when the API requires authentication", async () => {

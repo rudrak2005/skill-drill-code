@@ -2,13 +2,15 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import {
   PLATFORM_ROLES,
   canAssignRole,
   hasAnyPrivilegedRole,
 } from "../dist/modules/admin/admin-rbac.utils.js";
 
-const WEB_ADMIN_ROOT = path.resolve(process.cwd(), "apps/web/app/admin");
+const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
+const WEB_ADMIN_ROOT = path.join(REPO_ROOT, "apps/web/app/admin");
 
 test("Admin RBAC: all 8 required roles are defined", () => {
   assert.equal(PLATFORM_ROLES.length, 8);

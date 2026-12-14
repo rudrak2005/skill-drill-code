@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import {
   BadRequestException,
   ForbiddenException,
@@ -97,16 +98,27 @@ test("Phase 2 [IDOR]: CollaborationService.getSession blocks unauthorized user o
 test("Phase 2 [CSRF / Origin]: AuthOriginGuard blocks cross-site and untrusted Origin mutations", () => {
   const guard = new AuthOriginGuard();
 
-  // Cross-site Sec-Fetch-Site must be blocked
+  // Cross-site Sec-Fetch-Site without an allowed Origin must be blocked
   assert.throws(
     () =>
       guard.canActivate(
         makeExecutionContext({
           method: "POST",
-          headers: { "sec-fetch-site": "cross-site", origin: "http://localhost:3000" },
+          headers: { "sec-fetch-site": "cross-site", origin: "https://untrusted.example" },
         }),
       ),
     (err) => err instanceof ForbiddenException,
+  );
+
+  // Cross-site Sec-Fetch-Site with a verified allowed Origin is permitted
+  assert.equal(
+    guard.canActivate(
+      makeExecutionContext({
+        method: "POST",
+        headers: { "sec-fetch-site": "cross-site", origin: "http://localhost:3000" },
+      }),
+    ),
+    true,
   );
 
   // Untrusted Origin must be blocked
@@ -248,7 +260,8 @@ test("Phase 2 [SQL Sandbox]: validateSafeUserSql blocks destructive/privileged S
 });
 
 test("Phase 2 [Headers / CSP]: Next.js config sets strict security headers without wildcard prod connect-src", () => {
-  const nextConfigPath = path.resolve(process.cwd(), "apps/web/next.config.ts");
+  const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
+  const nextConfigPath = path.join(repoRoot, "apps/web/next.config.ts");
   const content = fs.readFileSync(nextConfigPath, "utf8");
 
   assert.ok(content.includes("X-Content-Type-Options"));

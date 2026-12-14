@@ -73,6 +73,8 @@ test("Run sends the correct Judge0 profile for all supported languages", async (
   const submittedPayloads = [];
 
   const service = Object.create(CodeExecutionService.prototype);
+  service.localArtifactCache = new Map();
+  service.executeLocal = async () => null;
 
   // Avoid waiting for real polling intervals during this unit test.
   service.sleep = async () => {};

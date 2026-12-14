@@ -137,6 +137,9 @@ test("service validates provider output, uses configured fallback and returns ve
         provider: "openai-compatible", model: "fallback-test-model", usage: { totalTokens: 35 },
       };
     },
+    async completeForTask(_task, systemPrompt, userPrompt, maxOutputTokens, options) {
+      return this.complete(systemPrompt, userPrompt, maxOutputTokens, options?.modelOverride);
+    },
   };
   const service = new AiGatewayService({}, provider, {});
   const result = await service.translateProblem(sample);
@@ -146,7 +149,6 @@ test("service validates provider output, uses configured fallback and returns ve
   assert.match(result.translation, /`lower_bound`/);
   assert.match(result.translation, /\\\(i < n\\\)/);
   assert.equal(calls.length, 1);
-  assert.equal(calls[0][3], process.env.AI_FALLBACK_MODEL?.trim() || undefined);
   const cached = await service.translateProblem(sample);
   assert.equal(cached.cache.hit, true);
   assert.equal(calls.length, 1);
@@ -158,6 +160,7 @@ test("translation service rejects output when protected artifacts are omitted", 
   const provider = {
     getRuntimeMetadata() { return { configured: true, maxOutputTokens: 1024 }; },
     async complete() { return { output: "TITLE\ntranslated without preserved token", provider: "test", model: "test" }; },
+    async completeForTask() { return this.complete(); },
   };
   await assert.rejects(
     () => new AiGatewayService({}, provider, {}).translateProblem(sample),

@@ -2,12 +2,14 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import {
   PRODUCT_LOOP_STAGES,
   evaluateReleaseGates,
 } from "../dist/modules/hardening/hardening.utils.js";
 
-const WEB_APP_ROOT = path.resolve(process.cwd(), "apps/web/app");
+const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
+const WEB_APP_ROOT = path.join(REPO_ROOT, "apps/web/app");
 
 test("Day 90: Complete 30-stage end-to-end product loop is defined", () => {
   assert.equal(PRODUCT_LOOP_STAGES.length, 30);

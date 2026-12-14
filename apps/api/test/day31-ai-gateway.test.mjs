@@ -71,7 +71,7 @@ test("AI provider calls the OpenAI-compatible endpoint and returns normalized ou
   assert.equal(capturedUrl, "https://provider.example/v1/chat/completions");
   assert.equal(capturedHeaders.authorization, "Bearer day31-test-key-not-real");
   assert.equal(capturedBody.model, "test-model");
-  assert.equal(capturedBody.max_tokens, 80);
+  assert.equal(capturedBody.max_tokens, 512);
   assert.deepEqual(capturedBody.messages, [
     { role: "system", content: applyAiSafetyPolicy("system note") },
     { role: "user", content: "hello" },

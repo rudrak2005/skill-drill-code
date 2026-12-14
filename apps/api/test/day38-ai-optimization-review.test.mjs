@@ -65,6 +65,9 @@ test("service persists private optimization history without returning the source
     async complete() {
       return { output: "## Optimization summary\nReview complete.\n## Validation checklist\nRun existing tests after each change.", provider: "openai-compatible", model: "fallback-model", usage: { promptTokens: 120, completionTokens: 90, totalTokens: 210 } };
     },
+    async completeForTask() {
+      return this.complete();
+    },
   };
   const database = {
     client: {

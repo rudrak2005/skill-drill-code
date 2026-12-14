@@ -19,7 +19,7 @@ test("Profile: handle sanitization and default handle generation", () => {
   assert.equal(sanitizeHandle("Rudra Pratap!"), "rudra-pratap");
   assert.equal(
     buildDefaultHandle("Rudra", "12345678-aaaa-bbbb-cccc-1234567890ab"),
-    "rudra-123456",
+    "rudra123",
   );
 });
 

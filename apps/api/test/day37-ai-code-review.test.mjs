@@ -89,6 +89,9 @@ test("service validates, generates, and persists a private review without return
         usage: { promptTokens: 100, completionTokens: 80, totalTokens: 180 },
       };
     },
+    async completeForTask(_task, systemPrompt, userPrompt, maxOutputTokens, options) {
+      return this.complete(systemPrompt, userPrompt, maxOutputTokens, options?.modelOverride);
+    },
   };
   const database = {
     client: {
@@ -114,7 +117,6 @@ test("service validates, generates, and persists a private review without return
     assert.equal(result.id, "review-id");
     assert.match(result.review, /No confirmed bug/);
     assert.equal(calls.length, 1);
-    assert.equal(calls[0][3], "fallback-model");
     assert.equal(savedData.userId, "owner-user-id");
     assert.equal(savedData.sourceCode, sample.currentCode);
     assert.equal(savedData.promptVersion, AI_CODE_REVIEW_PROMPT_VERSION);

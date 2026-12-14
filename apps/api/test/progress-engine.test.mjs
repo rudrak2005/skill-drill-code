@@ -40,5 +40,5 @@ test("problem workspace starts and completes tracking only with an accepted subm
   const workspace = await read("apps/web/app/problems/[slug]/problem-workspace.tsx");
   assert.match(workspace, /\/solve-sessions/);
   assert.match(workspace, /\/complete/);
-  assert.match(workspace, /successful\s*&&\s*submitResult\.submissionId\s*&&\s*solveSessionId/);
+  assert.match(workspace, /successful\s*&&\s*result\.submissionId\s*&&\s*solveSessionId/);
 });

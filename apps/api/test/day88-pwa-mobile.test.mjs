@@ -2,8 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
-const WEB_ROOT = path.resolve(process.cwd(), "apps/web");
+const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
+const WEB_ROOT = path.join(REPO_ROOT, "apps/web");
 
 test("Day 88: PWA manifest, icon, and service worker exist with required capabilities", () => {
   const manifestPath = path.join(WEB_ROOT, "app/manifest.ts");

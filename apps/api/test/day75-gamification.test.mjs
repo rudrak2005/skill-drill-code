@@ -39,6 +39,12 @@ test("Day 75: SocialGamificationService awards XP, issues certificate, and verif
       },
     },
     gamificationCertificate: {
+      findFirst: async ({ where }) =>
+        certs.find(
+          (c) =>
+            (!where?.userId || c.userId === where.userId) &&
+            (!where?.title || c.title === where.title),
+        ) ?? null,
       findMany: async () => certs,
       create: async ({ data }) => {
         const rec = { id: `cert-${certs.length + 1}`, ...data, issuedAt: new Date() };
